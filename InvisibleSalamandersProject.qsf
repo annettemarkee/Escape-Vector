@@ -52,9 +52,6 @@ set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_symbol
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_signal_integrity
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_boundary_scan
-set_global_assignment -name VERILOG_FILE InvisibleSalamandersProject.v
-set_global_assignment -name VERILOG_FILE alu/alu.v
-set_global_assignment -name VERILOG_FILE test/alu_test.v
 set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
 set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
 set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
@@ -69,3 +66,6 @@ set_global_assignment -name EDA_TEST_BENCH_NAME alu_test -section_id eda_simulat
 set_global_assignment -name EDA_DESIGN_INSTANCE_NAME NA -section_id alu_test
 set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME alu_test -section_id alu_test
 set_global_assignment -name EDA_TEST_BENCH_FILE test/alu_test.v -section_id alu_test
+set_global_assignment -name VERILOG_FILE alu/alu_test.v
+set_global_assignment -name VERILOG_FILE InvisibleSalamandersProject.v
+set_global_assignment -name VERILOG_FILE alu/alu.v
