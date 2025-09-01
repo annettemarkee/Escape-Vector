@@ -44,75 +44,101 @@ begin
 	case (Opcode)
 	ADD:
 		begin
-		C = A + B;
-		if (C == 16'h0000) Flags[4] = 1'b1;
-		else Flags[4] = 1'b0;
-		if( (~A[3] & ~B[3] & C[3]) | (A[3] & B[3] & ~C[3]) ) Flags[2] = 1'b1;
-		else Flags[2] = 1'b0;
-		Flags[1:0] = 2'b00; Flags[3] = 1'b0;
-
+			C = A + B;
+			if (C == 16'h0000) Flags[4] = 1'b1;
+			else Flags[4] = 1'b0;
+			if( (~A[3] & ~B[3] & C[3]) | (A[3] & B[3] & ~C[3]) ) Flags[2] = 1'b1;
+			else Flags[2] = 1'b0;
+			Flags[1:0] = 2'b00; Flags[3] = 1'b0;
 		end
 	ADDU:
 		begin
-		{Flags[3], C} = A + B;
-		// perhaps if ({Flags[3], C} == 5'b00000) ....
-		if (C == 16'h0000) Flags[4] = 1'b1; 
-		else Flags[4] = 1'b0;
-		Flags[2:0] = 3'b000;
+			{Flags[3], C} = A + B;
+			// perhaps if ({Flags[3], C} == 5'b00000) ....
+			if (C == 16'h0000) Flags[4] = 1'b1; 
+			else Flags[4] = 1'b0;
+			Flags[2:0] = 3'b000;
 		end
 	SUB:
 		begin
-		C = A - B;
-		if (C == 16'h0000) Flags[4] = 1'b1;
-		else Flags[4] = 1'b0;
-		if( (~A[3] & ~B[3] & C[3]) | (A[3] & B[3] & ~C[3]) ) Flags[2] = 1'b1;
-		else Flags[2] = 1'b0;
-		Flags[1:0] = 2'b00; Flags[3] = 1'b0;
+			C = A - B;
+			if (C == 16'h0000) Flags[4] = 1'b1;
+			else Flags[4] = 1'b0;
+			if( (~A[3] & ~B[3] & C[3]) | (A[3] & B[3] & ~C[3]) ) Flags[2] = 1'b1;
+			else Flags[2] = 1'b0;
+			Flags[1:0] = 2'b00; Flags[3] = 1'b0;
 		end
 	CMP:
 		begin
-		if( $signed(A) < $signed(B) ) Flags[1:0] = 2'b11;
-		else Flags[1:0] = 2'b00;
-		C = 16'h0000;
-		Flags[4:2] = 3'b000;
-		// both positive or both negative
-		/*if( A[3] == B[3] )
-		begin
-			if (A < B) Flags[1:0] = 2'b11;
+			if( $signed(A) < $signed(B) ) Flags[1:0] = 2'b11;
 			else Flags[1:0] = 2'b00;
-		end
-		else if (A[3] == 1'b0) Flags[1:0] = 2'b00;
-		else Flags[1:0] = 2'b01;
-		Flags[4:2] = 3'b000;
-		
-		// C = ?? if I don;t specify, then I'm in trouble.
-		C = 16'h0000;
-		*/
+			C = 16'h0000;
+			Flags[4:2] = 3'b000;
+
+			// both positive or both negative
+			/*if( A[3] == B[3] )
+			begin
+				if (A < B) Flags[1:0] = 2'b11;
+				else Flags[1:0] = 2'b00;
+			end
+
+			else if (A[3] == 1'b0) Flags[1:0] = 2'b00;
+			else Flags[1:0] = 2'b01;
+			Flags[4:2] = 3'b000;
+
+			// C = ?? if I don;t specify, then I'm in trouble.
+			C = 16'h0000;
+			*/
 		end
 	AND:
 		begin
-		C = A & B;
-		// TODO: Flags
-		Flags = 16'h0000;
+			C = A & B;
+			// TODO: Flags
+			Flags = 16'h0000;
 		end
 	OR:
 		begin
-		C = A | B;
-		// TODO: Flags
-		Flags = 16'h0000;
+			C = A | B;
+			// TODO: Flags
+			Flags = 16'h0000;
 		end
 	XOR:
 		begin
-		C = A ^ B;
-		// TODO: Flags
-		Flags = 16'h0000;
+			C = A ^ B;
+			// TODO: Flags
+			Flags = 16'h0000;
 		end
 	NOT:
 		begin
-		C = ~A;
-		// TODO: Flags, 
-		Flags = 16'h0000;
+			C = ~A;
+			// TODO: Flags 
+			Flags = 16'h0000;
 		end
+	LSH:
+		begin
+			C = A << 1; // Logical shift, fills with zeroes
+			// TODO: Flags
+			Flags = 16'h0000;
+		end
+	RSH:
+		begin
+			C = A >> 1; // Logical shift, fills with zeroes
+			// TODO: Flags
+			Flags = 16'h0000;
+		end
+	ALSH:
+		begin
+			C = A << B; // Count shift, shifts A by B amount
+			// TODO: Flags
+			Flags = 16'h0000;
+		end
+	ARSH:
+		begin
+			C = A >> B; // Count shift, shifts A by B amount
+			// TODO: Flags
+			Flags = 16'h0000;
+		end
+
 	default: 
 		begin
 			C = 16'h0000;
