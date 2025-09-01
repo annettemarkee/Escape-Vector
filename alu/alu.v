@@ -5,6 +5,14 @@ input [7:0] Opcode;
 output reg [15:0] C;
 output reg [15:0] Flags;
 
+/* 16-bit flags are as follows:
+	Flags[0]: (C) Carry				1 if carry or borrow occurs
+	Flags[2]: (L) Low				1 if Rdest < Rsrc when both are considered UNsigned
+	Flags[5]: (F) Flag/Overflow		1 if arithmetic operation results in overflow
+	Flags[6]: (Z) Comparison		1 if two operands are equal
+	Flags[7]: (N) Negative			1 if Rdest > Rsrc when both are considered SIGNED
+*/
+
 parameter ADD		= 8'b0000_0000;
 parameter ADDU		= 8'b0000_0001;
 parameter ADDI		= 8'b0000_0010;
@@ -80,6 +88,30 @@ begin
 		// C = ?? if I don;t specify, then I'm in trouble.
 		C = 16'h0000;
 		*/
+		end
+	AND:
+		begin
+		C = A & B;
+		// TODO: Flags
+		Flags = 16'h0000;
+		end
+	OR:
+		begin
+		C = A | B;
+		// TODO: Flags
+		Flags = 16'h0000;
+		end
+	XOR:
+		begin
+		C = A ^ B;
+		// TODO: Flags
+		Flags = 16'h0000;
+		end
+	NOT:
+		begin
+		C = ~A;
+		// TODO: Flags, 
+		Flags = 16'h0000;
 		end
 	default: 
 		begin
