@@ -9,7 +9,7 @@ output reg [15:0] Flags;
 	Flags[0]: (C) Carry				1 if carry or borrow occurs
 	Flags[2]: (L) Low				1 if Rdest < Rsrc when both are considered UNsigned
 	Flags[5]: (F) Flag/Overflow		1 if arithmetic operation results in overflow
-	Flags[6]: (Z) Comparison		1 if two operands are equal
+	Flags[6]: (Z) Zero				1 if C is zero
 	Flags[7]: (N) Negative			1 if Rdest > Rsrc when both are considered SIGNED
 */
 
@@ -37,7 +37,7 @@ parameter RSH		= 8'b0101_0000;
 parameter RSHI		= 8'b0101_0000;
 parameter ALSH		= 8'b0110_0000;
 parameter ARSH		= 8'b0111_0000;
-parameter NOP		= 8'b1111_0000;
+parameter NOP		= 8'b1111_0000; // No case, goes to default -> Zeroes out C and flags
 
 always @(A, B, Opcode)
 begin
@@ -45,7 +45,7 @@ begin
 	ADD:
 		begin
 			C = A + B;
-			if (C == 16'h0000) Flags[4] = 1'b1;
+			if (C == '0) Flags[4] = 1'b1;
 			else Flags[4] = 1'b0;
 			if( (~A[3] & ~B[3] & C[3]) | (A[3] & B[3] & ~C[3]) ) Flags[2] = 1'b1;
 			else Flags[2] = 1'b0;
@@ -54,15 +54,15 @@ begin
 	ADDU:
 		begin
 			{Flags[3], C} = A + B;
-			// perhaps if ({Flags[3], C} == 5'b00000) ....
-			if (C == 16'h0000) Flags[4] = 1'b1; 
+			// perhaps if ({Flags[3], C} == '0) ....
+			if (C == '0) Flags[4] = 1'b1; 
 			else Flags[4] = 1'b0;
 			Flags[2:0] = 3'b000;
 		end
 	SUB:
 		begin
 			C = A - B;
-			if (C == 16'h0000) Flags[4] = 1'b1;
+			if (C == '0) Flags[4] = 1'b1;
 			else Flags[4] = 1'b0;
 			if( (~A[3] & ~B[3] & C[3]) | (A[3] & B[3] & ~C[3]) ) Flags[2] = 1'b1;
 			else Flags[2] = 1'b0;
@@ -72,7 +72,7 @@ begin
 		begin
 			if( $signed(A) < $signed(B) ) Flags[1:0] = 2'b11;
 			else Flags[1:0] = 2'b00;
-			C = 16'h0000;
+			C = '0;
 			Flags[4:2] = 3'b000;
 
 			// both positive or both negative
@@ -87,62 +87,65 @@ begin
 			Flags[4:2] = 3'b000;
 
 			// C = ?? if I don;t specify, then I'm in trouble.
-			C = 16'h0000;
+			C = '0;
 			*/
 		end
 	AND:
 		begin
 			C = A & B;
-			// TODO: Flags
-			Flags = 16'h0000;
+			Flags = '0;
+			Flags[0] = 1'b0;				// Carry impossible
+			if (C < ) Flags[2] = 1'b0; // Low
+			Flags[5] = 1'b0; 				// Flag/Overflow impossible
+			if (C = '0) Flags[6] = 1'b1;	// Zero
+			Flags[7] = 1'b0; // Negative
 		end
 	OR:
 		begin
 			C = A | B;
 			// TODO: Flags
-			Flags = 16'h0000;
+			Flags = '0;
 		end
 	XOR:
 		begin
 			C = A ^ B;
 			// TODO: Flags
-			Flags = 16'h0000;
+			Flags = '0;
 		end
 	NOT:
 		begin
 			C = ~A;
 			// TODO: Flags 
-			Flags = 16'h0000;
+			Flags = '0;
 		end
 	LSH:
 		begin
 			C = A << 1; // Logical shift, fills with zeroes
 			// TODO: Flags
-			Flags = 16'h0000;
+			Flags = '0;
 		end
 	RSH:
 		begin
 			C = A >> 1; // Logical shift, fills with zeroes
 			// TODO: Flags
-			Flags = 16'h0000;
+			Flags = '0;
 		end
 	ALSH:
 		begin
 			C = A << B; // Count shift, shifts A by B amount
 			// TODO: Flags
-			Flags = 16'h0000;
+			Flags = '0;
 		end
 	ARSH:
 		begin
 			C = A >> B; // Count shift, shifts A by B amount
 			// TODO: Flags
-			Flags = 16'h0000;
+			Flags = '0;
 		end
-
 	default: 
 		begin
-			C = 16'h0000;
-			Flags = 16'h0000;
+			C = '0;
+			Flags = '0;
 		end
 	endcase
 end
