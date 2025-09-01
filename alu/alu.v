@@ -5,10 +5,31 @@ input [7:0] Opcode;
 output reg [15:0] C;
 output reg [15:0] Flags;
 
-parameter ADD = 8'b00000101;
-parameter ADDU = 8'b00000110;
-parameter SUB = 2'b10;
-parameter CMP = 2'b11;
+parameter ADD		= 8'b00000000;
+parameter ADDU		= 8'b00000001;
+parameter ADDI		= 8'b00000010;
+parameter ADDUI		= 8'b00000011;
+parameter ADDC		= 8'b00000100;
+parameter ADDCU		= 8'b00000101;
+parameter ADDCI		= 8'b00000110;
+parameter ADDCUI	= 8'b00000111;
+parameter SUB 		= 8'b00010000;
+parameter SUBI		= 8'b00010001;
+parameter CMP 		= 8'b00100000;
+parameter CMPU	 	= 8'b00100001;
+parameter CMPI		= 8'b00100011;
+parameter CMPUI		= 8'b00100011;
+parameter AND		= 8'b00110000;
+parameter OR		= 8'b00110001;
+parameter XOR		= 8'b00110010;
+parameter NOT		= 8'b00110011;
+parameter LSH		= 8'b01000000;
+parameter LSHI		= 8'b01000001;
+parameter RSH		= 8'b01010000;
+parameter RSHI		= 8'b01010000;
+parameter ALSH		= 8'b01100000;
+parameter ARSH		= 8'b01110000;
+parameter NOP		= 8'b11110000;
 
 always @(A, B, Opcode)
 begin
