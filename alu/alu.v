@@ -51,62 +51,104 @@ begin
 	// A and B are treated as signed integers.
 	ADD:
 		begin
-			C = A + B;
-			if (C == '0) Flags[4] = 1'b1;
+			C = A + B; // TODO change to signed calculation
+
+			Flags = 0;
+			// TODO carry
+			// Flags[0] = 
+			// TODO Overflow
+			// Flags[5] = 
+
+			/* Starter code for flags:
+			if (C == 0) Flags[4] = 1'b1;
 			else Flags[4] = 1'b0;
 			if( (~A[3] & ~B[3] & C[3]) | (A[3] & B[3] & ~C[3]) ) Flags[2] = 1'b1;
 			else Flags[2] = 1'b0;
 			Flags[1:0] = 2'b00; Flags[3] = 1'b0;
+			*/
 		end
 	// Add Unsigned, [ADD src, dest]. Adds src to dest, calculating A + B.
 	// A and B are treated as unsigned integers.
 	ADDU:
 		begin
-			{Flags[3], C} = A + B;
-			// perhaps if ({Flags[3], C} == '0) ....
-			if (C == '0) Flags[4] = 1'b1; 
+			C = A + B; // TODO ensure this is correct way to calculate for unsigned
+
+			Flags = 0;
+			// TODO carry
+			// Flags[0] = 
+			// TODO Overflow
+			// Flags[5] = 
+
+			/* Starter code for flags:
+			// perhaps if ({Flags[3], C} == 0) ....
+			if (C == 0) Flags[4] = 1'b1; 
 			else Flags[4] = 1'b0;
 			Flags[2:0] = 3'b000;
+			*/
 		end
 	// Add with Carry, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Flags[0].
 	// A and B are treated as signed integers.
 	ADDC:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			C = A + B + Flags[0]; // TODO change to signed calculation
+			
+			Flags = 0;
+			// TODO carry
+			// Flags[0] = 
+			// TODO Overflow
+			// Flags[5] = 
 		end
 	// Add with Carry Unsigned, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Flags[0].
 	// A and B are treated as unsigned integers.
 	ADDCU:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			C = A + B + Flags[0]; // TODO ensure this is correct way to calculate for unsigned
+			
+			Flags = 0;
+			// TODO carry
+			// Flags[0] = 
+			// TODO Overflow
+			// Flags[5] = 
 		end
 	// Subtract, [SUB src, dest]. Subtracts src from dest, calculating B - A.
 	// A and B are treated as signed integers.
 	SUB: 
 		begin
-			C = A - B;
-			if (C == '0) Flags[4] = 1'b1;
+			C = A - B; // TODO change to signed calculation
+
+			Flags = 0;
+			// TODO carry
+			// Flags[0] = 
+			// TODO Overflow
+			// Flags[5] = 
+
+			/* Starter code for flags:
+			if (C == 0) Flags[4] = 1'b1;
 			else Flags[4] = 1'b0;
 			if( (~A[3] & ~B[3] & C[3]) | (A[3] & B[3] & ~C[3]) ) Flags[2] = 1'b1;
 			else Flags[2] = 1'b0;
 			Flags[1:0] = 2'b00; Flags[3] = 1'b0;
+			*/
 		end
 	// Compare, [CMP src1, src2]. Calculates B - A, updating flags based on the result.
 	// The output of B - A is not returned, and therefore C is always 0.
 	// A and B are treated as signed integers.
 	CMP:
 		begin
+			C = 0;
+			Flags = 0;
+			Flags[2] = lowFlag(A, B);
+			Flags[6] = zeroFlag(A, B);
+			Flags[7] = negativeFlag(A, B);
+
+			/* Starter code ahead, TODO: Examine this and see if more complex work is needed
 			if( $signed(A) < $signed(B) ) Flags[1:0] = 2'b11;
 			else Flags[1:0] = 2'b00;
-			C = '0;
+			C = 0;
 			Flags[4:2] = 3'b000;
 
 			// both positive or both negative
-			/*if( A[3] == B[3] )
+			if( A[3] == B[3] )
 			begin
 				if (A < B) Flags[1:0] = 2'b11;
 				else Flags[1:0] = 2'b00;
@@ -117,7 +159,7 @@ begin
 			Flags[4:2] = 3'b000;
 
 			// C = ?? if I don;t specify, then I'm in trouble.
-			C = '0;
+			C = 0;
 			*/
 		end
 	// Compare Unsigned, [CMPU src1, src2]. Calculates B - A, updating flags based on the result.
@@ -125,45 +167,38 @@ begin
 	// A and B are treated as unsigned integers.
 	CMPU:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			Flags = 0;
+			Flags[2] = lowFlag(A, B);
+			Flags[6] = zeroFlag(A, B);
+			Flags[7] = negativeFlag(A, B);
 		end
 	// Logical AND, [AND src, dest]. Bitwise AND on A and B.
 	// Each bit of C is set to 1 if both of the corresponding A and B bits are also 1.
 	AND:
 		begin
 			C = A & B;
-			Flags = '0;
-			Flags[0] = 1'b0;				// Carry impossible
-			if (C < ) Flags[2] = 1'b0; // Low
-			Flags[5] = 1'b0; 				// Flag/Overflow impossible
-			if (C = '0) Flags[6] = 1'b1;	// Zero
-			Flags[7] = 1'b0; // Negative
+			Flags = 0;
 		end
 	// Logical OR, [OR src, dest]. Bitwise OR on A and B.
 	// Each bit of C is set to 1 if either or both of the corresponding A or B bits are 1.
 	OR:
 		begin
 			C = A | B;
-			// TODO: Flags
-			Flags = '0;
+			Flags = 0;
 		end
 	// Logical Exclusive OR, [XOR src, dest]. Bitwise XOR on A and B.
 	// Each bit of C is set to 1 if either of the corresponding A or B bits, but NOT both, are 1.
 	XOR:
 		begin
 			C = A ^ B;
-			// TODO: Flags
-			Flags = '0;
+			Flags = 0;
 		end
 	// Logical NOT, [NOT dest]. Bitwise NOT on A.
 	// Inverts each bit of A, replacing 0s with 1s and 1s with 0s.
 	NOT:
 		begin
 			C = ~A;
-			// TODO: Flags 
-			Flags = '0;
+			Flags = 0;
 		end
 	// Logical Shift, [LSH count, dest] Shifts B by an offset equal to A, padding with zeroes.
 	// A is interpreted as signed. Shifts left (multiplying) if A is positive, and shifts right (dividing) if A is negative.
@@ -172,19 +207,29 @@ begin
 			if (A > 0)			C = B << A;
 			else if (A < 0)		C = B >> A;
 			else				C = B;
-			// TODO: Flags
-			Flags = '0;
+			
+			Flags = 0;
+			// TODO: All bits shifted beyond B should be lost per cr16 page 91. Make sure overflow never happens, B << 16+ should be 0.
 		end
 	// Arithmetic Shift, [ASH count, dest] Shifts B by an offset equal to A, preserving B's sign.
-	// A is interpreted as signed. Shifts left (multiplying) if A is positive, and shifts right (dividing) if A is negative.
+	// A is interpreted as signed, B is interpreted as unsigned.
+	// Shifts left (multiplying) if A is positive, and shifts right (dividing) if A is negative.
 	// There is no arithmetic left shift, so in practice, if A is positive, a logical shift is performed.
 	ASH:
 		begin
 			if (A > 0)			C = B <<< A;
 			else if (A < 0)		C = B >>> A;
 			else				C = B;
-			// TODO: Flags
-			Flags = '0;
+			
+			Flags = 0;
+			/* TODO: Ensure specification is matched with page 63 of cr16 as follows. <<< >>> operators MIGHT already do this.
+
+			If the shift is to the left, high-order bits (including the sign bit) shifted
+			out of dest are lost, and low-order bits emptied by the shift are filled
+			with zeros. If the shift is to the right, low-order bits shifted out of dest
+			are lost, and high-order bits emptied by the shift are filled from the
+			original sign bit of dest.
+			*/
 		end
 
 	// 		Immediate Instructions
@@ -193,85 +238,136 @@ begin
 	// imm and B are treated as signed integers.
 	ADDI:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			C = Opcode[3:0] + B; // TODO change to signed calculation
+
+			Flags = 0;
+			// TODO carry
+			// Flags[0] = 
+			// TODO Overflow
+			// Flags[5] = 
 		end
 	// Add with Immediate Unsigned, [ADD imm, dest]. Adds imm to dest, calculating Opcode[3:0] + B.
 	// imm and B are treated as unsigned integers.
 	ADDUI:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			C = Opcode[3:0] + B; // TODO ensure this is correct way to calculate for unsigned
+
+			Flags = 0;
+			// TODO carry
+			// Flags[0] = 
+			// TODO Overflow
+			// Flags[5] = 
 		end
 	// Add with Carry and Immediate, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Flags[0].
 	// imm and B are treated as signed integers.
 	ADDCI:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			C = Opcode[3:0] + B + Flags[0]; // TODO change to signed calculation
+			Flags = 0;
+			// TODO carry
+			// Flags[0] = 
+			// TODO Overflow
+			// Flags[5] = 
 		end
 	// Add with Carry and Immediate Unsigned, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Flags[0].
 	// imm and B are treated as unsigned integers.
 	ADDCUI:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			C = Opcode[3:0] + B + Flags[0]; // TODO ensure this is correct way to calculate for unsigned
+			Flags = 0;
+			// TODO carry
+			// Flags[0] = 
+			// TODO Overflow
+			// Flags[5] = 
 		end
 	// Subtract Immediate, [SUB imm, dest]. Subtracts imm from dest, calculating B - Opcode[3:0].
 	// imm and B are treated as signed integers.
 	SUBI:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			C = B - Opcode[3:0];  // TODO change to signed calculation
+			Flags = 0;
 		end
 	// Compare Immediate, [CMP imm, src2]. Calculates B - imm, updating flags based on the result.
 	// The output of B - imm is not returned, and therefore C is always 0.
 	// imm and B are treated as signed integers.
 	CMPI:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			C = 0;
+			Flags = 0;
+			Flags[2] = lowFlag(Opcode[3:0], B);
+			Flags[6] = zeroFlag(Opcode[3:0], B);
+			Flags[7] = negativeFlag(Opcode[3:0], B);
 		end
 	// Compare Immediate Unsigned, [CMP imm, src2]. Calculates B - imm, updating flags based on the result.
 	// The output of B - imm is not returned, and therefore C is always 0.
 	// imm and B are treated as unsigned integers.
 	CMPUI:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			C = 0;
+			Flags = 0;
+			Flags[2] = lowFlag(Opcode[3:0], B);
+			Flags[6] = zeroFlag(Opcode[3:0], B);
+			Flags[7] = negativeFlag(Opcode[3:0], B);
 		end
 	// Logical Shift Immediate, [LSH imm, dest] Shifts B by an offset equal to imm, padding with zeroes.
 	// imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
 	LSHI:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			if (Opcode[3:0] > 0)		C = B << Opcode[3:0];
+			else if (Opcode[3:0] < 0)	C = B >> Opcode[3:0];
+			else						C = B;
+			
+			Flags = 0;
+			// TODO: All bits shifted beyond B should be lost per cr16 page 91. Make sure overflow never happens, B << 16+ should be 0.
 		end
 	// Arithmetic Shift, [ASH imm, dest] Shifts B by an offset equal to imm, preserving B's sign.
 	// imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
 	// There is no arithmetic left shift, so in practice, if imm is positive, a logical shift is performed.
 	ASHI:
 		begin
-			// TODO implement
-			C = '0;
-			Flags = '0;
+			if (Opcode[3:0] > 0)		C = B <<< Opcode[3:0];
+			else if (Opcode[3:0] < 0)	C = B >>> Opcode[3:0];
+			else						C = B;
+			
+			Flags = 0;
+			/* TODO: Ensure specification is matched with page 63 of cr16 as follows. <<< >>> operators MIGHT already do this.
+
+			If the shift is to the left, high-order bits (including the sign bit) shifted
+			out of dest are lost, and low-order bits emptied by the shift are filled
+			with zeros. If the shift is to the right, low-order bits shifted out of dest
+			are lost, and high-order bits emptied by the shift are filled from the
+			original sign bit of dest.
+			*/
 		end
 
 	// No Operation. Invoked for unused opcodes, as well as the NOP instruction. Nothing happens, outputs are wiped.
 	default: 
 		begin
-			C = '0;
-			Flags = '0;
+			C = 0;
+			Flags = 0;
 		end
 	endcase
 end
+
+function [1:0] lowFlag (input [15:0] inA, inB);
+	begin
+		if (inB < inA) lowFlag = 1;
+		else lowFlag = 0;
+	end
+endfunction
+
+function [1:0] zeroFlag (input [15:0] inA, inB);
+	begin
+		if (inA == inB) zeroFlag = 1;
+		else zeroFlag = 0;
+	end
+endfunction
+
+function [1:0] negativeFlag (input [15:0] inA, inB);
+	begin
+		if (($signed)inB > ($signed) inA) negativeFlag = 1;
+		else negativeFlag = 0;
+	end
+endfunction
 
 endmodule
