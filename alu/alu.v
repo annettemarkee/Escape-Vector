@@ -44,6 +44,8 @@ parameter ASHI		= 8'b1001_xxxx;
 always @(A, B, Opcode)
 begin
 	case (Opcode)
+	// Add, [ADD src, dest]. Adds src to dest, calculating A+B.
+	// A and B are treated as signed integers.
 	ADD:
 		begin
 			C = A + B;
@@ -53,6 +55,8 @@ begin
 			else Flags[2] = 1'b0;
 			Flags[1:0] = 2'b00; Flags[3] = 1'b0;
 		end
+	// Add Unsigned, [ADD src, dest]. Adds src to dest, calculating A+B.
+	// A and B are treated as unsigned integers.
 	ADDU:
 		begin
 			{Flags[3], C} = A + B;
@@ -61,7 +65,9 @@ begin
 			else Flags[4] = 1'b0;
 			Flags[2:0] = 3'b000;
 		end
-	SUB:
+	// Subtract, [SUB src, dest]. Subtracts src from dest, calculating B-A.
+	// A and B are treated as signed integers.
+	SUB: 
 		begin
 			C = A - B;
 			if (C == '0) Flags[4] = 1'b1;
@@ -70,6 +76,8 @@ begin
 			else Flags[2] = 1'b0;
 			Flags[1:0] = 2'b00; Flags[3] = 1'b0;
 		end
+	// Compare, [CMP src1, src2]. Calculates B-A, updating flags based on the result.
+	// The output of B-A is not returned, and therefore C is always 0.
 	CMP:
 		begin
 			if( $signed(A) < $signed(B) ) Flags[1:0] = 2'b11;
@@ -92,6 +100,8 @@ begin
 			C = '0;
 			*/
 		end
+	// Logical AND, [AND src, dest]. Bitwise AND on A and B.
+	// Each bit of C is set to 1 if both of the corresponding A and B bits are also 1.
 	AND:
 		begin
 			C = A & B;
@@ -102,48 +112,52 @@ begin
 			if (C = '0) Flags[6] = 1'b1;	// Zero
 			Flags[7] = 1'b0; // Negative
 		end
+	// Logical OR, [OR src, dest]. Bitwise OR on A and B.
+	// Each bit of C is set to 1 if either or both of the corresponding A or B bits are 1.
 	OR:
 		begin
 			C = A | B;
 			// TODO: Flags
 			Flags = '0;
 		end
+	// Logical Exclusive OR, [XOR src, dest]. Bitwise XOR on A and B.
+	// Each bit of C is set to 1 if either of the corresponding A or B bits, but NOT both, are 1.
 	XOR:
 		begin
 			C = A ^ B;
 			// TODO: Flags
 			Flags = '0;
 		end
+	// Logical NOT, [NOT dest]. Bitwise NOT on A.
+	// Inverts each bit of A, replacing 0s with 1s and 1s with 0s.
 	NOT:
 		begin
 			C = ~A;
 			// TODO: Flags 
 			Flags = '0;
 		end
+	// Logical Shift, [LSH count, dest] Shifts B by an offset equal to A, padding with zeroes.
+	// A is interpreted as signed. Shifts left (multiplying) if A is positive, and shifts right (dividing) if A is negative.
 	LSH:
 		begin
-			C = A << 1; // Logical shift, fills with zeroes
+			if (A > 0)			C = B << A;
+			else if (A < 0)		C = B >> A;
+			else				C = B;
 			// TODO: Flags
 			Flags = '0;
 		end
-	RSH:
+	// Arithmetic Shift, [ASH count, dest] Shifts B by an offset equal to A, preserving B's sign.
+	// A is interpreted as signed. Shifts left (multiplying) if A is positive, and shifts right (dividing) if A is negative.
+	// There is no arithmetic left shift, so in practice, if A is positive, a logical shift is performed.
+	ASH:
 		begin
-			C = A >> 1; // Logical shift, fills with zeroes
+			if (A > 0)			C = B <<< A;
+			else if (A < 0)		C = B >>> A;
+			else				C = B;
 			// TODO: Flags
 			Flags = '0;
 		end
-	ALSH:
-		begin
-			C = A << B; // Count shift, shifts A by B amount
-			// TODO: Flags
-			Flags = '0;
-		end
-	ARSH:
-		begin
-			C = A >> B; // Count shift, shifts A by B amount
-			// TODO: Flags
-			Flags = '0;
-		end
+	// Invoked for unused opcodes, as well as the NOP instruction. Nothing happens, outputs are wiped.
 	default: 
 		begin
 			C = '0;
