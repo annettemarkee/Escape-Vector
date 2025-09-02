@@ -14,7 +14,6 @@ module alu_test();
     //                    ^  ^  ^        ^     ^
 
     // Instantiate our Unit Under Test, The alu
-    alu uut0(.A(A), .B(B), .C(C), .Opcode(Opcode), .Flags(Flags));
 
     // To test
     // - TODO: should we check that the reserved section is just zero?
@@ -30,6 +29,37 @@ module alu_test();
     integer i;
     reg [15:0] C_Target;
     reg [15:0] Flags_Target;
+
+    // Function to run a basic alu test within a single line, written to compact
+    // the test suite, and reduce boiler plate. Just instantiates an alu and
+    // will check that the Flags and C returned match the target provided
+    // Does not return, Will $display if a discrepency is found. This is for
+    // simulation only.
+    function static [0] Alu_unit_test;
+        input [15:0] A, B;
+        input [7:0] Opcode;
+        input [15:0] C_Target;
+        input [15:0] Flags_Target;
+
+        begin
+            #1; // Delay
+
+            alu uut0(.A(A), .B(B), .C(C), .Opcode(Opcode), .Flags(Flags));
+
+            #1; // Delay
+
+            if (C != C_Target) begin
+                $display("ADDU test 0001 failed, C: Expected %b, Got: %b",
+                    C_Target, C);
+            end
+
+            if (Flags[11:0] == Flags_Target) begin
+                $display("ADDU test 0001 failed, Flags: Expected: %b, Got: %b",
+                    Flags_Target, Flags);
+            end
+
+        end
+    endfunction
 
     // Code for the testbench
     initial begin
@@ -63,162 +93,51 @@ module alu_test();
         // - ( ) LSHI   = 8'b1000_xxxx;
         // - ( ) ASHI   = 8'b1001_xxxx;
 
-        // ADDU test 0001: Zero identity ---------------------------------------
-        // 0 + 0 = 0
+        // Flags (For reference)
+        // [0] C Carry: 1 if carried/borrowed
+        // [2] L Low: Rdest < Rsrc, unsigned only
+        // [5] F Flag/Overflow: arithmetic only
+        // [6] Z Zero: If C is zero
+        // [7] N Negative: Rdst > Rsrc signed only
 
-        A =      'b0000000000000000; // 0
-        B =      'b0000000000000000; // 0
-        Opcode = 'b00000001; //ADDU
+        // ADDU tests
+        // |            [A]                 [B]                 [Opcode]
+        // |            [C_Target]          [Flags_Target]
 
-        // TODO: Do we need these?
-        #1; // Delay
+        // ADDU test 001: `0 + 0 = 0` Zero Identity ----------------------------
+        // |            0                   0                   ADDU
+        // |            0                   -----Z------
+        Alu_unit_test('b0000000000000000, 'b0000000000000000, 'b00000001,
+                      'b0000000000000000, 'b000001000000);
 
-        // Check the returned value
-        C_Target = 'b0000000000000000;
-        if (C != C_Target) begin
-            $display("ADDU test 0001 failed, C: Expected %b, Got: %b",
-                C_Target, C);
-        end
+        // ADDU test 0002: `0 + 1 = 1` Zero plus one ---------------------------
+        // |            0                   1                   ADDU
+        // |            1                   ------------
+        Alu_unit_test('b0000000000000000, 'b0000000000000001, 'b00000001,
+                      'b0000000000000001, 'b000000000000);
 
-        // Check the part of the flags register we care about ([11:0])
-        Flags_Target = 'b000001000000;
-        // |                 ▲▲▲  ▲ ▲
-        // |                 │││  │ └─── [0] C Carry: 1 if carried/borrowed
-        // |                 │││  └───── [2] L Low: Rdest < Rsrc, unsigned only
-        // |                 ││└──────── [5] F Flag/Overflow: arithmetic only
-        // |                 │└───────── [6] Z Zero: If C is zero
-        // |                 └────────── [7] N Negative: Rdst > Rsrc signed only
-        if (Flags[11:0] == Flags_Target) begin
-            $display("ADDU test 0001 failed, Flags: Expected: %b, Got: %b",
-                Flags_Target, Flags);
-        end
-
-
-        // ADDU test 0002: Zero plus one ---------------------------------------
-        // 0 + 1 = 1
-
-        A =      'b0000000000000000; // 0
-        B =      'b0000000000000001; // 1
-        Opcode = 'b00000001; //ADDU
-
-        #1; // Delay
-
-        // Check the returned value
-        C_Target = 'b0000000000000001; // 1
-        if (C != C_Target) begin
-            $display("ADDU test 0002 failed, C: Expected %b, Got: %b",
-                C_Target, C);
-        end
-
-        // Check the part of the flags register we care about ([11:0])
-        Flags_Target = 'b000000000000;
-        // |                 ▲▲▲  ▲ ▲
-        // |                 │││  │ └─── [0] C Carry: 1 if carried/borrowed
-        // |                 │││  └───── [2] L Low: Rdest < Rsrc, unsigned only
-        // |                 ││└──────── [5] F Flag/Overflow: arithmetic only
-        // |                 │└───────── [6] Z Zero: If C is zero
-        // |                 └────────── [7] N Negative: Rdst > Rsrc signed only
-        if (Flags[11:0] == Flags_Target) begin
-            $display("ADDU test 0002 failed, Flags: Expected: %b, Got: %b",
-                Flags_Target, Flags);
-        end
+        // ADDU test 0003: `26997 + 38247 = 65244` Big addition ----------------
+        // - In qalc we trust
+        // |            26997               38247               ADDU
+        // |            1                   ------------
+        Alu_unit_test('b0110100101110101, 'b1001010101100111, 'b00000001,
+                      'b1111111011011100, 'b000000000000);
 
 
-        // ADDU test 0003: Big addition ----------------------------------------
-        // 26997 + 38247 = 65244 -- In qalc we trust
-
-        A =      'b0110100101110101; // 26997
-        B =      'b1001010101100111; // 38247
-        Opcode = 'b00000001; //ADDU
-
-        #1; // Delay
-
-        // Check the returned value
-        C_Target = 'b1111111011011100; // 65244
-        // |                 ▲▲▲  ▲ ▲
-        // |                 │││  │ └─── [0] C Carry: 1 if carried/borrowed
-        // |                 │││  └───── [2] L Low: Rdest < Rsrc, unsigned only
-        // |                 ││└──────── [5] F Flag/Overflow: arithmetic only
-        // |                 │└───────── [6] Z Zero: If C is zero
-        // |                 └────────── [7] N Negative: Rdst > Rsrc signed only
-        if (C != C_Target) begin
-            $display("ADDU test 0003 failed, C: Expected %b, Got: %b",
-                C_Target, C);
-        end
-
-        // Check the part of the flags register we care about ([11:0])
-        Flags_Target = 'b000000000000;
-        // |                 ▲▲▲  ▲ ▲
-        // |                 │││  │ └─── [0] C Carry: 1 if carried/borrowed
-        // |                 │││  └───── [2] L Low: Rdest < Rsrc, unsigned only
-        // |                 ││└──────── [5] F Flag/Overflow: arithmetic only
-        // |                 │└───────── [6] Z Zero: If C is zero
-        // |                 └────────── [7] N Negative: Rdst > Rsrc signed only
-        if (Flags[11:0] == Flags_Target) begin
-            $display("ADDU test 0003 failed, Flags: Expected: %b, Got: %b",
-                Flags_Target, Flags);
-        end
+        // ADDU test 0004: `38314 + 27222 = 0` Overflow to zero ----------------
+        // |            38314               27222               ADDU
+        // |            0                   -----Z------
+        // TODO: CHeck these flags!!
+        Alu_unit_test('b1001010110101010, 'b0110101001010110, 'b00000001,
+                      'b0000000000000000, 'b000001100001);
 
 
-        // ADDU test 0004: Overflowing addition, back to zero ------------------
-        // 38314 + 27222 = 0
-
-        A =      'b1001010110101010; // 38314
-        B =      'b0110101001010110; // 27222
-        Opcode = 'b00000001; //ADDU
-
-        #1; // Delay
-
-        // Check the returned value
-        C_Target = 'b0000000000000000; // 0
-        if (C != C_Target) begin
-            $display("ADDU test 0004 failed, C: Expected %b, Got: %b",
-                C_Target, C);
-        end
-
-        // Check the part of the flags register we care about ([11:0])
-        Flags_Target = 'b000001100001;
-        // |                 ▲▲▲  ▲ ▲
-        // |                 │││  │ └─── [0] C Carry: 1 if carried/borrowed
-        // |                 │││  └───── [2] L Low: Rdest < Rsrc, unsigned only
-        // |                 ││└──────── [5] F Flag/Overflow: arithmetic only
-        // |                 │└───────── [6] Z Zero: If C is zero
-        // |                 └────────── [7] N Negative: Rdst > Rsrc signed only
-        if (Flags[11:0] == Flags_Target) begin
-            $display("ADDU test 0004 failed, Flags: Expected: %b, Got: %b",
-                Flags_Target, Flags);
-        end
-
-
-        // ADDU test 0005: Overflowing addition, Lands above zero --------------
-        // 44373 + 62939 = 107312 = 41777
-
-        A =      'b1010110101010101; // 44373
-        B =      'b1111010111011011; // 62939
-        Opcode = 'b00000001; //ADDU
-
-        #1; // Delay
-
-        // Check the returned value
-        C_Target = 'b1010001100110001; // 41777
-        if (C != C_Target) begin
-            $display("ADDU test 0005 failed, C: Expected %b, Got: %b",
-                C_Target, C);
-        end
-
-        // Check the part of the flags register we care about ([11:0])
-        Flags_Target = 'b000000100001;
-        // |                 ▲▲▲  ▲ ▲
-        // |                 │││  │ └─── [0] C Carry: 1 if carried/borrowed
-        // |                 │││  └───── [2] L Low: Rdest < Rsrc, unsigned only
-        // |                 ││└──────── [5] F Flag/Overflow: arithmetic only
-        // |                 │└───────── [6] Z Zero: If C is zero
-        // |                 └────────── [7] N Negative: Rdst > Rsrc signed only
-        if (Flags[11:0] == Flags_Target) begin
-            $display("ADDU test 0005 failed, Flags: Expected: %b, Got: %b",
-                Flags_Target, Flags);
-        end
-
+        // ADDU test 0005: `44373 + 62939 = 107312 = 41777` Overflow past zero -
+        // |            44373               62939                   ADDU
+        // |            41777               -----Z------
+        // TODO: CHeck these flags!!
+        Alu_unit_test('b1010110101010101, 'b1111010111011011, 'b00000001,
+                      'b1010001100110001, 'b000000100001);
 
     end
 endmodule
