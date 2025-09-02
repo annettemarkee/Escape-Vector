@@ -44,7 +44,10 @@ parameter ASHI		= 8'b1001_xxxx;
 always @(A, B, Opcode)
 begin
 	case (Opcode)
-	// Add, [ADD src, dest]. Adds src to dest, calculating A+B.
+
+	// 		Base Instructions
+
+	// Add, [ADD src, dest]. Adds src to dest, calculating A + B.
 	// A and B are treated as signed integers.
 	ADD:
 		begin
@@ -55,7 +58,7 @@ begin
 			else Flags[2] = 1'b0;
 			Flags[1:0] = 2'b00; Flags[3] = 1'b0;
 		end
-	// Add Unsigned, [ADD src, dest]. Adds src to dest, calculating A+B.
+	// Add Unsigned, [ADD src, dest]. Adds src to dest, calculating A + B.
 	// A and B are treated as unsigned integers.
 	ADDU:
 		begin
@@ -65,7 +68,23 @@ begin
 			else Flags[4] = 1'b0;
 			Flags[2:0] = 3'b000;
 		end
-	// Subtract, [SUB src, dest]. Subtracts src from dest, calculating B-A.
+	// Add with Carry, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Flags[0].
+	// A and B are treated as signed integers.
+	ADDC:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Add with Carry Unsigned, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Flags[0].
+	// A and B are treated as unsigned integers.
+	ADDCU:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Subtract, [SUB src, dest]. Subtracts src from dest, calculating B - A.
 	// A and B are treated as signed integers.
 	SUB: 
 		begin
@@ -76,8 +95,9 @@ begin
 			else Flags[2] = 1'b0;
 			Flags[1:0] = 2'b00; Flags[3] = 1'b0;
 		end
-	// Compare, [CMP src1, src2]. Calculates B-A, updating flags based on the result.
-	// The output of B-A is not returned, and therefore C is always 0.
+	// Compare, [CMP src1, src2]. Calculates B - A, updating flags based on the result.
+	// The output of B - A is not returned, and therefore C is always 0.
+	// A and B are treated as signed integers.
 	CMP:
 		begin
 			if( $signed(A) < $signed(B) ) Flags[1:0] = 2'b11;
@@ -99,6 +119,15 @@ begin
 			// C = ?? if I don;t specify, then I'm in trouble.
 			C = '0;
 			*/
+		end
+	// Compare Unsigned, [CMPU src1, src2]. Calculates B - A, updating flags based on the result.
+	// The output of B - A is not returned, and therefore C is always 0.
+	// A and B are treated as unsigned integers.
+	CMPU:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
 		end
 	// Logical AND, [AND src, dest]. Bitwise AND on A and B.
 	// Each bit of C is set to 1 if both of the corresponding A and B bits are also 1.
@@ -157,7 +186,86 @@ begin
 			// TODO: Flags
 			Flags = '0;
 		end
-	// Invoked for unused opcodes, as well as the NOP instruction. Nothing happens, outputs are wiped.
+
+	// 		Immediate Instructions
+
+	// Add with Immediate, [ADD imm, dest]. Adds imm to dest, calculating Opcode[3:0] + B.
+	// imm and B are treated as signed integers.
+	ADDI:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Add with Immediate Unsigned, [ADD imm, dest]. Adds imm to dest, calculating Opcode[3:0] + B.
+	// imm and B are treated as unsigned integers.
+	ADDUI:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Add with Carry and Immediate, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Flags[0].
+	// imm and B are treated as signed integers.
+	ADDCI:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Add with Carry and Immediate Unsigned, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Flags[0].
+	// imm and B are treated as unsigned integers.
+	ADDCUI:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Subtract Immediate, [SUB imm, dest]. Subtracts imm from dest, calculating B - Opcode[3:0].
+	// imm and B are treated as signed integers.
+	SUBI:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Compare Immediate, [CMP imm, src2]. Calculates B - imm, updating flags based on the result.
+	// The output of B - imm is not returned, and therefore C is always 0.
+	// imm and B are treated as signed integers.
+	CMPI:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Compare Immediate Unsigned, [CMP imm, src2]. Calculates B - imm, updating flags based on the result.
+	// The output of B - imm is not returned, and therefore C is always 0.
+	// imm and B are treated as unsigned integers.
+	CMPUI:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Logical Shift Immediate, [LSH imm, dest] Shifts B by an offset equal to imm, padding with zeroes.
+	// imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
+	LSHI:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+	// Arithmetic Shift, [ASH imm, dest] Shifts B by an offset equal to imm, preserving B's sign.
+	// imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
+	// There is no arithmetic left shift, so in practice, if imm is positive, a logical shift is performed.
+	ASHI:
+		begin
+			// TODO implement
+			C = '0;
+			Flags = '0;
+		end
+
+	// No Operation. Invoked for unused opcodes, as well as the NOP instruction. Nothing happens, outputs are wiped.
 	default: 
 		begin
 			C = '0;
