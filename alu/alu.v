@@ -86,11 +86,11 @@ begin
             Flags[2:0] = 3'b000;
             */
         end
-    // Add with Carry, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Flags[0].
+    // Add with Carry, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Cin.
     // A and B are treated as signed integers.
     ADDC:
         begin
-            C = A + B + Flags[0]; // TODO change to signed calculation
+            C = A + B + Cin; // TODO change to signed calculation
 
             Flags = 0;
             // TODO carry
@@ -98,11 +98,11 @@ begin
             // TODO Overflow
             // Flags[5] =
         end
-    // Add with Carry Unsigned, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Flags[0].
+    // Add with Carry Unsigned, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Cin.
     // A and B are treated as unsigned integers.
     ADDCU:
         begin
-            C = A + B + Flags[0]; // TODO ensure this is correct way to calculate for unsigned
+            C = A + B + Cin; // TODO ensure this is correct way to calculate for unsigned
 
             Flags = 0;
             // TODO carry
@@ -258,23 +258,23 @@ begin
             // TODO Overflow
             // Flags[5] =
         end
-    // Add with Carry and Immediate, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Flags[0].
+    // Add with Carry and Immediate, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Cin.
     // imm and B are treated as signed integers.
     ADDCI:
         begin
-            C = Opcode[3:0] + B + Flags[0]; // TODO change to signed calculation
+            C = Opcode[3:0] + B + Cin; // TODO change to signed calculation
             Flags = 0;
             // TODO carry
             // Flags[0] =
             // TODO Overflow
             // Flags[5] =
         end
-    // Add with Carry and Immediate Unsigned, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Flags[0].
+    // Add with Carry and Immediate Unsigned, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Cin.
     // imm and B are treated as unsigned integers.
     ADDCUI:
         begin
             // TODO ensure this is correct way to calculate for unsigned
-            C = Opcode[3:0] + B + Flags[0];
+            C = Opcode[3:0] + B + Cin;
             Flags = 0;
             // TODO carry
             // Flags[0] =
