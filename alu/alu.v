@@ -13,31 +13,33 @@ output reg [15:0] Flags;
 	Flags[7]: (N) Negative			1 if Rdest > Rsrc when both are considered SIGNED
 */
 
+// Base Instructions
 parameter ADD		= 8'b0000_0000;
 parameter ADDU		= 8'b0000_0001;
-parameter ADDI		= 8'b0000_0010;
-parameter ADDUI		= 8'b0000_0011;
-parameter ADDC		= 8'b0000_0100;
-parameter ADDCU		= 8'b0000_0101;
-parameter ADDCI		= 8'b0000_0110;
-parameter ADDCUI	= 8'b0000_0111;
-parameter SUB 		= 8'b0001_0000;
-parameter SUBI		= 8'b0001_0001;
-parameter CMP 		= 8'b0010_0000;
-parameter CMPU	 	= 8'b0010_0001;
-parameter CMPI		= 8'b0010_0011;
-parameter CMPUI		= 8'b0010_0011;
-parameter AND		= 8'b0011_0000;
-parameter OR		= 8'b0011_0001;
-parameter XOR		= 8'b0011_0010;
-parameter NOT		= 8'b0011_0011;
-parameter LSH		= 8'b0100_0000;
-parameter LSHI		= 8'b0100_0001;
-parameter RSH		= 8'b0101_0000;
-parameter RSHI		= 8'b0101_0000;
-parameter ALSH		= 8'b0110_0000;
-parameter ARSH		= 8'b0111_0000;
-parameter NOP		= 8'b1111_0000; // No case, goes to default -> Zeroes out C and flags
+parameter ADDC		= 8'b0000_0010;
+parameter ADDCU		= 8'b0000_0011;
+parameter SUB 		= 8'b0000_0101;
+parameter CMP 		= 8'b0000_0110;
+parameter CMPU	 	= 8'b0000_0111;
+parameter AND		= 8'b0000_1000;
+parameter OR		= 8'b0000_1001;
+parameter XOR		= 8'b0000_1010;
+parameter NOT		= 8'b0000_1011;
+parameter LSH		= 8'b0000_1100;
+parameter ASH		= 8'b0000_1101;
+parameter NOP		= 8'b0000_1110; // No case, goes to default -> Zeroes out C and flags
+
+// Immediate Instructions
+parameter ADDI		= 8'b0001_xxxx;
+parameter ADDUI		= 8'b0010_xxxx;
+parameter ADDCI		= 8'b0011_xxxx;
+parameter ADDCUI	= 8'b0100_xxxx;
+parameter SUBI		= 8'b0101_xxxx;
+parameter CMPI		= 8'b0110_xxxx;
+parameter CMPUI		= 8'b0111_xxxx;
+parameter LSHI		= 8'b1000_xxxx;
+parameter ASHI		= 8'b1001_xxxx;
+
 
 always @(A, B, Opcode)
 begin
