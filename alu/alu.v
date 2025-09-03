@@ -11,6 +11,7 @@ output reg [15:0] Flags;
     Flags[5]: (F) Flag/Overflow    1 if arithmetic operation results in overflow
     Flags[6]: (Z) Zero             1 if C is zero
     Flags[7]: (N) Negative         1 if Rdest > Rsrc when both are considered SIGNED
+	 //t
 */
 
 // Base Instructions
