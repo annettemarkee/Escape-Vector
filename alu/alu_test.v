@@ -8,22 +8,19 @@ module alu_test();
     wire [15:0] Flags;
     wire [15:0] C;
 
+    // Instantiate ALU for testing
+    alu uut0 (.A(A), .B(B), .C(C), .Opcode(Opcode), .Flags(Flags));
+
     // Flags: PSR register, we're implementing the marked registers
     // 15-12 11 10 09 08 07 06 05 04 03 02 01 00
     // RES   I   P  E  0  N  Z  F  0  0  L  T  C
     //                    ^  ^  ^        ^     ^
-
-    // Instantiate our Unit Under Test, The alu
 
     // To test
     // - TODO: should we check that the reserved section is just zero?
     // - Un-implemented registers should not be touched (just make them zero?)
     // - Implemented flags are set correctly for all implemented operations
     // - All implemented operations return the expected numerical result
-
-    // TODO: How much of the PSR register is the alu's problem? should we
-    // hardcode a mask somewhere else? should the alu take in the current
-    // state of the PSR reg?
 
     // State for loops in code section
     integer i;
@@ -35,31 +32,37 @@ module alu_test();
     // will check that the Flags and C returned match the target provided
     // Does not return, Will $display if a discrepency is found. This is for
     // simulation only.
-    function static [0] Alu_unit_test;
-        input [15:0] A, B;
-        input [7:0] Opcode;
-        input [15:0] C_Target;
-        input [15:0] Flags_Target;
+    function automatic [0:0] Alu_unit_test;
+        input[15:2] A_fnc, B_fnc;
+        input[7:0] Opcode_fnc;
+        input[15:0] C_Target_fnc;
+        input[15:0] Flags_Target_fnc;
+
+        reg [15:0] Flags_fnc;
+        reg [15:0] C_fnc;
+
 
         begin
-            #1; // Delay
+            Alu_unit_test = 0;
 
-            alu uut0(.A(A), .B(B), .C(C), .Opcode(Opcode), .Flags(Flags));
-
-            #1; // Delay
-
-            if (C != C_Target) begin
+            if (C_fnc != C_Target_fnc) begin
                 $display("ADDU test 0001 failed, C: Expected %b, Got: %b",
                     C_Target, C);
+                Alu_unit_test = 1;
             end
 
-            if (Flags[11:0] == Flags_Target) begin
+            if (Flags_fnc[11:0] == Flags_Target_fnc) begin
                 $display("ADDU test 0001 failed, Flags: Expected: %b, Got: %b",
                     Flags_Target, Flags);
+                Alu_unit_test = 1;
             end
 
         end
     endfunction
+
+    // Make a temp variable so that verilog doesnt hate us for discarding the
+    // function return
+    reg tmp;
 
     // Code for the testbench
     initial begin
@@ -105,39 +108,39 @@ module alu_test();
         // |            [C_Target]          [Flags_Target]
 
         // ADDU test 001: `0 + 0 = 0` Zero Identity ----------------------------
-        // |            0                   0                   ADDU
-        // |            0                   -----Z------
-        Alu_unit_test('b0000000000000000, 'b0000000000000000, 'b00000001,
-                      'b0000000000000000, 'b000001000000);
+        // |                  0                   0                   ADDU
+        // |                  0                   -----Z------
+        tmp = Alu_unit_test('b0000000000000000, 'b0000000000000000, 'b00000001,
+                            'b0000000000000000, 'b000001000000);
 
         // ADDU test 0002: `0 + 1 = 1` Zero plus one ---------------------------
-        // |            0                   1                   ADDU
-        // |            1                   ------------
-        Alu_unit_test('b0000000000000000, 'b0000000000000001, 'b00000001,
-                      'b0000000000000001, 'b000000000000);
+        // |                  0                   1                   ADDU
+        // |                  1                   ------------
+        tmp = Alu_unit_test('b0000000000000000, 'b0000000000000001, 'b00000001,
+                            'b0000000000000001, 'b000000000000);
 
         // ADDU test 0003: `26997 + 38247 = 65244` Big addition ----------------
         // - In qalc we trust
-        // |            26997               38247               ADDU
-        // |            1                   ------------
-        Alu_unit_test('b0110100101110101, 'b1001010101100111, 'b00000001,
-                      'b1111111011011100, 'b000000000000);
+        // |                  26997               38247               ADDU
+        // |                  1                   ------------
+        tmp = Alu_unit_test('b0110100101110101, 'b1001010101100111, 'b00000001,
+                            'b1111111011011100, 'b000000000000);
 
 
         // ADDU test 0004: `38314 + 27222 = 0` Overflow to zero ----------------
-        // |            38314               27222               ADDU
-        // |            0                   -----Z------
-        // TODO: CHeck these flags!!
-        Alu_unit_test('b1001010110101010, 'b0110101001010110, 'b00000001,
-                      'b0000000000000000, 'b000001100001);
+        // |                  38314               27222               ADDU
+        // |                  0                   -----Z------
+        // TODO: Check these flags!!
+        tmp = Alu_unit_test('b1001010110101010, 'b0110101001010110, 'b00000001,
+                            'b0000000000000000, 'b000001100001);
 
 
         // ADDU test 0005: `44373 + 62939 = 107312 = 41777` Overflow past zero -
-        // |            44373               62939                   ADDU
-        // |            41777               -----Z------
-        // TODO: CHeck these flags!!
-        Alu_unit_test('b1010110101010101, 'b1111010111011011, 'b00000001,
-                      'b1010001100110001, 'b000000100001);
+        // |                  44373               62939               ADDU
+        // |                  41777               -----Z------
+        // TODO: Check these flags!!
+        tmp = Alu_unit_test('b1010110101010101, 'b1111010111011011, 'b00000001,
+                            'b1010001100110001, 'b000000100001);
 
     end
 endmodule
