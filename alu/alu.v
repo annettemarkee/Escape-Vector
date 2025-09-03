@@ -502,7 +502,7 @@ endfunction
 
 function [1:0] negativeFlag (input [15:0] inA, inB);
     begin
-        if (($signed)inB > ($signed) inA) negativeFlag = 1;
+        if ($signed(inB) > $signed(inA)) negativeFlag = 1;
         else negativeFlag = 0;
     end
 endfunction
