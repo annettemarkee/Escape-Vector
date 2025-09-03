@@ -41,7 +41,6 @@ module alu_test();
         reg [15:0] Flags_fnc;
         reg [15:0] C_fnc;
 
-
         begin
             Alu_unit_test = 0;
 
@@ -72,13 +71,13 @@ module alu_test();
         // wrong somehow)
 
         // TODO:
-        // - ( ) ADD    = 8'b0000_0000;
-        // - (X) ADDU   = 8'b0000_0001;
+        // - (x) ADD    = 8'b0000_0000;
+        // - ( ) ADDU   = 8'b0000_0001; // add unsigned
         // - ( ) ADDC   = 8'b0000_0010;
         // - ( ) ADDCU  = 8'b0000_0011;
         // - ( ) SUB    = 8'b0000_0101;
         // - ( ) CMP    = 8'b0000_0110;
-        // - ( ) CMPU   = 8'b0000_0111;
+        // - ( ) CMPU   = 8'b0000_0111; // WHAT??
         // - ( ) AND    = 8'b0000_1000;
         // - ( ) OR     = 8'b0000_1001;
         // - ( ) XOR    = 8'b0000_1010;
@@ -97,27 +96,29 @@ module alu_test();
         // - ( ) ASHI   = 8'b1001_xxxx;
 
         // Flags (For reference)
-        // [0] C Carry: 1 if carried/borrowed
+        // [0] C Carry: 1 if carried/borrowed, unsigned
         // [2] L Low: Rdest < Rsrc, unsigned only
-        // [5] F Flag/Overflow: arithmetic only
+        // [5] F Flag/Overflow: arithmetic only, signed and unsigned
         // [6] Z Zero: If C is zero
         // [7] N Negative: Rdst > Rsrc signed only
 
         // ADDU tests
-        // |            [A]                 [B]                 [Opcode]
-        // |            [C_Target]          [Flags_Target]
+        // |                  [A]                 [B]                 [Opcode]
+        // |                  [C_Target]          [Flags_Target]
 
         // ADDU test 001: `0 + 0 = 0` Zero Identity ----------------------------
         // |                  0                   0                   ADDU
         // |                  0                   -----Z------
         tmp = Alu_unit_test('b0000000000000000, 'b0000000000000000, 'b00000001,
                             'b0000000000000000, 'b000001000000);
+        #1;
 
         // ADDU test 0002: `0 + 1 = 1` Zero plus one ---------------------------
         // |                  0                   1                   ADDU
         // |                  1                   ------------
         tmp = Alu_unit_test('b0000000000000000, 'b0000000000000001, 'b00000001,
                             'b0000000000000001, 'b000000000000);
+        #1;
 
         // ADDU test 0003: `26997 + 38247 = 65244` Big addition ----------------
         // - In qalc we trust
@@ -125,6 +126,7 @@ module alu_test();
         // |                  1                   ------------
         tmp = Alu_unit_test('b0110100101110101, 'b1001010101100111, 'b00000001,
                             'b1111111011011100, 'b000000000000);
+        #1;
 
 
         // ADDU test 0004: `38314 + 27222 = 0` Overflow to zero ----------------
@@ -133,6 +135,7 @@ module alu_test();
         // TODO: Check these flags!!
         tmp = Alu_unit_test('b1001010110101010, 'b0110101001010110, 'b00000001,
                             'b0000000000000000, 'b000001100001);
+        #1;
 
 
         // ADDU test 0005: `44373 + 62939 = 107312 = 41777` Overflow past zero -
@@ -141,6 +144,7 @@ module alu_test();
         // TODO: Check these flags!!
         tmp = Alu_unit_test('b1010110101010101, 'b1111010111011011, 'b00000001,
                             'b1010001100110001, 'b000000100001);
+        #1;
 
     end
 endmodule
