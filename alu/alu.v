@@ -52,6 +52,22 @@ begin
     // A and B are treated as signed integers.
     ADD:
         begin
+		  
+		  /* Garrett CHANGE
+		  
+		  reg signed [16:0] temp;
+
+    
+		  temp = $signed(B) + $signed(A);
+
+		  C = temp[15:0];
+		  
+		  Flags = 0;
+
+
+		  Flags[5] = (~B[15] & ~A[15] & C[15]) | (B[15] & A[15] & ~C[15]);
+		  
+		  */
             C = A + B; // TODO change to signed calculation
 
             Flags = 0;
@@ -72,6 +88,20 @@ begin
     // A and B are treated as unsigned integers.
     ADDU:
         begin
+		  
+		  /* GARRETT CHANGE
+		  
+		  reg [16:0] temp;  // 16-bit result + carry
+
+		  temp = B + A;
+
+		  C = temp[15:0];
+
+		  Flags[0] = temp[16];
+
+		  Flags[5] = 0;
+		  
+		  */
             C = A + B; // TODO ensure this is correct way to calculate for unsigned
 
             Flags = 0;
@@ -91,6 +121,25 @@ begin
     // A and B are treated as signed integers.
     ADDC:
         begin
+		  
+		  /* GARRETT CHANGE
+		  
+				reg [16:0] temp;   // one extra bit for carry-out
+
+				temp = $signed(A) + $signed(B) + Cin;
+				C = temp[15:0];
+
+
+            Flags = 0;
+				
+            Flags[0] = temp[16];
+
+            if ((~A[15] & ~B[15] & C[15]) | (A[15] & B[15] & ~C[15]))
+					Flags[5] = 1'b1;
+				else
+					Flags[5] = 1'b0;
+					
+		  */
             C = A + B + Cin; // TODO change to signed calculation
 
             Flags = 0;
@@ -103,6 +152,24 @@ begin
     // A and B are treated as unsigned integers.
     ADDCU:
         begin
+		  
+		  /* GARRETT CHANGE
+				reg [16:0] temp;  // // 16-bit ALU + carry (Easier to undersand and pull carry)
+				
+				temp = A + B + Flags[0];
+				
+				C = temp[15:0];
+
+
+            Flags = 0;
+				
+            Flags[0] = temp[16];
+				
+				
+            // TODO Overflow Garrett - do we need this if it is not signed
+            // Flags[5] =
+
+		  */
             C = A + B + Cin; // TODO ensure this is correct way to calculate for unsigned
 
             Flags = 0;
@@ -115,6 +182,24 @@ begin
     // A and B are treated as signed integers.
     SUB:
         begin
+		  
+		  /* GARRETT CHANGE
+				reg signed [16:0] temp; // 16-bit ALU + carry (Easier to undersand and pull carry)
+
+				
+				temp = $signed(A) - $signed(B);
+				C = temp[15:0];
+
+            Flags = 0;
+				
+            Flags[0] = temp[16];
+       
+            if ((A[15] & ~B[15] & ~C[15]) | (~A[15] & B[15] & C[15]))
+					Flags[5] = 1'b1;
+				else
+					Flags[5] = 1'b0;
+		  
+		  */
             C = A - B; // TODO change to signed calculation
 
             Flags = 0;
@@ -218,6 +303,7 @@ begin
     // There is no arithmetic left shift, so in practice, if A is positive, a logical shift is performed.
     ASH:
         begin
+		  
             if (A > 0)            C = B <<< A;
             else if (A < 0)        C = B >>> A;
             else                C = B;
@@ -263,6 +349,33 @@ begin
     // imm and B are treated as signed integers.
     ADDCI:
         begin
+		  
+		  /* This is what came to my mind - Garrett
+		   
+				reg [16:0] temp;              // 16-bit ALU + carry (Easier to undersand and pull carry)
+				reg [15:0] imm_ext;           // zero-extended immediate
+				
+				
+				imm_ext = {{12{Opcode[3]}}, Opcode[3:0]};  // Sign-extend the 4-bit immediate
+				
+				
+				temp = B + imm_ext + Cin;  // Perform addition with carry-in
+				
+				// result
+				C = temp[15:0];
+				
+            Flags = 0;
+				
+				
+            Flags[0] = temp[16];
+
+             if ((~B[15] & ~imm_ext[15] & C[15]) | (B[15] & imm_ext[15] & ~C[15]))
+					Flags[5] = 1'b1;
+				 else
+					Flags[5] = 1'b0;
+
+		  
+		  */
             C = Opcode[3:0] + B + Cin; // TODO change to signed calculation
             Flags = 0;
             // TODO carry
@@ -274,6 +387,28 @@ begin
     // imm and B are treated as unsigned integers.
     ADDCUI:
         begin
+		  /* This is what came to my mind - Garrett
+		  
+				reg [16:0] temp;              // 16-bit ALU + carry 16-bit ALU + carry (Easier to undersand and pull carry)
+				reg [15:0] imm_ext;           // zero-extended immediate
+				
+				imm_ext = {12'b0, Opcode[3:0]}; // zero extend the immediate
+				
+            temp = B + imm_ext + Flags[0];  // Perform addition with carry-in
+				
+            C = temp[15:0];                  
+
+				
+            Flags = 0;
+				
+            Flags[0] = temp[16];             // carry-out
+				
+            if ((~B[15] & ~imm_ext[15] & C[15]) | (B[15] &  imm_ext[15] & ~C[15]))   // Overflow
+					Flags[5] = 1'b1;
+				else 
+					Flags[5] = 1'b0;
+		  */
+		  
             // TODO ensure this is correct way to calculate for unsigned
             C = Opcode[3:0] + B + Cin;
             Flags = 0;
