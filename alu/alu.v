@@ -1,6 +1,8 @@
 module alu( A, B, C, Opcode, Flags, Cin
     );
+
 input [15:0] A, B;
+input [0:0] Cin;
 input [7:0] Opcode;
 output reg [15:0] C;
 output reg [15:0] Flags;
