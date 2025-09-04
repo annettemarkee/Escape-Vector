@@ -218,7 +218,8 @@ begin
             begin
                 addx(immediate, B);
                 /*
-					 imm_ext = {12'b0, immediate}; // zero extend the immediate
+ 					 imm_ext = {12'b0, immediate}; // zero extend the immediate
+				imm_ext = {12'b0, immediate}; // zero extend the immediate
                 tempSigned = B + imm_ext;
     
 
