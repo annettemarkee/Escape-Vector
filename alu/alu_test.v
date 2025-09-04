@@ -110,6 +110,27 @@ module alu_test();
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_ADD;
         #1; tmp = Alu_unit_test('d001, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
 
+        assign A = 'd10; assign B = 'd10; assign Opcode = OP_ADD;
+        #1; tmp = Alu_unit_test('d001, 'd002, C, 'd20, Flags, FLAG_NONE);
+
+        assign A = 'd10; assign B = 'd20; assign Opcode = OP_ADD;
+        #1; tmp = Alu_unit_test('d001, 'd003, C, 'd30, Flags, FLAG_NONE);
+
+        assign A = 'd20; assign B = 'd30; assign Opcode = OP_ADD;
+        #1; tmp = Alu_unit_test('d001, 'd004, C, 'd50, Flags, FLAG_NONE);
+
+        // Signed, so we don't return the carry flag.
+        assign A = -'d20; assign B = 'd30; assign Opcode = OP_ADD;
+        #1; tmp = Alu_unit_test('d001, 'd005, C, 'd10, Flags, FLAG_NONE);
+
+        // Signed overflow
+        assign A = 'b0111111111111111; assign B = 'b0111111111111111; assign Opcode = OP_ADD;
+        #1; tmp = Alu_unit_test('b001, 'd006, C, 'b1111111111111110, Flags, FLAG_OVERFLOW);
+
+        // Negative number
+        assign A = -'d20; assign B = -'d30; assign Opcode = OP_ADD;
+        #1; tmp = Alu_unit_test('d001, 'd007, C, -'d50, Flags, FLAG_NEGATIVE);
+
         // ---------------
         // ADDU
         // ---------------
@@ -124,7 +145,7 @@ module alu_test();
 
         // ADDU test 0003: `26997 + 38247 = 65244` [N--__-_-] Big addition -------------------------
         assign A = 'b0110100101110101; assign B = 'b1001010101100111; assign Opcode = OP_ADDU;
-        #1; tmp = Alu_unit_test('d002, 'd003, C, 'b1111111011011100, Flags, FLAG_NEGATIVE);
+        #1; tmp = Alu_unit_test('d002, 'd003, C, 'b1111111011011100, Flags, FLAG_NONE);
 
         // ADDU test 0004: `38314 + 27222 = 0` [-Z-__-_C] Overflow to zero -------------------------
         // TODO: Check these flags!!
@@ -134,7 +155,15 @@ module alu_test();
         // ADDU test 0005: `44373 + 62939 = 107312 = 41777` [N--__-_C] Overflow past zero ----------
         // TODO: Check these flags!!
         assign A = 'b1010110101010101; assign B = 'b1111010111011011; assign Opcode = OP_ADDU;
-        #1; tmp = Alu_unit_test('d002, 'd005, C, 'b1010001100110000, Flags, FLAG_NEGATIVE | FLAG_CARRY);
+        #1; tmp = Alu_unit_test('d002, 'd005, C, 'b1010001100110000, Flags, FLAG_CARRY);
+
+        // Unsigned, so we get carry.
+        assign A = -'d20; assign B = 'd30; assign Opcode = OP_ADD;
+        #1; tmp = Alu_unit_test('d001, 'd006, C, 'd10, Flags, FLAG_CARRY);
+
+        // Signed overflow, we don't care cause unsigned
+        assign A = 'b0111111111111111; assign B = 'b0111111111111111; assign Opcode = OP_ADD;
+        #1; tmp = Alu_unit_test('b001, 'd007, C, 'b1111111111111110, Flags, FLAG_NONE);
 
     end
 endmodule

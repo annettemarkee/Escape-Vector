@@ -40,19 +40,23 @@ begin
                 tempSigned = $signed(B) + $signed(A);
                 C = tempSigned[15:0];
 
-                Flags[FLAG_CARRY_INDEX] = tempSigned[16];
+                // No carry in signed
+                // Flags[FLAG_CARRY_INDEX] = tempSigned[16] == 1;
                 Flags[FLAG_ZERO_INDEX] = (C == 0);
-                Flags[FLAG_OVERFLOW_INDEX] = (~B[15] & ~A[15] & C[15]) | (B[15] & A[15] & ~C[15]);
+                Flags[FLAG_OVERFLOW_INDEX] = ((A[15] == B[15]) && (A[15] != C[15]));
+                Flags[FLAG_NEGATIVE_INDEX] = tempSigned < 0;
             end
         // Add Unsigned, [ADD src, dest]. Adds src to dest, calculating A + B.
         // A and B are treated as unsigned integers.
         OP_ADDU:
             begin
                 temp = B + A;
-
                 C = temp[15:0];
+
+                Flags[FLAG_CARRY_INDEX] = temp[16] == 1;
                 Flags[FLAG_ZERO_INDEX] = (C == 0);
-                Flags[FLAG_CARRY_INDEX] = temp[16];
+                // No overflow in unsigned
+                // Flags[FLAG_OVERFLOW_INDEX] = ((A[15] == B[15]) && (A[15] != C[15]));
             end
         // Add with Carry, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Cin.
         // A and B are treated as signed integers.
