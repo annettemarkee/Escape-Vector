@@ -41,14 +41,8 @@ begin
         // A and B are treated as signed integers.
         OP_ADD:
             begin
-                tempSigned = $signed(B) + $signed(A);
-                C = tempSigned[15:0];
-
-                // No carry in signed
-                // Flags[FLAG_CARRY_INDEX] = tempSigned[16] == 1;
-                Flags[FLAG_ZERO_INDEX] = (C == 0);
-                Flags[FLAG_OVERFLOW_INDEX] = ((A[15] == B[15]) && (A[15] != C[15]));
-                Flags[FLAG_NEGATIVE_INDEX] = tempSigned < 0;
+                C = addx(A, B);
+                Flags = addxflags(A, B, C);
             end
         // Add Unsigned, [ADD src, dest]. Adds src to dest, calculating A + B.
         // A and B are treated as unsigned integers.
@@ -380,10 +374,21 @@ begin
     endcase
 end
 
-function [0:0] lowFlag (input [15:0] inA, inB);
+function [15:0] addx (input [15:0]) inA, inB);
     begin
-        if (inB < inA) lowFlag = 1;
-        else lowFlag = 0;
+        reg signed [16:0] outC;
+        outC = $signed(inA) + $signed(inB);
+        addx = tempSigned[15:0];
+    end
+endfunction
+
+function [15:0] addxFlags (input [15:0] inA, inB, outC);
+    begin
+                // No carry in signed
+                // Flags[FLAG_CARRY_INDEX] = tempSigned[16] == 1;
+                addxFlags[FLAG_ZERO_INDEX] = (out == 0);
+                addxFlags[FLAG_OVERFLOW_INDEX] = ((inA[15] == inB[15]) && (inA[15] != outC[15]));
+                addxFlags[FLAG_NEGATIVE_INDEX] = (outC[15] == 0);
     end
 endfunction
 
