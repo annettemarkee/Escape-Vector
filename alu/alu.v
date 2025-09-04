@@ -64,7 +64,7 @@ begin
                 Flags = 0;
                 
                 Flags[FLAG_CARRY_INDEX] = tempSigned[16];
-
+					 Flags[FLAG_ZERO_INDEX] = (C == 0);
                 if ((~A[15] & ~B[15] & C[15]) | (A[15] & B[15] & ~C[15]))
                     Flags[FLAG_OVERFLOW_INDEX] = 1'b1;
                 else
@@ -76,16 +76,13 @@ begin
         // A and B are treated as unsigned integers.
         OP_ADDCU:
             begin
-                temp = A + B + Flags[0];
+                temp = A + B + Cin;
                 C = temp[15:0];
 
                 Flags = 0;
-                Flags[0] = temp[16];
-        
-            // TODO carry
-            // Flags[0] =
-            // TODO Overflow
-            // Flags[5] =
+                Flags[FLAG_CARRY_INDEX] = temp[16];
+					 Flags[FLAG_ZERO_INDEX] = (C == 0);
+					 
         end
         // Subtract, [SUB src, dest]. Subtracts src from dest, calculating B - A.
         // A and B are treated as signed integers.
@@ -96,20 +93,13 @@ begin
 
                 Flags = 0;
                 
-                Flags[0] = tempSigned[16];
+                Flags[FLAG_CARRY_INDEX] = tempSigned[16];
+					 Flags[FLAG_ZERO_INDEX] = (C == 0);
         
                 if ((A[15] & ~B[15] & ~C[15]) | (~A[15] & B[15] & C[15]))
-                        Flags[5] = 1'b1;
+                        Flags[FLAG_OVERFLOW_INDEX] = 1'b1;
                 else
-                    Flags[5] = 1'b0;
-
-                /* Starter code for flags:
-                if (C == 0) Flags[4] = 1'b1;
-                else Flags[4] = 1'b0;
-                if( (~A[3] & ~B[3] & C[3]) | (A[3] & B[3] & ~C[3]) ) Flags[2] = 1'b1;
-                else Flags[2] = 1'b0;
-                Flags[1:0] = 2'b00; Flags[3] = 1'b0;
-                */
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
             end
         // Compare, [CMP src1, src2]. Calculates B - A, updating flags based on the result.
         // The output of B - A is not returned, and therefore C is always 0.
@@ -149,9 +139,9 @@ begin
         OP_CMPU:
             begin
                 Flags = 0;
-                Flags[2] = lowFlag(A, B);
-                Flags[6] = zeroFlag(A, B);
-                Flags[7] = negativeFlag(A, B);
+                Flags[FLAG_LOW_INDEX] = lowFlag(A, B);
+                Flags[FLAG_ZERO_INDEX] = zeroFlag(A, B);
+                Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(A, B);
             end
         // Logical AND, [AND src, dest]. Bitwise AND on A and B.
         // Each bit of C is set to 1 if both of the corresponding A and B bits are also 1.
@@ -217,20 +207,29 @@ begin
                 */
             end
 
+				
         //         Immediate Instructions
     
         // Add with Immediate, [ADD imm, dest]. Adds imm to dest, calculating Opcode[3:0] + B.
         // imm and B are treated as signed integers.
         OP_ADDI:
             begin
-                C = Opcode[3:0] + B; // TODO change to signed calculation
+					 imm_ext = {12'b0, Opcode[3:0]}; // zero extend the immediate
+                tempSigned = B + imm_ext;
     
-                Flags = 0;
-                // TODO carry
-                // Flags[0] =
-                // TODO Overflow
-                // Flags[5] =
+
+                C = tempSigned[15:0];
+                
+                    
+                Flags[FLAG_CARRY_INDEX] = tempSigned[16];
+					 Flags[FLAG_ZERO_INDEX] = (C == 0);
+
+                if ((~B[15] & ~imm_ext[15] & C[15]) | (B[15] & imm_ext[15] & ~C[15]))
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b1;
+                else
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
             end
+				
             // Add with Immediate Unsigned, [ADD imm, dest]. Adds imm to dest, calculating Opcode[3:0] + B.
         // imm and B are treated as unsigned integers.
         OP_ADDUI:
@@ -243,6 +242,7 @@ begin
                 // TODO Overflow
                 // Flags[5] =
             end
+				
         // Add with Carry and Immediate, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Cin.
         // imm and B are treated as signed integers.
         OP_ADDCI:
@@ -257,41 +257,54 @@ begin
                 
                 Flags = 0;
                     
-                Flags[0] = tempSigned[16];
+                Flags[FLAG_CARRY_INDEX] = tempSigned[16];
+					 Flags[FLAG_ZERO_INDEX] = (C == 0);
 
                 if ((~B[15] & ~imm_ext[15] & C[15]) | (B[15] & imm_ext[15] & ~C[15]))
-                    Flags[5] = 1'b1;
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b1;
                 else
-                    Flags[5] = 1'b0;
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
             end
         // Add with Carry and Immediate Unsigned, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Cin.
         // imm and B are treated as unsigned integers.
         OP_ADDCUI:
             begin
                 
-                imm_ext = {12'b0, Opcode[3:0]}; // zero extend the immediate
+            imm_ext = {12'b0, Opcode[3:0]}; // zero extend the immediate
                 
-            temp = B + imm_ext + Flags[0];  // Perform addition with carry-in
+            temp = B + imm_ext + Cin;
                 
             C = temp[15:0];                  
-
                 
             Flags = 0;
                 
-            Flags[0] = temp[16];             // carry-out
+            Flags[FLAG_CARRY_INDEX] = temp[16];
+				Flags[FLAG_ZERO_INDEX] = (C == 0);
                 
             if ((~B[15] & ~imm_ext[15] & C[15]) | (B[15] &  imm_ext[15] & ~C[15]))   // Overflow
-                    Flags[5] = 1'b1;
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b1;
                 else
-                    Flags[5] = 1'b0;
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
         
         end
         // Subtract Immediate, [SUB imm, dest]. Subtracts imm from dest, calculating B - Opcode[3:0].
         // imm and B are treated as signed integers.
         OP_SUBI:
             begin
-                C = B - Opcode[3:0];  // TODO change to signed calculation
+					 imm_ext = {{12{Opcode[3]}}, Opcode[3:0]};  // Sign-extend the 4-bit immediate
+					 
+                tempSigned = $signed(B) - imm_ext;
+                C = tempSigned[15:0];
+
                 Flags = 0;
+                
+                Flags[FLAG_CARRY_INDEX] = tempSigned[16];
+					 Flags[FLAG_ZERO_INDEX] = (C == 0);
+        
+                if ((A[15] & ~B[15] & ~C[15]) | (~A[15] & B[15] & C[15]))
+                        Flags[FLAG_OVERFLOW_INDEX] = 1'b1;
+                else
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
             end
         // Compare Immediate, [CMP imm, src2]. Calculates B - imm, updating flags based on the result.
         // The output of B - imm is not returned, and therefore C is always 0.
@@ -300,9 +313,9 @@ begin
             begin
                 C = 0;
                 Flags = 0;
-                Flags[2] = lowFlag(Opcode[3:0], B);
-                Flags[6] = zeroFlag(Opcode[3:0], B);
-                Flags[7] = negativeFlag(Opcode[3:0], B);
+                Flags[FLAG_LOW_INDEX] = lowFlag(Opcode[3:0], B);
+                Flags[FLAG_ZERO_INDEX] = zeroFlag(Opcode[3:0], B);
+                Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(Opcode[3:0], B);
             end
         // Compare Immediate Unsigned, [CMP imm, src2]. Calculates B - imm, updating flags based on the result.
         // The output of B - imm is not returned, and therefore C is always 0.
@@ -311,9 +324,9 @@ begin
             begin
                 C = 0;
                 Flags = 0;
-                Flags[2] = lowFlag(Opcode[3:0], B);
-                Flags[6] = zeroFlag(Opcode[3:0], B);
-                Flags[7] = negativeFlag(Opcode[3:0], B);
+                Flags[FLAG_LOW_INDEX] = lowFlag(Opcode[3:0], B);
+                Flags[FLAG_ZERO_INDEX] = zeroFlag(Opcode[3:0], B);
+                Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(Opcode[3:0], B);
             end
         // Logical Shift Immediate, [LSH imm, dest] Shifts B by an offset equal to imm, padding with zeroes.
         // imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
