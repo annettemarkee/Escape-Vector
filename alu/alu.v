@@ -5,7 +5,7 @@ module alu( A, B, C, Opcode, Flags, Cin
 
 input [15:0] A, B;
 input [0:0] Cin;
-input [7:0] Opcode;
+input [11:0] Opcode;
 output reg [15:0] C;
 output reg [15:0] Flags;
 
@@ -13,6 +13,7 @@ output reg [15:0] Flags;
 reg signed [16:0] tempSigned;
 reg [16:0] temp;
 reg [15:0] imm_ext;
+reg [7:0] instruction, immediate;
 
 
 /* 16-bit flags are as follows:
@@ -31,7 +32,10 @@ begin
     temp = 0;
     imm_ext = 0;
     tempSigned = 0;
-    casex (Opcode)
+    instruction = Opcode >> 4;
+    immediate = Opcode & 8'b1111_1111;
+
+    casex (instruction)
         // Base Instructions
         // Add, [ADD src, dest]. Adds src to dest, calculating A + B.
         // A and B are treated as signed integers.
@@ -214,11 +218,11 @@ begin
 				
         //         Immediate Instructions
     
-        // Add with Immediate, [ADD imm, dest]. Adds imm to dest, calculating Opcode[3:0] + B.
+        // Add with Immediate, [ADD imm, dest]. Adds imm to dest, calculating immediate + B.
         // imm and B are treated as signed integers.
         OP_ADDI:
             begin
-					 imm_ext = {12'b0, Opcode[3:0]}; // zero extend the immediate
+					 imm_ext = {12'b0, immediate}; // zero extend the immediate
                 tempSigned = B + imm_ext;
     
 
@@ -234,11 +238,11 @@ begin
                     Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
             end
 				
-            // Add with Immediate Unsigned, [ADD imm, dest]. Adds imm to dest, calculating Opcode[3:0] + B.
+            // Add with Immediate Unsigned, [ADD imm, dest]. Adds imm to dest, calculating immediate + B.
         // imm and B are treated as unsigned integers.
         OP_ADDUI:
             begin
-                C = Opcode[3:0] + B; // TODO ensure this is correct way to calculate for unsigned
+                C = immediate + B; // TODO ensure this is correct way to calculate for unsigned
     
                 Flags = 0;
                 // TODO carry
@@ -247,11 +251,11 @@ begin
                 // Flags[5] =
             end
 				
-        // Add with Carry and Immediate, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Cin.
+        // Add with Carry and Immediate, [ADD imm, dest]. Sums imm, dest, and Carry, calculating immediate + B + Cin.
         // imm and B are treated as signed integers.
         OP_ADDCI:
             begin                
-                imm_ext = {{12{Opcode[3]}}, Opcode[3:0]};  // Sign-extend the 4-bit immediate
+                imm_ext = {{12{Opcode[3]}}, immediate};  // Sign-extend the 4-bit immediate
                     
                     
                 tempSigned = B + imm_ext + Cin;  // Perform addition with carry-in
@@ -269,12 +273,12 @@ begin
                 else
                     Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
             end
-        // Add with Carry and Immediate Unsigned, [ADD imm, dest]. Sums imm, dest, and Carry, calculating Opcode[3:0] + B + Cin.
+        // Add with Carry and Immediate Unsigned, [ADD imm, dest]. Sums imm, dest, and Carry, calculating immediate + B + Cin.
         // imm and B are treated as unsigned integers.
         OP_ADDCUI:
             begin
                 
-            imm_ext = {12'b0, Opcode[3:0]}; // zero extend the immediate
+            imm_ext = {12'b0, immediate}; // zero extend the immediate
                 
             temp = B + imm_ext + Cin;
                 
@@ -291,11 +295,11 @@ begin
                     Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
         
         end
-        // Subtract Immediate, [SUB imm, dest]. Subtracts imm from dest, calculating B - Opcode[3:0].
+        // Subtract Immediate, [SUB imm, dest]. Subtracts imm from dest, calculating B - immediate.
         // imm and B are treated as signed integers.
         OP_SUBI:
             begin
-					 imm_ext = {{12{Opcode[3]}}, Opcode[3:0]};  // Sign-extend the 4-bit immediate
+					 imm_ext = {{12{Opcode[3]}}, immediate};  // Sign-extend the 4-bit immediate
 					 
                 tempSigned = $signed(B) - imm_ext;
                 C = tempSigned[15:0];
@@ -317,9 +321,9 @@ begin
             begin
                 C = 0;
                 Flags = 0;
-                Flags[FLAG_LOW_INDEX] = lowFlag(Opcode[3:0], B);
-                Flags[FLAG_ZERO_INDEX] = zeroFlag(Opcode[3:0], B);
-                Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(Opcode[3:0], B);
+                Flags[FLAG_LOW_INDEX] = lowFlag(immediate, B);
+                Flags[FLAG_ZERO_INDEX] = zeroFlag(immediate, B);
+                Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(immediate, B);
             end
         // Compare Immediate Unsigned, [CMP imm, src2]. Calculates B - imm, updating flags based on the result.
         // The output of B - imm is not returned, and therefore C is always 0.
@@ -328,18 +332,18 @@ begin
             begin
                 C = 0;
                 Flags = 0;
-                Flags[FLAG_LOW_INDEX] = lowFlag(Opcode[3:0], B);
-                Flags[FLAG_ZERO_INDEX] = zeroFlag(Opcode[3:0], B);
-                Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(Opcode[3:0], B);
+                Flags[FLAG_LOW_INDEX] = lowFlag(immediate, B);
+                Flags[FLAG_ZERO_INDEX] = zeroFlag(immediate, B);
+                Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(immediate, B);
             end
         // Logical Shift Immediate, [LSH imm, dest] Shifts B by an offset equal to imm, padding with zeroes.
         // imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
         OP_LSHI:
             begin
-                if (Opcode[3:0] > 0)
-                    C = B << Opcode[3:0];
-                else if (Opcode[3:0] < 0)
-                    C = B >> Opcode[3:0];
+                if (immediate > 0)
+                    C = B << immediate;
+                else if (immediate < 0)
+                    C = B >> immediate;
                 else
                     C = B;
             Flags = 0;
@@ -350,10 +354,10 @@ begin
     // There is no arithmetic left shift, so in practice, if imm is positive, a logical shift is performed.
     OP_ASHI:
         begin
-            if (Opcode[3:0] > 0)
-                C = B <<< Opcode[3:0];
-            else if (Opcode[3:0] < 0)
-                C = B >>> Opcode[3:0];
+            if (immediate > 0)
+                C = B <<< immediate;
+            else if (immediate < 0)
+                C = B >>> immediate;
             else
                 C = B;
 
