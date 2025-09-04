@@ -110,7 +110,7 @@ begin
             begin
                 C = 0;
                 Flags = 0;
-                Flags[2] = lowFlag(A, B);
+                // Flags[2] = lowFlag(A, B);
                 Flags[6] = zeroFlag(A, B);
                 Flags[7] = negativeFlag(A, B);
 
@@ -141,7 +141,7 @@ begin
         OP_CMPU:
             begin
                 Flags = 0;
-                Flags[FLAG_LOW_INDEX] = lowFlag(A, B);
+                // Flags[FLAG_LOW_INDEX] = lowFlag(A, B);
                 Flags[FLAG_ZERO_INDEX] = zeroFlag(A, B);
                 Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(A, B);
             end
@@ -315,7 +315,7 @@ begin
             begin
                 C = 0;
                 Flags = 0;
-                Flags[FLAG_LOW_INDEX] = lowFlag(immediate, B);
+                // Flags[FLAG_LOW_INDEX] = lowFlag(immediate, B);
                 Flags[FLAG_ZERO_INDEX] = zeroFlag(immediate, B);
                 Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(immediate, B);
             end
@@ -326,7 +326,7 @@ begin
             begin
                 C = 0;
                 Flags = 0;
-                Flags[FLAG_LOW_INDEX] = lowFlag(immediate, B);
+                // Flags[FLAG_LOW_INDEX] = lowFlag(immediate, B);
                 Flags[FLAG_ZERO_INDEX] = zeroFlag(immediate, B);
                 Flags[FLAG_NEGATIVE_INDEX] = negativeFlag(immediate, B);
             end
