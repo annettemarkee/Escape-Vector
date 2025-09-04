@@ -376,24 +376,25 @@ begin
     endcase
 end
 
-// ADDX src, dest
-// src = A or imm
-// dest = B
-function [15:0] addx(src, dest);
+// ADD or ADDI
+// AImm = A or imm depending on calling instruction
+task addx(AImm);
     begin
-        tempSigned = $signed(src) + $signed(dest);
+        tempSigned = $signed(AImm) + $signed(B);
         C = tempSigned[15:0];
-        Flags = addxFlags(src, dest);
+
+        // No carry in signed
+        // Flags[FLAG_CARRY_INDEX] = tempSigned[16] == 1;
+        Flags[FLAG_ZERO_INDEX]     = (C == 0);
+        Flags[FLAG_OVERFLOW_INDEX] = ((AImm[15] == B[15]) && (AImm[15] != C[15]));
+        Flags[FLAG_NEGATIVE_INDEX] = (C[15] == 1);
     end
 endfunction
 
-function [15:0] addxFlags(src, dest);
+task cmpx(AImm);
     begin
-                // No carry in signed
-                // Flags[FLAG_CARRY_INDEX] = tempSigned[16] == 1;
-                addxFlags[FLAG_ZERO_INDEX] = (C == 0);
-                addxFlags[FLAG_OVERFLOW_INDEX] = ((src[15] == dest[15]) && (src[15] != C[15]));
-                addxFlags[FLAG_NEGATIVE_INDEX] = (C[15] == 0);
+        // Calculate B - A
+        tempSigned = $signed(B) - $signed(AImm);
     end
 endfunction
 
