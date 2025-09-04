@@ -74,13 +74,13 @@ module alu_test();
         // - ( ) ADDC   = 8'b0000_0010; 3
         // - ( ) ADDCU  = 8'b0000_0011; 4
         // - ( ) SUB    = 8'b0000_0101; 5
-        // - ( ) CMP    = 8'b0000_0110; 6
-        // - ( ) CMPU   = 8'b0000_0111; 7
-        // - (X) AND    = 8'b0000_1000; 8
-        // - (X) OR     = 8'b0000_1001; 9
-        // - (X) XOR    = 8'b0000_1010; 10
-        // - (X) NOT    = 8'b0000_1011; 11
-        // - (X) LSH    = 8'b0000_1100; 12
+        // - (x) CMP    = 8'b0000_0110; 6
+        // - (_) CMPU   = 8'b0000_0111; 7  // Deleted, is nonsensical op
+        // - (x) AND    = 8'b0000_1000; 8
+        // - (x) OR     = 8'b0000_1001; 9
+        // - (x) XOR    = 8'b0000_1010; 10
+        // - (x) NOT    = 8'b0000_1011; 11
+        // - (x) LSH    = 8'b0000_1100; 12
         // - ( ) ASH    = 8'b0000_1101; 13
         // - ( ) NOP    = 8'b0000_1110; 14
         // - ( ) ADDI   = 8'b0001_xxxx; 15
@@ -99,10 +99,6 @@ module alu_test();
         // [5] F Flag/Overflow: arithmetic only, signed and unsigned
         // [6] Z Zero: If C is zero
         // [7] N Negative: Rdst > Rsrc signed only
-
-        // TODO: Double check the flags on this, I'm writing it while hungry
-        // I don't get C vs F still, I'm just trusting https://arm-condition-flags.vercel.app/ that
-        // on N,Z,C, rest need to be checked
 
         // ---------------
         // ADD
@@ -164,9 +160,34 @@ module alu_test();
         #1; tmp = Alu_unit_test('d001, 'd007, C, 'b1111111111111110, Flags, FLAG_NONE);
 
         // ---------------
+        // CMP
+        // ---------------
+
+        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_CMP;
+        #1; tmp = Alu_unit_test('d006, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+
+        assign A = 'b0000010010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
+        #1; tmp = Alu_unit_test('d006, 'd002, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
+
+        // A < B signed, unsigned
+        assign A = 'b1000010010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
+        #1; tmp = Alu_unit_test('d006, 'd003, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        // A > B Signed, unsigned
+        assign A = 'b1010010001000111; assign B = 'b1000010010111001; assign Opcode = OP_CMP;
+        #1; tmp = Alu_unit_test('d006, 'd004, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
+        // A > B Signed, A < B Unsigned
+        assign A = 'b1010010001000111; assign B = 'b1111111010111001; assign Opcode = OP_CMP;
+        #1; tmp = Alu_unit_test('d006, 'd004, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
+
+        // A < B Signed, A < B Unsigned
+        assign A = 'b1111111010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
+        #1; tmp = Alu_unit_test('d006, 'd004, C, 'b0000000000000000, Flags, FLAG_LOW);
+
+        // ---------------
         // AND
         // ---------------
-        
+
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_XOR;
         #1; tmp = Alu_unit_test('d008, 'd001, C, 'b1111111111111111, Flags, FLAG_NONE);
 
@@ -185,7 +206,7 @@ module alu_test();
         // ---------------
         // OR
         // ---------------
-        
+
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_XOR;
         #1; tmp = Alu_unit_test('d009, 'd001, C, 'b0000000000000000, Flags, FLAG_NONE);
 
@@ -204,7 +225,7 @@ module alu_test();
         // ---------------
         // XOR
         // ---------------
-        
+
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_XOR;
         #1; tmp = Alu_unit_test('d010, 'd001, C, 'b0000000000000000, Flags, FLAG_NONE);
 
@@ -220,13 +241,29 @@ module alu_test();
         assign A = 'b1010101010101010; assign B = 'b0101010101010101; assign Opcode = OP_XOR;
         #1; tmp = Alu_unit_test('d010, 'd005, C, 'b1111111111111111, Flags, FLAG_NONE);
 
+        // XOR  test 0001: `0 + 0 = 0` [-Z-__-_-] Zero Identity 1 ----------------------------------
+        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_XOR;
+        #1; tmp = Alu_unit_test('d010, 'd006, C, 'b0000000000000000, Flags, FLAG_ZERO);
+
+        // XOR  test 0002: `0 + 0 = 0` [-Z-__-_-] Zero Identity 2 ----------------------------------
+        assign A = 'b1111111111111111; assign B = 'b1111111111111111; assign Opcode = OP_XOR;
+        #1; tmp = Alu_unit_test('d010, 'd007, C, 'b0000000000000000, Flags, FLAG_ZERO);
+
+        // XOR  test 0003: Big xor Operation -------------------------------------------------------
+        assign A = 'b1101110110011111; assign B = 'b1010111001101011; assign Opcode = OP_XOR;
+        #1; tmp = Alu_unit_test('d010, 'd008, C, 'b0111001111110100, Flags, FLAG_NONE);
+
+        // XOR  test 0004: Big xor Operation Back to zero ------------------------------------------
+        assign A = 'b0111100011110001; assign B = 'b1000011100001110; assign Opcode = OP_XOR;
+        #1; tmp = Alu_unit_test('d010, 'd009, C, 'b0000000000000000, Flags, FLAG_ZERO);
+
         // ---------------
         // NOT
         // ---------------
-        
+
         // No second side
         assign B = 0;
-        
+
         assign A = 'b0000000000000000; assign Opcode = OP_XOR;
         #1; tmp = Alu_unit_test('d011, 'd001, C, 'b1111111111111111, Flags, FLAG_NONE);
 
@@ -245,7 +282,7 @@ module alu_test();
         // ---------------
         // LSH
         // ---------------
-        
+
         // A is shift amount
         assign A = 'b0000000000000001; assign B = 'b0000000000000001; assign Opcode = OP_XOR;
         #1; tmp = Alu_unit_test('d012, 'd001, C, 'b0000000000000010, Flags, FLAG_NONE);
@@ -262,7 +299,6 @@ module alu_test();
         // Negative for right logical
         assign A = 'b1111111111111111; assign B = 'b0000000000000010; assign Opcode = OP_XOR;
         #1; tmp = Alu_unit_test('d012, 'd004, C, 'b0000000000000001, Flags, FLAG_NONE);
-        
 
     end
 endmodule
