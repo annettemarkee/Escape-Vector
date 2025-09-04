@@ -386,7 +386,7 @@ function [15:0] addxFlags (input [15:0] inA, inB, outC);
     begin
                 // No carry in signed
                 // Flags[FLAG_CARRY_INDEX] = tempSigned[16] == 1;
-                addxFlags[FLAG_ZERO_INDEX] = (out == 0);
+                addxFlags[FLAG_ZERO_INDEX] = (outC == 0);
                 addxFlags[FLAG_OVERFLOW_INDEX] = ((inA[15] == inB[15]) && (inA[15] != outC[15]));
                 addxFlags[FLAG_NEGATIVE_INDEX] = (outC[15] == 0);
     end
