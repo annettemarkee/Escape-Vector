@@ -379,7 +379,7 @@ end
 
 // ADD or ADDI
 // AImm = A or imm depending on calling instruction
-function [15:0] addx(AImm);
+function [15:0] addx(input [15:0] AImm);
 reg signed [16:0] tempSigned2;
     begin
         tempSigned2 = $signed(AImm) + $signed(B);
@@ -387,7 +387,7 @@ reg signed [16:0] tempSigned2;
     end
 endfunction
 
-function [15:0] addxFlags(AImm);
+function [15:0] addxFlags(input [15:0] AImm);
     begin
         // No carry in signed
         // Flags[FLAG_CARRY_INDEX] = tempSigned[16] == 1;
