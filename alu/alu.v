@@ -383,7 +383,7 @@ function [15:0] addx(src, dest);
     begin
         tempSigned = $signed(src) + $signed(dest);
         C = tempSigned[15:0];
-        addxFlags(src, dest);
+        Flags = addxFlags(src, dest);
     end
 endfunction
 
