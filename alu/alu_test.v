@@ -110,7 +110,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d002, C, 'b0000000000000001, Flags, 'b0000000000000000);
 
         // ADDU test 0003: `26997 + 38247 = 65244` [N--__-_-] Big addition -------------------------
-        assign A = 'b0000000000000000; assign B = 'b1001010101100111; assign Opcode = 'b00000001;
+        assign A = 'b0110100101110101; assign B = 'b1001010101100111; assign Opcode = 'b00000001;
         #1; tmp = Alu_unit_test('d003, C, 'b1111111011011100, Flags, 'b0000000010000000);
 
         // ADDU test 0004: `38314 + 27222 = 0` [-Z-__-_C] Overflow to zero -------------------------
