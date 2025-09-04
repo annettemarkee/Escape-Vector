@@ -1,5 +1,7 @@
 module alu_test();
 
+`include "constants.vinc"
+
     // Set up our inputs to the alu, to be manipluated during the testbench
     // Using A,B -> C (+ Flags) naming from InvSalProj.v template, feel free
     // to change
@@ -33,6 +35,7 @@ module alu_test();
     // Does not return, Will $display if a discrepency is found. This is for
     // simulation only.
     function automatic [0:0] Alu_unit_test;
+        input[15:0] TestSectionIndex;
         input[15:0] TestIndex;
         input[15:0] C_Recieved;
         input[15:0] C_Target;
@@ -44,14 +47,14 @@ module alu_test();
             Alu_unit_test = 0;
 
             if (C_Recieved != C_Target) begin
-                $display("Test %d failed, C: Expected %b, Got: %b",
-                    TestIndex, C_Target, C_Recieved);
+                $display("Test %d.%d failed, C: Expected %b, Got: %b",
+                    TestSectionIndex, TestIndex, C_Target, C_Recieved);
                 Alu_unit_test = 1;
             end
 
             if (Flags_Recieved != Flags_Target) begin
-                $display("Test %d failed, Flags: Expected: %b, Got: %b",
-                    TestIndex, Flags_Target, Flags);
+                $display("Test %d.%d failed, Flags: Expected: %b, Got: %b",
+                    TestSectionIndex, TestIndex, Flags_Target, Flags);
                 Alu_unit_test = 1;
             end
 
@@ -101,27 +104,37 @@ module alu_test();
         // I don't get C vs F still, I'm just trusting https://arm-condition-flags.vercel.app/ that
         // on N,Z,C, rest need to be checked
 
+        // ---------------
+        // ADD
+        // ---------------
+        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_ADD;
+        #1; tmp = Alu_unit_test('d001, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+
+        // ---------------
+        // ADDU
+        // ---------------
+
         // ADDU test 0001: `0 + 0 = 0` [-Z-__-_-] Zero Identity ------------------------------------
-        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = 'b00000001;
-        #1; tmp = Alu_unit_test('d001, C, 'b0000000000000000, Flags, 'b0000000001000000);
+        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_ADDU;
+        #1; tmp = Alu_unit_test('d002, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
 
         // ADDU test 0002: `0 + 1 = 1` [---__-_-] Zero plus one ------------------------------------
-        assign A = 'b0000000000000000; assign B = 'b0000000000000001; assign Opcode = 'b00000001;
-        #1; tmp = Alu_unit_test('d002, C, 'b0000000000000001, Flags, 'b0000000000000000);
+        assign A = 'b0000000000000000; assign B = 'b0000000000000001; assign Opcode = OP_ADDU;
+        #1; tmp = Alu_unit_test('d002, 'd002, C, 'b0000000000000001, Flags, FLAG_NONE);
 
         // ADDU test 0003: `26997 + 38247 = 65244` [N--__-_-] Big addition -------------------------
-        assign A = 'b0110100101110101; assign B = 'b1001010101100111; assign Opcode = 'b00000001;
-        #1; tmp = Alu_unit_test('d003, C, 'b1111111011011100, Flags, 'b0000000010000000);
+        assign A = 'b0110100101110101; assign B = 'b1001010101100111; assign Opcode = OP_ADDU;
+        #1; tmp = Alu_unit_test('d002, 'd003, C, 'b1111111011011100, Flags, FLAG_NEGATIVE);
 
         // ADDU test 0004: `38314 + 27222 = 0` [-Z-__-_C] Overflow to zero -------------------------
         // TODO: Check these flags!!
-        assign A = 'b1001010110101010; assign B = 'b0110101001010110; assign Opcode = 'b00000001;
-        #1; tmp = Alu_unit_test('d004, C, 'b0000000000000000, Flags, 'b0000000001000001);
+        assign A = 'b1001010110101010; assign B = 'b0110101001010110; assign Opcode = OP_ADDU;
+        #1; tmp = Alu_unit_test('d002, 'd004, C, 'b0000000000000000, Flags, FLAG_ZERO | FLAG_CARRY);
 
         // ADDU test 0005: `44373 + 62939 = 107312 = 41777` [N--__-_C] Overflow past zero ----------
         // TODO: Check these flags!!
-        assign A = 'b1010110101010101; assign B = 'b1111010111011011; assign Opcode = 'b00000001;
-        #1; tmp = Alu_unit_test('d005, C, 'b1010001100110000, Flags, 'b0000000010000001);
+        assign A = 'b1010110101010101; assign B = 'b1111010111011011; assign Opcode = OP_ADDU;
+        #1; tmp = Alu_unit_test('d002, 'd005, C, 'b1010001100110000, Flags, FLAG_NEGATIVE | FLAG_CARRY);
 
     end
 endmodule
