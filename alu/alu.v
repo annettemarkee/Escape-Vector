@@ -374,7 +374,7 @@ begin
     endcase
 end
 
-function [15:0] addx (input [15:0]) inA, inB);
+function [15:0] addx (input [15:0] inA, inB);
     begin
         reg signed [16:0] outC;
         outC = $signed(inA) + $signed(inB);
