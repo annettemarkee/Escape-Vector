@@ -41,7 +41,7 @@ begin
         // A and B are treated as signed integers.
         OP_ADD:
             begin
-                addx()
+                addx(A, B);
             end
         // Add Unsigned, [ADD src, dest]. Adds src to dest, calculating A + B.
         // A and B are treated as unsigned integers.
@@ -215,6 +215,8 @@ begin
         // imm and B are treated as signed integers.
         OP_ADDI:
             begin
+                addx(immediate, B);
+                /*
 					 imm_ext = {12'b0, immediate}; // zero extend the immediate
                 tempSigned = B + imm_ext;
     
@@ -229,6 +231,7 @@ begin
                     Flags[FLAG_OVERFLOW_INDEX] = 1'b1;
                 else
                     Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
+                    */
             end
 				
             // Add with Immediate Unsigned, [ADD imm, dest]. Adds imm to dest, calculating immediate + B.
