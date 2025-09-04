@@ -23,11 +23,15 @@ reg [15:0] imm_ext;
     Flags[FLAG_NEGATIVE_INDEX]: (N) Negative         1 if Rdest > Rsrc when both are considered SIGNED
 */
 
-always @(A, B, Opcode)
+always @(A, B, Opcode, Cin)
 begin
-    // set all flags to default 0 so we dont get latches
+    // set variables to 0 to prevent latches
     Flags = 0;
-    case (Opcode)
+    C = 0;
+    temp = 0;
+    imm_ext = 0;
+    tempSigned = 0;
+    casex (Opcode)
         // Base Instructions
         // Add, [ADD src, dest]. Adds src to dest, calculating A + B.
         // A and B are treated as signed integers.
@@ -36,9 +40,10 @@ begin
                 tempSigned = $signed(B) + $signed(A);
                 C = tempSigned[15:0];
 
-                Flags[0] = tempSigned[16];
-                Flags[5] = (~B[15] & ~A[15] & C[15]) | (B[15] & A[15] & ~C[15]);
-                end
+                Flags[FLAG_CARRY_INDEX] = tempSigned[16];
+                Flags[FLAG_ZERO_INDEX] = (C == 0);
+                Flags[FLAG_OVERFLOW_INDEX] = (~B[15] & ~A[15] & C[15]) | (B[15] & A[15] & ~C[15]);
+            end
         // Add Unsigned, [ADD src, dest]. Adds src to dest, calculating A + B.
         // A and B are treated as unsigned integers.
         OP_ADDU:
@@ -46,8 +51,8 @@ begin
                 temp = B + A;
 
                 C = temp[15:0];
-
-                Flags[0] = temp[16];
+                Flags[FLAG_ZERO_INDEX] = (C == 0);
+                Flags[FLAG_CARRY_INDEX] = temp[16];
             end
         // Add with Carry, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Cin.
         // A and B are treated as signed integers.
@@ -56,16 +61,16 @@ begin
                 tempSigned = $signed(A) + $signed(B) + Cin;
                 C = tempSigned[15:0];
 
-
                 Flags = 0;
                 
-                Flags[0] = tempSigned[16];
+                Flags[FLAG_CARRY_INDEX] = tempSigned[16];
 
                 if ((~A[15] & ~B[15] & C[15]) | (A[15] & B[15] & ~C[15]))
-                    Flags[5] = 1'b1;
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b1;
                 else
-                    Flags[5] = 1'b0;
-                    
+                    Flags[FLAG_OVERFLOW_INDEX] = 1'b0;
+
+                Flags[FLAG_ZERO_INDEX] = (C == 0);
         end
         // Add with Carry Unsigned, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Cin.
         // A and B are treated as unsigned integers.
@@ -354,21 +359,21 @@ begin
     endcase
 end
 
-function [1:0] lowFlag (input [15:0] inA, inB);
+function [0:0] lowFlag (input [15:0] inA, inB);
     begin
         if (inB < inA) lowFlag = 1;
         else lowFlag = 0;
     end
 endfunction
 
-function [1:0] zeroFlag (input [15:0] inA, inB);
+function [0:0] zeroFlag (input [15:0] inA, inB);
     begin
         if (inA == inB) zeroFlag = 1;
         else zeroFlag = 0;
     end
 endfunction
 
-function [1:0] negativeFlag (input [15:0] inA, inB);
+function [0:0] negativeFlag (input [15:0] inA, inB);
     begin
         if ($signed(inB) > $signed(inA)) negativeFlag = 1;
         else negativeFlag = 0;
