@@ -180,7 +180,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d008, 'd004, C, 'b1111111111111111, Flags, FLAG_NONE);
 
         assign A = 'b1010101010101010; assign B = 'b0101010101010101; assign Opcode = OP_XOR;
-        #1; tmp = Alu_unit_test('d008, 'd005, C, 'b0000000000000000; Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d008, 'd005, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // ---------------
         // OR
@@ -199,7 +199,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d009, 'd004, C, 'b1111111111111111, Flags, FLAG_NONE);
 
         assign A = 'b1010101010101010; assign B = 'b0101010101010101; assign Opcode = OP_XOR;
-        #1; tmp = Alu_unit_test('d009, 'd005, C, 'b1111111111111111; Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d009, 'd005, C, 'b1111111111111111, Flags, FLAG_NONE);
 
         // ---------------
         // XOR
@@ -218,7 +218,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d010, 'd004, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         assign A = 'b1010101010101010; assign B = 'b0101010101010101; assign Opcode = OP_XOR;
-        #1; tmp = Alu_unit_test('d010, 'd005, C, 'b1111111111111111; Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d010, 'd005, C, 'b1111111111111111, Flags, FLAG_NONE);
 
         // ---------------
         // NOT
@@ -240,7 +240,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d011, 'd004, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         assign A = 'b1010101010101010; assign Opcode = OP_XOR;
-        #1; tmp = Alu_unit_test('d011, 'd005, C, 'b0101010101010101; Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d011, 'd005, C, 'b0101010101010101, Flags, FLAG_NONE);
 
         // ---------------
         // LSH

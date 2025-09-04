@@ -41,8 +41,8 @@ begin
         // A and B are treated as signed integers.
         OP_ADD:
             begin
-                C = addx(A);
-                Flags = addxFlags(A);
+                 C = addx(A);
+                 Flags = addxFlags(A);
             end
         // Add Unsigned, [ADD src, dest]. Adds src to dest, calculating A + B.
         // A and B are treated as unsigned integers.
@@ -216,7 +216,8 @@ begin
         // imm and B are treated as signed integers.
         OP_ADDI:
             begin
-                addx(immediate, B);
+                C = addx(immediate);
+                Flags = addxFlags(immediate);
                 /*
  					 imm_ext = {12'b0, immediate}; // zero extend the immediate
 				imm_ext = {12'b0, immediate}; // zero extend the immediate
@@ -390,6 +391,7 @@ endfunction
 
 function [15:0] addxFlags(input [15:0] AImm);
     begin
+        addxFlags = 0;
         // No carry in signed
         // Flags[FLAG_CARRY_INDEX] = tempSigned[16] == 1;
         addxFlags[FLAG_ZERO_INDEX]     = (C == 0);
@@ -399,12 +401,12 @@ function [15:0] addxFlags(input [15:0] AImm);
 endfunction
 
 
-task cmpx(AImm);
-    begin
-        // Calculate B - A
-        tempSigned = $signed(B) - $signed(AImm);
-    end
-endfunction
+// task cmpx(AImm);
+    // begin
+        // // Calculate B - A
+        // tempSigned = $signed(B) - $signed(AImm);
+    // end
+// endtask
 
 function [0:0] zeroFlag (input [15:0] inA, inB);
     begin
