@@ -10,7 +10,8 @@ output reg [15:0] C;
 output reg [15:0] Flags;
 
 // temp variable for arithmetic
-reg [7:0] instruction, immediate;
+reg [11:0] instruction;
+reg [7:0] immediate;
 reg [31:0] instrOut;
 
 
@@ -27,8 +28,8 @@ begin
     // set variables to 0 to prevent latches
     Flags = 0;
     C = 0;
-    instruction = Opcode >> 4;
-    immediate = Opcode & 8'b1111_1111;
+    instruction = Opcode & 12'b1111_1111_0000;
+    immediate = [7:0] Opcode;
     instrOut = 0;
 
     casex (instruction)
@@ -78,9 +79,9 @@ begin
         // A and B are treated as signed integers.
         OP_CMP:
             begin
-                instrOut = subx(A);
+                instrOut = cmpx(A);
                 C = 0; // DON'T return output, JUST set flags
-                Flags = instrOut[15:0];
+                Flags = instrOut;
             end
         // Compare Unsigned, [CMPU src1, src2]. Calculates B - A, updating flags based on the result.
         // The output of B - A is not returned, and therefore C is always 0.
@@ -181,9 +182,9 @@ begin
         // imm and B are treated as signed integers.
         OP_CMPI:
             begin
-                instrOut = subx(immediate);
+                instrOut = cmpx(immediate);
                 C = 0; // DON'T return output, JUST set flags
-                Flags = instrOut[15:0];
+                Flags = instrOut;
             end
         // Compare Immediate Unsigned, [CMP imm, src2]. Calculates B - imm, updating flags based on the result.
         // The output of B - imm is not returned, and therefore C is always 0.
@@ -259,11 +260,13 @@ reg signed [16:0] tempSigned;
         tempSigned = $signed(Aimm) + $signed(B) + Cin;
         addcx[31:16] = tempSigned[15:0];
         // Flags
-        addcx[15:0] = setFlagsAdd(AImm, temp);
+        addcx[15:0] = setFlagsAdd(AImm, tempSigned);
     end
 endfunction
 
 // ADDCU or ADDCUI
+// AImm = A or imm depending on calling instruction
+// 31:16 is C, 15:0 is Flags
 function [31:0] addcux(input [15:0] AImm);
 reg [16:0] temp;
     begin
@@ -287,7 +290,21 @@ reg signed [16:0] tempSigned;
         tempSigned = $signed(B) - $signed(AImm);
         subx[31:16] = tempSigned[15:0];
         // Flags
-        subx[15:0] = setFlagsSub(AImm, temp);
+        subx[15:0] = setFlagsSub(AImm, tempSigned);
+    end
+endfunction
+
+// CMP or CMPI
+// AImm = A or imm depending on calling instruction
+// Flags are not updated by this operation, so cmpx returns 16 bits
+function [15:0] cmpx(input [15:0] AImm);
+reg signed [16:0] tempSigned;
+    begin
+        cmpx = 0;
+        // Calculation
+        tempSigned = $signed(B) - $signed(AImm);
+        // Flags
+        cmpx = setFlagsSub(AImm, tempSigned);
     end
 endfunction
 
@@ -339,7 +356,6 @@ function [15:0] setFlagsAdd;
         setFlagsAdd[FLAG_ZERO_INDEX]     = (CTemp == 0);
         // Overflow flag is 1 if two numbers with the same sign are added, and the sign has changed
         setFlagsAdd[FLAG_OVERFLOW_INDEX] = (AImm[15] == B[15]) && (CTemp[16] != B[15]);
-        // If two numbers with opposite signs are subtracted, and the sign has changed 
         // Negative flag is 1 if CTemp is negative
         setFlagsAdd[FLAG_NEGATIVE_INDEX] = (CTemp[16] == 1);
     end
@@ -372,12 +388,29 @@ function [15:0] setFlagsSub;
     input [16:0] CTemp;
     begin
         setFlagsSub = 0;
-        // Zero flag is 1 if CTemp is zero
-        setFlagsSub[FLAG_ZERO_INDEX]     = (CTemp == 0);
-        // Overflow flag is 1 if two numbers with opposite signs are subtracted, and CTemp's sign has changed from B
+        
+        // Overflow if two numbers with opposite signs are subtracted, and CTemp's sign has changed from B
         setFlagsSub[FLAG_OVERFLOW_INDEX] = ((AImm[15] != B[15]) && (CTemp[16] != B[15]));
-        // Negative flag is 1 if CTemp is negative
+        // Negative if CTemp is negative
         setFlagsSub[FLAG_NEGATIVE_INDEX] = (CTemp[16] == 1);
+    end
+endfunction
+
+// Set flags for compare. 
+// B can be directly read from ALU input.
+// AImm is an input because it may be A or Immediate.
+// CTemp is an input because C is not yet updated when this function is called.
+function [15:0] setFlagsCmp;
+    input [15:0] AImm;
+    input [16:0] CTemp;
+    begin
+        setFlagsSub = 0;
+        // Zero if SRC1 = SRC2
+        setFlagsSub[FLAG_ZERO_INDEX]     = (AImm == B);
+        // Negative if SRC1 > SRC2 (signed)
+        setFlagsSub[FLAG_NEGATIVE_INDEX] = (($signed)A > ($signed)B);
+        // Low if SRC1 > SRC2 (unsigned)
+        setFlagsCmp[FLAG_LOW_INDEX]      = A > B;
     end
 endfunction
 
