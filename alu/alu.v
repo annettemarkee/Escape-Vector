@@ -69,7 +69,7 @@ begin
         // Subtract, [SUB src, dest]. Subtracts src from dest, calculating B - A.
         // A and B are treated as signed integers.
         OP_SUB:
-            begin        
+            begin
                 instrOut = subx(A);
                 C = instrOut[31:16];
                 Flags = instrOut[15:0];
@@ -156,10 +156,10 @@ begin
         // Add with Carry and Immediate, [ADD imm, dest]. Sums imm, dest, and Carry, calculating immediate + B + Cin.
         // imm and B are treated as signed integers.
         OP_ADDCI:
-            begin                
-                instrOut = addcx($signed(immediate));
-                C = instrOut[31:16];
-                Flags = instrOut[15:0];
+             begin
+                 instrOut = addcx(immediate);
+                 C = instrOut[31:16];
+                 Flags = instrOut[15:0];
             end
         // Add with Carry and Immediate Unsigned, [ADD imm, dest]. Sums imm, dest, and Carry, calculating immediate + B + Cin.
         // imm and B are treated as unsigned integers.
@@ -173,7 +173,7 @@ begin
         // imm and B are treated as signed integers.
         OP_SUBI:
             begin
-				instrOut = subx($signed(immediate));
+                instrOut = subx($signed(immediate));
                 C = instrOut[31:16];
                 Flags = instrOut[15:0];
             end
@@ -317,16 +317,16 @@ function [15:0] lshx(input [15:0] AImm);
         lshx = 0;
         // Calculation
         // TODO: maybe simplify?
-        if (AImm == 0) 
+        if (AImm == 0)
         begin
             lshx = B;
-        end 
-        else if (AImm[15] == 0) 
+        end
+        else if (AImm[15] == 0)
         begin
             // Positive
             lshx = B << AImm;
         end
-        else      
+        else
         begin
             // Convert into positive right shift
             lshx = B >> $unsigned(-$signed(AImm));
@@ -341,16 +341,16 @@ endfunction
 function [15:0] ashx(input [15:0] AImm);
     begin
         // TODO: maybe simplify?
-        if (AImm == 0) 
+        if (AImm == 0)
         begin
             ashx = B;
-        end 
-        else if (AImm[15] == 0) 
+        end
+        else if (AImm[15] == 0)
         begin
             // Positive
             ashx = B <<< AImm;
         end
-        else      
+        else
         begin
             // Convert into positive right shift. Sign here for extend
             ashx = $signed(B) >>> $unsigned(-$signed(AImm));
@@ -366,7 +366,7 @@ function [15:0] ashx(input [15:0] AImm);
     end
 endfunction
 
-// Set flags for signed addition. 
+// Set flags for signed addition.
 // B can be directly read from ALU input.
 // AImm is an input because it may be A or Immediate.
 // CTemp is an input because C is not yet updated when this function is called.
@@ -381,7 +381,7 @@ function [15:0] setFlagsAdd;
     end
 endfunction
 
-// Set flags for unsigned addition. 
+// Set flags for unsigned addition.
 // B can be directly read from ALU input.
 // AImm is an input because it may be A or Immediate.
 // CTemp is an input because C is not yet updated when this function is called.
@@ -396,7 +396,7 @@ function [15:0] setFlagsAddU;
     end
 endfunction
 
-// Set flags for signed subtraction. 
+// Set flags for signed subtraction.
 // B can be directly read from ALU input.
 // AImm is an input because it may be A or Immediate.
 // CTemp is an input because C is not yet updated when this function is called.
@@ -413,7 +413,7 @@ function [15:0] setFlagsSub;
     end
 endfunction
 
-// Set flags for compare. 
+// Set flags for compare.
 // B can be directly read from ALU input.
 // AImm is an input because it may be A or Immediate.
 // CTemp is an input because C is not yet updated when this function is called.
