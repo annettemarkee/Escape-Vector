@@ -19,6 +19,8 @@ module alu_test();
     // RES   I   P  E  0  N  Z  F  0  0  L  T  C
     //                    ^  ^  ^        ^     ^
 
+    // Immediate is: ((opcode & 'b1111) < 4) | ()
+
     // To test
     // - TODO: should we check that the reserved section is just zero?
     // - Un-implemented registers should not be touched (just make them zero?)
@@ -90,7 +92,7 @@ module alu_test();
         // - ( ) SUBI   = 8'b0101_xxxx; 19
         // - ( ) CMPI   = 8'b0110_xxxx; 20
         // - ( ) CMPUI  = 8'b0111_xxxx; 21
-        // - ( ) LSHI   = 8'b1000_xxxx; 22
+        // - (x) LSHI   = 8'b1000_xxxx; 22
         // - ( ) ASHI   = 8'b1001_xxxx; 23
 
         // Flags (For reference)
@@ -399,6 +401,39 @@ module alu_test();
 
         assign A = 'b1111111111110000; assign B = 'b1100101100100100; assign Opcode = OP_ASH;
         #1; tmp = Alu_unit_test('d013, 'd013, C, 'b1111111111111111, Flags, FLAG_NONE);
+
+        // ---------------
+        // LSHI (22)
+        // ---------------
+        // Negative for right shift
+        // A is shift amount
+        assign A = 'b0000000000000000;
+
+        assign B = 'b0000000000001001; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000000);
+        #1; tmp = Alu_unit_test('d022, 'd001, C, 'b0000000000001001, Flags, FLAG_NONE);
+
+        assign B = 'b0000000000000001; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000010);
+        #1; tmp = Alu_unit_test('d022, 'd002, C, 'b0000000000000100, Flags, FLAG_NONE);
+
+        assign B = 'b0000000001010000; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000100);
+        #1; tmp = Alu_unit_test('d022, 'd003, C, 'b0000010100000000, Flags, FLAG_NONE);
+
+        assign B = 'b1111111111111111; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000001);
+        #1; tmp = Alu_unit_test('d022, 'd004, C, 'b1111111111111110, Flags, FLAG_NONE);
+
+        // Right shifts should zero fill
+        assign B = 'b0000100000000010; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111111);
+        #1; tmp = Alu_unit_test('d022, 'd004, C, 'b0000010000000001, Flags, FLAG_NONE);
+
+        assign B = 'b1111111110001000; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111001);
+        #1; tmp = Alu_unit_test('d022, 'd005, C, 'b0000000111111111, Flags, FLAG_NONE);
+
+        // Shift 16 always zero result
+        assign B = 'b0100001101100110; assign Opcode = ((OP_LSHI & 'hF00) | 'b00010000);
+        #1; tmp = Alu_unit_test('d022, 'd006, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        assign B = 'b0011001001001111; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110000);
+        #1; tmp = Alu_unit_test('d022, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
 
     end
 endmodule
