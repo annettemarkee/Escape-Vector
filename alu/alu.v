@@ -9,18 +9,17 @@ input [11:0] Opcode;
 output reg [15:0] C;
 output reg [15:0] Flags;
 
-// temp variable for arithmitic
-reg [15:0] imm_ext;
+// temp variable for arithmetic
 reg [7:0] instruction, immediate;
 reg [31:0] instrOut;
 
 
 /* 16-bit flags are as follows:
-    Flags[FLAG_CARRY_INDEX]: (C) Carry               1 if carry or borrow occurs
-    Flags[FLAG_LOW_INDEX]: (L) Low                   1 if Rdest < Rsrc when both are considered UNsigned
-    Flags[FLAG_OVERFLOW_INDEX]: (F) Flag/Overflow    1 if arithmetic operation results in overflow
-    Flags[FLAG_ZERO_INDEX]: (Z) Zero                 1 if C is zero
-    Flags[FLAG_NEGATIVE_INDEX]: (N) Negative         1 if Rdest > Rsrc when both are considered SIGNED
+    Flags[FLAG_CARRY_INDEX]:    (C) Carry           1 if carry or borrow occurs
+    Flags[FLAG_LOW_INDEX]:      (L) Low             1 if Rdest < Rsrc when both are considered UNsigned
+    Flags[FLAG_OVERFLOW_INDEX]: (F) Flag/Overflow   1 if arithmetic operation results in overflow
+    Flags[FLAG_ZERO_INDEX]:     (Z) Zero            1 if C is zero
+    Flags[FLAG_NEGATIVE_INDEX]: (N) Negative        1 if Rdest > Rsrc when both are considered SIGNED
 */
 
 always @(A, B, Opcode, Cin)
@@ -28,7 +27,6 @@ begin
     // set variables to 0 to prevent latches
     Flags = 0;
     C = 0;
-    imm_ext = 0;
     instruction = Opcode >> 4;
     immediate = Opcode & 8'b1111_1111;
     instrOut = 0;
@@ -58,7 +56,7 @@ begin
                 instrOut = addcx(A);
                 C = instrOut[31:16];
                 Flags = instrOut[15:0];
-        end
+            end
         // Add with Carry Unsigned, [ADD src, dest]. Sums src, dest, and Carry, calculating A + B + Cin.
         // A and B are treated as unsigned integers.
         OP_ADDCU:
@@ -66,7 +64,7 @@ begin
                 instrOut = addcux(A);
                 C = instrOut[31:16];
                 Flags = instrOut[15:0];
-        end
+            end
         // Subtract, [SUB src, dest]. Subtracts src from dest, calculating B - A.
         // A and B are treated as signed integers.
         OP_SUB:
@@ -125,12 +123,8 @@ begin
         // A is interpreted as signed. Shifts left (multiplying) if A is positive, and shifts right (dividing) if A is negative.
         OP_LSH:
             begin
-                if (A > 0)          C = B << A;
-                else if (A < 0)     C = B >> A;
-                else                C = B;
-
+                C = lshx(A);
                 Flags = 0;
-                // TODO: All bits shifted beyond B should be lost per cr16 page 91. Make sure overflow never happens, B << 16+ should be 0.
             end
         // Arithmetic Shift, [ASH count, dest] Shifts B by an offset equal to A, preserving B's sign.
         // A is interpreted as signed, B is interpreted as unsigned.
@@ -138,19 +132,8 @@ begin
         // There is no arithmetic left shift, so in practice, if A is positive, a logical shift is performed.
         OP_ASH:
             begin
-                if (A > 0)          C = B <<< A;
-                else if (A < 0)     C = B >>> A;
-                else                C = B;
-
+                C = ashx(A);
                 Flags = 0;
-                /* TODO: Ensure specification is matched with page 63 of cr16 as follows. <<< >>> operators MIGHT already do this.
-
-                If the shift is to the left, high-order bits (including the sign bit) shifted
-                out of dest are lost, and low-order bits emptied by the shift are filled
-                with zeros. If the shift is to the right, low-order bits shifted out of dest
-                are lost, and high-order bits emptied by the shift are filled from the
-                original sign bit of dest.
-                */
             end
         // Immediate Instructions
         // Add with Immediate, [ADD imm, dest]. Adds imm to dest, calculating immediate + B.
@@ -215,43 +198,23 @@ begin
         // imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
         OP_LSHI:
             begin
-                if (immediate > 0)
-                    C = B << immediate;
-                else if (immediate < 0)
-                    C = B >> immediate;
-                else
-                    C = B;
-            Flags = 0;
-            // TODO: All bits shifted beyond B should be lost per cr16 page 91. Make sure overflow never happens, B << 16+ should be 0.
-        end
-    // Arithmetic Shift, [ASH imm, dest] Shifts B by an offset equal to imm, preserving B's sign.
-    // imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
-    // There is no arithmetic left shift, so in practice, if imm is positive, a logical shift is performed.
-    OP_ASHI:
-        begin
-            if (immediate > 0)
-                C = B <<< immediate;
-            else if (immediate < 0)
-                C = B >>> immediate;
-            else
-                C = B;
-
-            Flags = 0;
-            /* TODO: Ensure specification is matched with page 63 of cr16 as follows. <<< >>> operators MIGHT already do this.
-
-            If the shift is to the left, high-order bits (including the sign bit) shifted
-            out of dest are lost, and low-order bits emptied by the shift are filled
-            with zeros. If the shift is to the right, low-order bits shifted out of dest
-            are lost, and high-order bits emptied by the shift are filled from the
-            original sign bit of dest.
-            */
-        end
-
-    // No Operation. Invoked for unused opcodes, as well as the NOP instruction. Nothing happens, outputs are wiped.
-    default:
-        begin
-            C = 0;
-        end
+                C = lshx(immediate);
+                Flags = 0;
+            end
+        // Arithmetic Shift, [ASH imm, dest] Shifts B by an offset equal to imm, preserving B's sign.
+        // imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
+        // There is no arithmetic left shift, so in practice, if imm is positive, a logical shift is performed.
+        OP_ASHI:
+            begin
+                C = ashx(immediate);
+                Flags = 0;
+            end
+        // No Operation. Invoked for unused opcodes, as well as the NOP instruction. Nothing happens, outputs are wiped.
+        default:
+            begin
+                C = 0;
+                Flags = 0;
+            end
     endcase
 end
 
@@ -335,6 +298,39 @@ reg signed [16:0] tempSigned;
         if ((AImm[15] & ~B[15] & ~tempSigned[15]) | (~AImm[15] & B[15] & tempSigned[15]))
             subx[FLAG_OVERFLOW_INDEX] = 1'b1;
         addx[FLAG_NEGATIVE_INDEX] = (tempSigned[15] == 1);
+    end
+endfunction
+
+// LSH or LSHI
+// AImm = A or imm depending on calling instruction
+// Flags are not updated by this operation, so lshx returns 16 bits
+function [15:0] lshx(input [15:0] AImm);
+    begin
+        lshx = 0;
+        // Calculation
+        if (AImm > 0)           lshx = B << AImm;
+        else if (AImm < 0)      lshx = B >> AImm;
+        else                    lshx = B;
+        // TODO: All bits shifted beyond B should be lost per cr16 page 91. Make sure overflow never happens, B << 16+ should be 0.
+    end
+endfunction
+
+// ASH or ASHI
+// AImm = A or imm depending on calling instruction
+// Flags are not updated by this operation, so lshx returns 16 bits
+function [15:0] ashx(input [15:0] AImm);
+    begin
+        if (AImm > 0)           ashx = B <<< AImm;
+        else if (AImm < 0)      ashx = B >>> AImm;
+        else                    ashx = B;
+        /* TODO: Ensure specification is matched with page 63 of cr16 as follows. <<< >>> operators MIGHT already do this.
+
+            If the shift is to the left, high-order bits (including the sign bit) shifted
+            out of dest are lost, and low-order bits emptied by the shift are filled
+            with zeros. If the shift is to the right, low-order bits shifted out of dest
+            are lost, and high-order bits emptied by the shift are filled from the
+            original sign bit of dest.
+            */
     end
 endfunction
 
