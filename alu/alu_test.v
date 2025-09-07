@@ -7,11 +7,12 @@ module alu_test();
     // to change
     reg [15:0] A, B;
     reg [7:0] Opcode;
+    reg [0:0] Cin;
     wire [15:0] Flags;
     wire [15:0] C;
 
     // Instantiate ALU for testing
-    alu uut0 (.A(A), .B(B), .C(C), .Opcode(Opcode), .Flags(Flags));
+    alu uut0 (.A(A), .B(B), .C(C), .Opcode(Opcode), .Flags(Flags), .Cin(Cin));
 
     // Flags: PSR register, we're implementing the marked registers
     // 15-12 11 10 09 08 07 06 05 04 03 02 01 00
@@ -24,8 +25,7 @@ module alu_test();
     // - Implemented flags are set correctly for all implemented operations
     // - All implemented operations return the expected numerical result
 
-    // State for loops in code section
-    integer i;
+    // Targets for comparsion within tests, makes the test boilerplate cleaner
     reg [15:0] C_Target;
     reg [15:0] Flags_Target;
 
@@ -71,7 +71,7 @@ module alu_test();
         // TODO:
         // - (x) ADD    = 8'b0000_0000; 1
         // - (x) ADDU   = 8'b0000_0001; 2
-        // - ( ) ADDC   = 8'b0000_0010; 3
+        // - (x) ADDC   = 8'b0000_0010; 3
         // - ( ) ADDCU  = 8'b0000_0011; 4
         // - ( ) SUB    = 8'b0000_0101; 5
         // - (x) CMP    = 8'b0000_0110; 6
@@ -81,7 +81,7 @@ module alu_test();
         // - (x) XOR    = 8'b0000_1010; 10
         // - (x) NOT    = 8'b0000_1011; 11
         // - (x) LSH    = 8'b0000_1100; 12
-        // - ( ) ASH    = 8'b0000_1101; 13
+        // - (x) ASH    = 8'b0000_1101; 13
         // - ( ) NOP    = 8'b0000_1110; 14
         // - ( ) ADDI   = 8'b0001_xxxx; 15
         // - ( ) ADDUI  = 8'b0010_xxxx; 16
@@ -100,9 +100,18 @@ module alu_test();
         // [6] Z Zero: If C is zero
         // [7] N Negative: Rdst > Rsrc signed only
 
+
+        // Zero everything beforehand in case
+        assign A = 'b0000000000000000;
+        assign B = 'b0000000000000000;
+        assign Cin = 'b0;
+        assign Opcode = OP_ADD;
+
+
         // ---------------
         // ADD
         // ---------------
+
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_ADD;
         #1; tmp = Alu_unit_test('d001, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
 
@@ -153,11 +162,42 @@ module alu_test();
 
         // Unsigned, so we get carry.
         assign A = -'d20; assign B = 'd30; assign Opcode = OP_ADD;
-        #1; tmp = Alu_unit_test('d001, 'd006, C, 'd10, Flags, FLAG_CARRY);
+        #1; tmp = Alu_unit_test('d002, 'd006, C, 'd10, Flags, FLAG_CARRY);
 
         // Signed overflow, we don't care cause unsigned
         assign A = 'b0111111111111111; assign B = 'b0111111111111111; assign Opcode = OP_ADD;
-        #1; tmp = Alu_unit_test('d001, 'd007, C, 'b1111111111111110, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d002, 'd007, C, 'b1111111111111110, Flags, FLAG_NONE);
+
+        // ---------------
+        // ADDC (3)
+        // ---------------
+
+        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Cin = 0; assign Opcode = OP_ADDC;
+        #1; tmp = Alu_unit_test('d003, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+
+        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Cin = 1; assign Opcode = OP_ADDC;
+        #1; tmp = Alu_unit_test('d003, 'd002, C, 'b0000000000000001, Flags, FLAG_NONE);
+
+        assign A = 'b0101010001111010; assign B = 'b0011110011101110; assign Cin = 0; assign Opcode = OP_ADDC;
+        #1; tmp = Alu_unit_test('d003, 'd003, C, 'b1001000101101000, Flags, FLAG_NONE);
+
+        // add signed
+        assign A = -'d40; assign B = 'd15; assign Cin = 0; assign Opcode = OP_ADDC;
+        #1; tmp = Alu_unit_test('d003, 'd004, C, -'d25, Flags, FLAG_NEGATIVE);
+        assign Cin = 1;
+        #1; tmp = Alu_unit_test('d003, 'd005, C, -'d24, Flags, FLAG_NEGATIVE);
+
+        // 32767 + 0 -- right on edge of overflow
+        assign A = 'b0111111111111111; assign B = 'b0000000000000000; assign Cin = 0; assign Opcode = OP_ADDC;
+        #1; tmp = Alu_unit_test('d003, 'd006, C, 'b0111111111111111, Flags, FLAG_NONE);
+        assign Cin = 1;
+        #1; tmp = Alu_unit_test('d003, 'd007, C, 'b1000000000000000, Flags, FLAG_NEGATIVE | FLAG_OVERFLOW);
+
+        // 16384 + 16383 -- right on edge of overflow
+        assign A = 'b0100000000000000; assign B = 'b0011111111111111; assign Cin = 0; assign Opcode = OP_ADDC;
+        #1; tmp = Alu_unit_test('d003, 'd008, C, 'b0111111111111111, Flags, FLAG_NONE);
+        assign Cin = 1;
+        #1; tmp = Alu_unit_test('d003, 'd009, C, 'b1000000000000000, Flags, FLAG_NEGATIVE | FLAG_OVERFLOW);
 
         // ---------------
         // CMP
