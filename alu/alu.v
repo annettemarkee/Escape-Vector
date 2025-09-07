@@ -15,9 +15,9 @@ reg [31:0] instrOut;
 
 
 /* 16-bit flags are as follows:
-    Flags[FLAG_CARRY_INDEX]:    (C) Carry           1 if carry or borrow occurs
+    Flags[FLAG_CARRY_INDEX]:    (C) Carry           1 if carry or borrow occurs in unsigned math
     Flags[FLAG_LOW_INDEX]:      (L) Low             1 if Rdest < Rsrc when both are considered UNsigned
-    Flags[FLAG_OVERFLOW_INDEX]: (F) Flag/Overflow   1 if arithmetic operation results in overflow
+    Flags[FLAG_OVERFLOW_INDEX]: (F) Flag/Overflow   1 if overflow occurs in signed math
     Flags[FLAG_ZERO_INDEX]:     (Z) Zero            1 if C is zero
     Flags[FLAG_NEGATIVE_INDEX]: (N) Negative        1 if Rdest > Rsrc when both are considered SIGNED
 */
@@ -229,9 +229,7 @@ reg signed [16:0] tempSigned;
         tempSigned = $signed(AImm) + $signed(B);
         addx[31:16] = tempSigned[15:0];
         // Flags
-        addx[FLAG_ZERO_INDEX]     = (tempSigned == 0);
-        addx[FLAG_OVERFLOW_INDEX] = ((AImm[15] == B[15]) && (AImm[15] != tempSigned[15]));
-        addx[FLAG_NEGATIVE_INDEX] = (tempSigned[15] == 1);
+        addx[15:0] = setFlagsAdd(AImm, tempSigned)
     end
 endfunction
 
@@ -246,8 +244,7 @@ reg [16:0] temp;
         temp = B + Aimm;
         addux[31:16] = temp[15:0];
         // Flags
-        addux[FLAG_CARRY_INDEX] = temp[16] == 1;
-        addux[FLAG_ZERO_INDEX] = (temp == 0);
+        addux[15:0] = setFlagsAddU(AImm, temp);
     end
 endfunction
 
@@ -262,10 +259,7 @@ reg signed [16:0] tempSigned;
         tempSigned = $signed(Aimm) + $signed(B) + Cin;
         addcx[31:16] = tempSigned[15:0];
         // Flags
-		addcx[FLAG_ZERO_INDEX] = (tempSigned == 0);
-        if ((~AImm[15] & ~B[15] & tempSigned[15]) | (AImm[15] & B[15] & ~tempSigned[15]))
-            addcx[FLAG_OVERFLOW_INDEX] = 1'b1;
-        addx[FLAG_NEGATIVE_INDEX] = (tempSigned[15] == 1);
+        addcx[15:0] = setFlagsAdd(AImm, temp);
     end
 endfunction
 
@@ -278,8 +272,7 @@ reg [16:0] temp;
         temp = AImm + B + Cin;
         addcux[31:16] = temp[15:0];
         // Flags
-        addcx[FLAG_CARRY_INDEX] = temp[16];
-		addcx[FLAG_ZERO_INDEX] = (temp == 0);
+        addcux[15:0] = setFlagsAddU(AImm, temp);
     end
 endfunction
 
@@ -294,10 +287,7 @@ reg signed [16:0] tempSigned;
         tempSigned = $signed(B) - $signed(AImm);
         subx[31:16] = tempSigned[15:0];
         // Flags
-	    subx[FLAG_ZERO_INDEX] = (tempSigned == 0);
-        if ((AImm[15] & ~B[15] & ~tempSigned[15]) | (~AImm[15] & B[15] & tempSigned[15]))
-            subx[FLAG_OVERFLOW_INDEX] = 1'b1;
-        addx[FLAG_NEGATIVE_INDEX] = (tempSigned[15] == 1);
+        subx[15:0] = setFlagsSub(AImm, temp);
     end
 endfunction
 
@@ -330,7 +320,64 @@ function [15:0] ashx(input [15:0] AImm);
             with zeros. If the shift is to the right, low-order bits shifted out of dest
             are lost, and high-order bits emptied by the shift are filled from the
             original sign bit of dest.
-            */
+        */
+    end
+endfunction
+
+// Set flags for signed addition. 
+// B can be directly read from ALU input.
+// AImm is an input because it may be A or Immediate.
+// CTemp is an input because C is not yet updated when this function is called.
+// Note CTemp is still 17 bits here.
+function [15:0] setFlagsAdd;
+    input [15:0] AImm;
+    input [16:0] CTemp;
+    input [1:0] Carry;
+    begin
+        setFlagsAdd = 0;
+        // Zero flag is 1 if CTemp is zero
+        setFlagsAdd[FLAG_ZERO_INDEX]     = (CTemp == 0);
+        // Overflow flag is 1 if two numbers with the same sign are added, and the sign has changed
+        setFlagsAdd[FLAG_OVERFLOW_INDEX] = (AImm[15] == B[15]) && (CTemp[16] != B[15]);
+        // If two numbers with opposite signs are subtracted, and the sign has changed 
+        // Negative flag is 1 if CTemp is negative
+        setFlagsAdd[FLAG_NEGATIVE_INDEX] = (CTemp[16] == 1);
+    end
+endfunction
+
+// Set flags for unsigned addition. 
+// B can be directly read from ALU input.
+// AImm is an input because it may be A or Immediate.
+// CTemp is an input because C is not yet updated when this function is called.
+// Note CTemp is still 17 bits here.
+function [15:0] setFlagsAddU;
+input [15:0] AImm;
+input [16:0] CTemp;
+    begin
+        setFlagsAddU = 0;
+        // Carry flag is 1 if carry or borrow occurs in unsigned math
+        setFlagsAddU[FLAG_CARRY_INDEX]  = (CTemp[16] == 1);
+        // Zero flag is 1 if C is zero
+        setFlagsAddU[FLAG_ZERO_INDEX]   = (CTemp == 0);
+    end
+endfunction
+
+// Set flags for signed subtraction. 
+// B can be directly read from ALU input.
+// AImm is an input because it may be A or Immediate.
+// CTemp is an input because C is not yet updated when this function is called.
+// Note CTemp is still 17 bits here.
+function [15:0] setFlagsSub;
+    input [15:0] AImm;
+    input [16:0] CTemp;
+    begin
+        setFlagsSub = 0;
+        // Zero flag is 1 if CTemp is zero
+        setFlagsSub[FLAG_ZERO_INDEX]     = (CTemp == 0);
+        // Overflow flag is 1 if two numbers with opposite signs are subtracted, and CTemp's sign has changed from B
+        setFlagsSub[FLAG_OVERFLOW_INDEX] = ((AImm[15] != B[15]) && (CTemp[16] != B[15]));
+        // Negative flag is 1 if CTemp is negative
+        setFlagsSub[FLAG_NEGATIVE_INDEX] = (CTemp[16] == 1);
     end
 endfunction
 
