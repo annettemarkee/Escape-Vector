@@ -102,7 +102,6 @@ module alu_test();
         // [6] Z Zero: If C is zero
         // [7] N Negative: Rdst > Rsrc signed only
 
-
         // Zero everything beforehand in case
         assign A = 'b0000000000000000;
         assign B = 'b0000000000000000;
@@ -111,7 +110,7 @@ module alu_test();
 
 
         // ---------------
-        // ADD
+        // ADD (1)
         // ---------------
 
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_ADD;
@@ -139,7 +138,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d001, 'd007, C, -'d50, Flags, FLAG_NONE);
 
         // ---------------
-        // ADDU
+        // ADDU (2)
         // ---------------
 
         // ADDU test 0001: `0 + 0 = 0` [-Z-__-_-] Zero Identity ------------------------------------
@@ -298,9 +297,8 @@ module alu_test();
         assign A = 'b0111010100110000; assign B = 'b1000101011010000; assign Opcode = OP_SUB;
         #1; tmp = Alu_unit_test('d005, 'd009, C, 'b0001010110100000, Flags, FLAG_OVERFLOW);
 
-
         // ---------------
-        // CMP
+        // CMP (6)
         // ---------------
 
         // B - A
@@ -327,7 +325,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d006, 'd006, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
 
         // ---------------
-        // AND
+        // AND (8)
         // ---------------
 
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_AND;
@@ -346,7 +344,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d008, 'd005, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // ---------------
-        // OR
+        // OR (9)
         // ---------------
 
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_OR;
@@ -365,7 +363,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d009, 'd005, C, 'b1111111111111111, Flags, FLAG_NONE);
 
         // ---------------
-        // XOR
+        // XOR (10)
         // ---------------
 
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_XOR;
@@ -400,7 +398,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d010, 'd009, C, 'b1111111111111111, Flags, FLAG_NONE);
 
         // ---------------
-        // NOT
+        // NOT (11)
         // ---------------
 
         // No second side
@@ -515,10 +513,39 @@ module alu_test();
         #1; tmp = Alu_unit_test('d014, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // ---------------
+        // ADDI (15)
+        // ---------------
+
+        // ---------------
+        // ADDUI (16)
+        // ---------------
+
+        // ---------------
+        // ADDCI (17)
+        // ---------------
+
+        // ---------------
+        // ADDCUI (18)
+        // ---------------
+
+        // ---------------
+        // SUBI (19)
+        // ---------------
+
+        // ---------------
+        // CMPI (20)
+        // ---------------
+
+        // ---------------
+        // CMPUI (21)
+        // ---------------
+
+        // ---------------
         // LSHI (22)
         // ---------------
         // Negative for right shift
         // A is shift amount
+
         assign A = 'b0000000000000000;
 
         assign B = 'b0000000000001001; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000000);
