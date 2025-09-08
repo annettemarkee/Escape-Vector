@@ -29,7 +29,7 @@ begin
     Flags = 0;
     C = 0;
     instruction = Opcode & 12'b1111_1111_0000;
-    immediate = [7:0] Opcode;
+    immediate = Opcode[7:0];
     instrOut = 0;
 
     casex (instruction)
@@ -81,7 +81,7 @@ begin
             begin
                 instrOut = cmpx(A);
                 C = 0; // DON'T return output, JUST set flags
-                Flags = instrOut;
+                Flags = instrOut[15:0];
             end
         // Compare Unsigned, [CMPU src1, src2]. Calculates B - A, updating flags based on the result.
         // The output of B - A is not returned, and therefore C is always 0.
@@ -184,7 +184,7 @@ begin
             begin
                 instrOut = cmpx(immediate);
                 C = 0; // DON'T return output, JUST set flags
-                Flags = instrOut;
+                Flags = instrOut[15:0];
             end
         // Compare Immediate Unsigned, [CMP imm, src2]. Calculates B - imm, updating flags based on the result.
         // The output of B - imm is not returned, and therefore C is always 0.
@@ -223,14 +223,14 @@ end
 // AImm = A or imm depending on calling instruction
 // 31:16 is C, 15:0 is Flags
 function [31:0] addx(input [15:0] AImm);
-reg signed [16:0] tempSigned;
+    reg signed [16:0] tempSigned;
     begin
         addx = 0;
         // Calculation
         tempSigned = $signed(AImm) + $signed(B);
         addx[31:16] = tempSigned[15:0];
         // Flags
-        addx[15:0] = setFlagsAdd(AImm, tempSigned)
+        addx[15:0] = setFlagsAdd(AImm, tempSigned);
     end
 endfunction
 
@@ -242,7 +242,7 @@ reg [16:0] temp;
     begin
         addux = 0;
         // Calculation
-        temp = B + Aimm;
+        temp = B + AImm;
         addux[31:16] = temp[15:0];
         // Flags
         addux[15:0] = setFlagsAddU(AImm, temp);
@@ -257,7 +257,7 @@ reg signed [16:0] tempSigned;
     begin
         addcx = 0;
         // Calculation
-        tempSigned = $signed(Aimm) + $signed(B) + Cin;
+        tempSigned = $signed(AImm) + $signed(B) + Cin;
         addcx[31:16] = tempSigned[15:0];
         // Flags
         addcx[15:0] = setFlagsAdd(AImm, tempSigned);
@@ -349,7 +349,6 @@ endfunction
 function [15:0] setFlagsAdd;
     input [15:0] AImm;
     input [16:0] CTemp;
-    input [1:0] Carry;
     begin
         setFlagsAdd = 0;
         // Zero flag is 1 if CTemp is zero
@@ -367,8 +366,8 @@ endfunction
 // CTemp is an input because C is not yet updated when this function is called.
 // Note CTemp is still 17 bits here.
 function [15:0] setFlagsAddU;
-input [15:0] AImm;
-input [16:0] CTemp;
+    input [15:0] AImm;
+    input [16:0] CTemp;
     begin
         setFlagsAddU = 0;
         // Carry flag is 1 if carry or borrow occurs in unsigned math
@@ -405,11 +404,11 @@ function [15:0] setFlagsCmp;
     input [15:0] AImm;
     input [16:0] CTemp;
     begin
-        setFlagsSub = 0;
+        setFlagsCmp = 0;
         // Zero if SRC1 = SRC2
-        setFlagsSub[FLAG_ZERO_INDEX]     = (AImm == B);
+        setFlagsCmp[FLAG_ZERO_INDEX]     = (AImm == B);
         // Negative if SRC1 > SRC2 (signed)
-        setFlagsSub[FLAG_NEGATIVE_INDEX] = (($signed)A > ($signed)B);
+        setFlagsCmp[FLAG_NEGATIVE_INDEX] = ($signed(A) > $signed(B));
         // Low if SRC1 > SRC2 (unsigned)
         setFlagsCmp[FLAG_LOW_INDEX]      = A > B;
     end

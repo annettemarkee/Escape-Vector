@@ -28,12 +28,12 @@ parameter OP_ASH      = 12'b0000_1101_0000;
 parameter OP_NOP      = 12'b0000_1110_0000; // No case, goes to default -> Zeroes out C and flags
 
 // Immediate Instructions
-parameter OP_ADDI     = 8'b0001_xxxx_xxxx;
-parameter OP_ADDUI    = 8'b0010_xxxx_xxxx;
-parameter OP_ADDCI    = 8'b0011_xxxx_xxxx;
-parameter OP_ADDCUI   = 8'b0100_xxxx_xxxx;
-parameter OP_SUBI     = 8'b0101_xxxx_xxxx;
-parameter OP_CMPI     = 8'b0110_xxxx_xxxx;
-parameter OP_CMPUI    = 8'b0111_xxxx_xxxx;
-parameter OP_LSHI     = 8'b1000_xxxx_xxxx;
-parameter OP_ASHI     = 8'b1001_xxxx_xxxx;
+parameter OP_ADDI     = 12'b0001_xxxx_xxxx;
+parameter OP_ADDUI    = 12'b0010_xxxx_xxxx;
+parameter OP_ADDCI    = 12'b0011_xxxx_xxxx;
+parameter OP_ADDCUI   = 12'b0100_xxxx_xxxx;
+parameter OP_SUBI     = 12'b0101_xxxx_xxxx;
+parameter OP_CMPI     = 12'b0110_xxxx_xxxx;
+parameter OP_CMPUI    = 12'b0111_xxxx_xxxx;
+parameter OP_LSHI     = 12'b1000_xxxx_xxxx;
+parameter OP_ASHI     = 12'b1001_xxxx_xxxx;
