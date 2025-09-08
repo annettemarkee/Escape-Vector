@@ -6,7 +6,7 @@ module alu_test();
     // Using A,B -> C (+ Flags) naming from InvSalProj.v template, feel free
     // to change
     reg [15:0] A, B;
-    reg [7:0] Opcode;
+    reg [11:0] Opcode;
     reg [0:0] Cin;
     wire [15:0] Flags;
     wire [15:0] C;
@@ -84,7 +84,7 @@ module alu_test();
         // - (x) NOT    = 8'b0000_1011; 11
         // - (x) LSH    = 8'b0000_1100; 12
         // - (x) ASH    = 8'b0000_1101; 13
-        // - ( ) NOP    = 8'b0000_1110; 14
+        // - (x) NOP    = 8'b0000_1110; 14
         // - ( ) ADDI   = 8'b0001_xxxx; 15
         // - ( ) ADDUI  = 8'b0010_xxxx; 16
         // - ( ) ADDCI  = 8'b0011_xxxx; 17
@@ -353,6 +353,20 @@ module alu_test();
         #1; tmp = Alu_unit_test('d012, 'd006, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         assign A = 'b1111111111110000; assign B = 'b0011001001001111; assign Opcode = OP_LSH;
+        #1; tmp = Alu_unit_test('d012, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        // ---------------
+        // NOP
+        // ---------------
+
+        // Test nothing is returned, regardless of input, and no flags
+        assign A = 'b1111111111110000; assign B = 'b0011001001001111; assign Opcode = OP_NOP;
+        #1; tmp = Alu_unit_test('d012, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        assign A = 'b1110011100100110; assign B = 'b0000101001101000; assign Opcode = OP_NOP;
+        #1; tmp = Alu_unit_test('d012, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        assign A = 'b1010011010000111; assign B = 'b0111101101011111; assign Opcode = OP_NOP;
         #1; tmp = Alu_unit_test('d012, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // ---------------
