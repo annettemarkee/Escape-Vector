@@ -215,7 +215,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d004, 'd003, C, 'b0000000000000001, Flags, FLAG_NONE);
 
         assign A = 'b0000000000000000; assign B = 'b0000000000000001; assign Opcode = OP_ADDCU; assign Cin = 1;
-        #1; tmp = Alu_unit_test('d004, 'd004, C, 'b0000000000000011, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d004, 'd004, C, 'b0000000000000010, Flags, FLAG_NONE);
 
         assign A = 'b0110100101110101; assign B = 'b1001010101100111; assign Opcode = OP_ADDCU; assign Cin = 0;
         #1; tmp = Alu_unit_test('d004, 'd005, C, 'b1111111011011100, Flags, FLAG_NONE);
@@ -267,7 +267,7 @@ module alu_test();
         #1; tmp = Alu_unit_test('d005, 'd001, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // 2-1
-        assign A = 'b0000000000000010; assign B = 'b0000000000000001; assign Opcode = OP_SUB;
+        assign A = 'b0000000000000001; assign B = 'b0000000000000010; assign Opcode = OP_SUB;
         #1; tmp = Alu_unit_test('d005, 'd002, C, 'b0000000000000001, Flags, FLAG_NONE);
 
         // 5-5
@@ -275,27 +275,27 @@ module alu_test();
         #1; tmp = Alu_unit_test('d005, 'd003, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // 5-6
-        assign A = 'b0000000000000101; assign B = 'b0000000000000110; assign Opcode = OP_SUB;
+        assign A = 'b0000000000000110; assign B = 'b0000000000000101; assign Opcode = OP_SUB;
         #1; tmp = Alu_unit_test('d005, 'd004, C, 'b1111111111111111, Flags, FLAG_CARRY);
 
         // 15 - -20
-        assign A = 'b0000000000001111; assign B = 'b1111111111101100; assign Opcode = OP_SUB;
+        assign A = 'b1111111111101100; assign B = 'b0000000000001111; assign Opcode = OP_SUB;
         #1; tmp = Alu_unit_test('d005, 'd005, C, 'b0000000000100011, Flags, FLAG_NONE);
 
         // -3 - -2
-        assign A = 'b1111111111111101; assign B = 'b1111111111111110; assign Opcode = OP_SUB;
+        assign A = 'b1111111111111110; assign B = 'b1111111111111101; assign Opcode = OP_SUB;
         #1; tmp = Alu_unit_test('d005, 'd006, C, 'b1111111111111111, Flags, FLAG_NONE);
 
         // -2 - -3
-        assign A = 'b1111111111111110; assign B = 'b1111111111111101; assign Opcode = OP_SUB;
+        assign A = 'b1111111111111101; assign B = 'b1111111111111110; assign Opcode = OP_SUB;
         #1; tmp = Alu_unit_test('d005, 'd007, C, 'b0000000000000001, Flags, FLAG_NONE);
 
         // 30000 - -30000
-        assign A = 'b0111010100110000; assign B = 'b1000101011010000; assign Opcode = OP_SUB;
+        assign A = 'b1000101011010000; assign B = 'b0111010100110000; assign Opcode = OP_SUB;
         #1; tmp = Alu_unit_test('d005, 'd008, C, 'b1110101001100000, Flags, FLAG_CARRY | FLAG_OVERFLOW);
 
         // -30000 - 30000
-        assign A = 'b1000101011010000; assign B = 'b0111010100110000; assign Opcode = OP_SUB;
+        assign A = 'b0111010100110000; assign B = 'b1000101011010000; assign Opcode = OP_SUB;
         #1; tmp = Alu_unit_test('d005, 'd009, C, 'b0001010110100000, Flags, FLAG_OVERFLOW);
 
 
