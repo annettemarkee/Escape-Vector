@@ -407,9 +407,10 @@ function [15:0] setFlagsSub;
     begin
         setFlagsSub = 0;
         // Carry if borrow occurs: for subtraction, if B (unsigned) < A (unsigned)
+        // TODO: can check this information using already known information
         setFlagsSub[FLAG_CARRY_INDEX]    = (B < A);
         // Overflow if two numbers with opposite signs are subtracted, and CTemp's sign has changed from B
-        setFlagsSub[FLAG_OVERFLOW_INDEX] = ((AImm[15] != B[15]) && (CTemp[16] != B[15]));
+        setFlagsSub[FLAG_OVERFLOW_INDEX] = ((AImm[15] != B[15]) && (CTemp[15] != B[15]));
     end
 endfunction
 
