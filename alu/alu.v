@@ -242,7 +242,7 @@ reg [16:0] temp;
     begin
         addux = 0;
         // Calculation
-        temp = B + AImm;
+        temp = $unsigned(B) + $unsigned(AImm);
         addux[31:16] = temp[15:0];
         // Flags
         addux[15:0] = setFlagsAddU(AImm, temp);
@@ -315,9 +315,21 @@ function [15:0] lshx(input [15:0] AImm);
     begin
         lshx = 0;
         // Calculation
-        if (AImm > 0)           lshx = B << AImm;
-        else if (AImm < 0)      lshx = B >> AImm;
-        else                    lshx = B;
+        // TODO: maybe simplify?
+        if (AImm == 0) 
+        begin
+            lshx = B;
+        end 
+        else if (AImm[15] == 0) 
+        begin
+            // Positive
+            lshx = B << AImm;
+        end
+        else      
+        begin
+            // Convert into positive right shift
+            lshx = B >> $unsigned(-$signed(AImm));
+        end
         // TODO: All bits shifted beyond B should be lost per cr16 page 91. Make sure overflow never happens, B << 16+ should be 0.
     end
 endfunction
@@ -327,9 +339,21 @@ endfunction
 // Flags are not updated by this operation, so lshx returns 16 bits
 function [15:0] ashx(input [15:0] AImm);
     begin
-        if (AImm > 0)           ashx = B <<< AImm;
-        else if (AImm < 0)      ashx = B >>> AImm;
-        else                    ashx = B;
+        // TODO: maybe simplify?
+        if (AImm == 0) 
+        begin
+            ashx = B;
+        end 
+        else if (AImm[15] == 0) 
+        begin
+            // Positive
+            ashx = B <<< AImm;
+        end
+        else      
+        begin
+            // Convert into positive right shift. Sign here for extend
+            ashx = $signed(B) >>> $unsigned(-$signed(AImm));
+        end
         /* TODO: Ensure specification is matched with page 63 of cr16 as follows. <<< >>> operators MIGHT already do this.
 
             If the shift is to the left, high-order bits (including the sign bit) shifted
@@ -352,9 +376,10 @@ function [15:0] setFlagsAdd;
     begin
         setFlagsAdd = 0;
         // Zero flag is 1 if CTemp is zero
-        setFlagsAdd[FLAG_ZERO_INDEX]     = (CTemp == 0);
+        // TODO: this is if it "returns" 0
+        setFlagsAdd[FLAG_ZERO_INDEX]     = (CTemp[15:0] == 0);
         // Overflow flag is 1 if two numbers with the same sign are added, and the sign has changed
-        setFlagsAdd[FLAG_OVERFLOW_INDEX] = (AImm[15] == B[15]) && (CTemp[16] != B[15]);
+        setFlagsAdd[FLAG_OVERFLOW_INDEX] = (AImm[15] == B[15]) && (CTemp[15] != B[15]);
         // Negative flag is 1 if CTemp is negative
         setFlagsAdd[FLAG_NEGATIVE_INDEX] = (CTemp[16] == 1);
     end
@@ -373,7 +398,8 @@ function [15:0] setFlagsAddU;
         // Carry flag is 1 if carry or borrow occurs in unsigned math
         setFlagsAddU[FLAG_CARRY_INDEX]  = (CTemp[16] == 1);
         // Zero flag is 1 if C is zero
-        setFlagsAddU[FLAG_ZERO_INDEX]   = (CTemp == 0);
+        // TODO: this is if it "returns" 0
+        setFlagsAddU[FLAG_ZERO_INDEX]   = (CTemp[15:0] == 0);
     end
 endfunction
 
