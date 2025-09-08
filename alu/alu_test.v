@@ -279,11 +279,11 @@ module alu_test();
 
         // 15 - -20
         assign A = 'b1111111111101100; assign B = 'b0000000000001111; assign Opcode = OP_SUB;
-        #1; tmp = Alu_unit_test('d005, 'd005, C, 'b0000000000100011, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d005, 'd005, C, 'b0000000000100011, Flags, FLAG_CARRY);
 
         // -3 - -2
         assign A = 'b1111111111111110; assign B = 'b1111111111111101; assign Opcode = OP_SUB;
-        #1; tmp = Alu_unit_test('d005, 'd006, C, 'b1111111111111111, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d005, 'd006, C, 'b1111111111111111, Flags, FLAG_CARRY);
 
         // -2 - -3
         assign A = 'b1111111111111101; assign B = 'b1111111111111110; assign Opcode = OP_SUB;
