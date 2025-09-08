@@ -356,20 +356,6 @@ module alu_test();
         #1; tmp = Alu_unit_test('d012, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // ---------------
-        // NOP
-        // ---------------
-
-        // Test nothing is returned, regardless of input, and no flags
-        assign A = 'b1111111111110000; assign B = 'b0011001001001111; assign Opcode = OP_NOP;
-        #1; tmp = Alu_unit_test('d012, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
-
-        assign A = 'b1110011100100110; assign B = 'b0000101001101000; assign Opcode = OP_NOP;
-        #1; tmp = Alu_unit_test('d012, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
-
-        assign A = 'b1010011010000111; assign B = 'b0111101101011111; assign Opcode = OP_NOP;
-        #1; tmp = Alu_unit_test('d012, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
-
-        // ---------------
         // ASH (13)
         // ---------------
         // Negative for right shift
@@ -417,6 +403,20 @@ module alu_test();
         #1; tmp = Alu_unit_test('d013, 'd013, C, 'b1111111111111111, Flags, FLAG_NONE);
 
         // ---------------
+        // NOP (14)
+        // ---------------
+
+        // Test nothing is returned, regardless of input, and no flags
+        assign A = 'b1111111111110000; assign B = 'b0011001001001111; assign Opcode = OP_NOP;
+        #1; tmp = Alu_unit_test('d014, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        assign A = 'b1110011100100110; assign B = 'b0000101001101000; assign Opcode = OP_NOP;
+        #1; tmp = Alu_unit_test('d014, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        assign A = 'b1010011010000111; assign B = 'b0111101101011111; assign Opcode = OP_NOP;
+        #1; tmp = Alu_unit_test('d014, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        // ---------------
         // LSHI (22)
         // ---------------
         // Negative for right shift
@@ -455,45 +455,45 @@ module alu_test();
         // Negative for right shift
         // A is shift amount
 
-        assign B = 'b0000000000000001; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000001);
+        assign B = 'b0000000000000001; assign Opcode = ((OP_ASHI & 'hF00) | 'b00000001);
         #1; tmp = Alu_unit_test('d023, 'd001, C, 'b0000000000000010, Flags, FLAG_NONE);
 
-        assign B = 'b0000000000000001; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000010);
+        assign B = 'b0000000000000001; assign Opcode = ((OP_ASHI & 'hF00) | 'b00000010);
         #1; tmp = Alu_unit_test('d023, 'd002, C, 'b0000000000000100, Flags, FLAG_NONE);
 
-        assign B = 'b0000000001010000; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000100);
+        assign B = 'b0000000001010000; assign Opcode = ((OP_ASHI & 'hF00) | 'b00000100);
         #1; tmp = Alu_unit_test('d023, 'd003, C, 'b0000010100000000, Flags, FLAG_NONE);
 
-        assign B = 'b1111111111111111; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000001);
+        assign B = 'b1111111111111111; assign Opcode = ((OP_ASHI & 'hF00) | 'b00000001);
         #1; tmp = Alu_unit_test('d023, 'd004, C, 'b1111111111111110, Flags, FLAG_NONE);
 
         // Right shifts should sign extend
-        assign B = 'b0000100000000010; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111111);
+        assign B = 'b0000100000000010; assign Opcode = ((OP_ASHI & 'hF00) | 'b11111111);
         #1; tmp = Alu_unit_test('d023, 'd005, C, 'b0000010000000001, Flags, FLAG_NONE);
 
-        assign B = 'b1110110110001001; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111001);
+        assign B = 'b1110110110001001; assign Opcode = ((OP_ASHI & 'hF00) | 'b11111001);
         #1; tmp = Alu_unit_test('d023, 'd006, C, 'b1111111111011011, Flags, FLAG_NONE);
 
-        assign B = 'b1000111101010010; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111100);
+        assign B = 'b1000111101010010; assign Opcode = ((OP_ASHI & 'hF00) | 'b11111100);
         #1; tmp = Alu_unit_test('d023, 'd007, C, 'b1111100011110101, Flags, FLAG_NONE);
 
-        assign B = 'b0101111011011110; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111100);
+        assign B = 'b0101111011011110; assign Opcode = ((OP_ASHI & 'hF00) | 'b11111100);
         #1; tmp = Alu_unit_test('d023, 'd008, C, 'b0000010111101101, Flags, FLAG_NONE);
 
-        assign B = 'b0110101111100101; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110100);
+        assign B = 'b0110101111100101; assign Opcode = ((OP_ASHI & 'hF00) | 'b11110100);
         #1; tmp = Alu_unit_test('d023, 'd009, C, 'b0000000000000110, Flags, FLAG_NONE);
 
-        assign B = 'b1110001110100100; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110100);
+        assign B = 'b1110001110100100; assign Opcode = ((OP_ASHI & 'hF00) | 'b11110100);
         #1; tmp = Alu_unit_test('d023, 'd010, C, 'b1111111111111110, Flags, FLAG_NONE);
 
         // Shift 16
-        assign B = 'b0100001101100110; assign Opcode = ((OP_LSHI & 'hF00) | 'b00010000);
+        assign B = 'b0100001101100110; assign Opcode = ((OP_ASHI & 'hF00) | 'b00010000);
         #1; tmp = Alu_unit_test('d023, 'd011, C, 'b0000000000000000, Flags, FLAG_NONE);
 
-        assign B = 'b0011001001001111; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110000);
+        assign B = 'b0011001001001111; assign Opcode = ((OP_ASHI & 'hF00) | 'b11110000);
         #1; tmp = Alu_unit_test('d023, 'd012, C, 'b0000000000000000, Flags, FLAG_NONE);
 
-        assign B = 'b1100101100100100; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110000);
+        assign B = 'b1100101100100100; assign Opcode = ((OP_ASHI & 'hF00) | 'b11110000);
         #1; tmp = Alu_unit_test('d023, 'd013, C, 'b1111111111111111, Flags, FLAG_NONE);
 
     end
