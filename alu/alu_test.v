@@ -93,7 +93,7 @@ module alu_test();
         // - ( ) CMPI   = 8'b0110_xxxx; 20
         // - ( ) CMPUI  = 8'b0111_xxxx; 21
         // - (x) LSHI   = 8'b1000_xxxx; 22
-        // - ( ) ASHI   = 8'b1001_xxxx; 23
+        // - (x) ASHI   = 8'b1001_xxxx; 23
 
         // Flags (For reference)
         // [0] C Carry: 1 if carried/borrowed
@@ -423,17 +423,64 @@ module alu_test();
 
         // Right shifts should zero fill
         assign B = 'b0000100000000010; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111111);
-        #1; tmp = Alu_unit_test('d022, 'd004, C, 'b0000010000000001, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d022, 'd005, C, 'b0000010000000001, Flags, FLAG_NONE);
 
         assign B = 'b1111111110001000; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111001);
-        #1; tmp = Alu_unit_test('d022, 'd005, C, 'b0000000111111111, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d022, 'd006, C, 'b0000000111111111, Flags, FLAG_NONE);
 
         // Shift 16 always zero result
         assign B = 'b0100001101100110; assign Opcode = ((OP_LSHI & 'hF00) | 'b00010000);
-        #1; tmp = Alu_unit_test('d022, 'd006, C, 'b0000000000000000, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d022, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         assign B = 'b0011001001001111; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110000);
-        #1; tmp = Alu_unit_test('d022, 'd007, C, 'b0000000000000000, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d022, 'd008, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        // ---------------
+        // ASHI (23)
+        // ---------------
+        // Negative for right shift
+        // A is shift amount
+
+        assign B = 'b0000000000000001; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000001);
+        #1; tmp = Alu_unit_test('d023, 'd001, C, 'b0000000000000010, Flags, FLAG_NONE);
+
+        assign B = 'b0000000000000001; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000010);
+        #1; tmp = Alu_unit_test('d023, 'd002, C, 'b0000000000000100, Flags, FLAG_NONE);
+
+        assign B = 'b0000000001010000; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000100);
+        #1; tmp = Alu_unit_test('d023, 'd003, C, 'b0000010100000000, Flags, FLAG_NONE);
+
+        assign B = 'b1111111111111111; assign Opcode = ((OP_LSHI & 'hF00) | 'b00000001);
+        #1; tmp = Alu_unit_test('d023, 'd004, C, 'b1111111111111110, Flags, FLAG_NONE);
+
+        // Right shifts should sign extend
+        assign B = 'b0000100000000010; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111111);
+        #1; tmp = Alu_unit_test('d023, 'd005, C, 'b0000010000000001, Flags, FLAG_NONE);
+
+        assign B = 'b1110110110001001; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111001);
+        #1; tmp = Alu_unit_test('d023, 'd006, C, 'b1111111111011011, Flags, FLAG_NONE);
+
+        assign B = 'b1000111101010010; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111100);
+        #1; tmp = Alu_unit_test('d023, 'd007, C, 'b1111100011110101, Flags, FLAG_NONE);
+
+        assign B = 'b0101111011011110; assign Opcode = ((OP_LSHI & 'hF00) | 'b11111100);
+        #1; tmp = Alu_unit_test('d023, 'd008, C, 'b0000010111101101, Flags, FLAG_NONE);
+
+        assign B = 'b0110101111100101; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110100);
+        #1; tmp = Alu_unit_test('d023, 'd009, C, 'b0000000000000110, Flags, FLAG_NONE);
+
+        assign B = 'b1110001110100100; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110100);
+        #1; tmp = Alu_unit_test('d023, 'd010, C, 'b1111111111111110, Flags, FLAG_NONE);
+
+        // Shift 16
+        assign B = 'b0100001101100110; assign Opcode = ((OP_LSHI & 'hF00) | 'b00010000);
+        #1; tmp = Alu_unit_test('d023, 'd011, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        assign B = 'b0011001001001111; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110000);
+        #1; tmp = Alu_unit_test('d023, 'd012, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        assign B = 'b1100101100100100; assign Opcode = ((OP_LSHI & 'hF00) | 'b11110000);
+        #1; tmp = Alu_unit_test('d023, 'd013, C, 'b1111111111111111, Flags, FLAG_NONE);
 
     end
 endmodule
