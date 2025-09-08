@@ -113,7 +113,7 @@ module alu_test();
         // ---------------
 
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_ADD;
-        #1; tmp = Alu_unit_test('d001, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+        #1; tmp = Alu_unit_test('d001, 'd001, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         assign A = 'd10; assign B = 'd10; assign Opcode = OP_ADD;
         #1; tmp = Alu_unit_test('d001, 'd002, C, 'd20, Flags, FLAG_NONE);
@@ -134,7 +134,7 @@ module alu_test();
 
         // Negative number
         assign A = -'d20; assign B = -'d30; assign Opcode = OP_ADD;
-        #1; tmp = Alu_unit_test('d001, 'd007, C, -'d50, Flags, FLAG_NEGATIVE);
+        #1; tmp = Alu_unit_test('d001, 'd007, C, -'d50, Flags, FLAG_NONE);
 
         // ---------------
         // ADDU
@@ -142,7 +142,7 @@ module alu_test();
 
         // ADDU test 0001: `0 + 0 = 0` [-Z-__-_-] Zero Identity ------------------------------------
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_ADDU;
-        #1; tmp = Alu_unit_test('d002, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+        #1; tmp = Alu_unit_test('d002, 'd001, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // ADDU test 0002: `0 + 1 = 1` [---__-_-] Zero plus one ------------------------------------
         assign A = 'b0000000000000000; assign B = 'b0000000000000001; assign Opcode = OP_ADDU;
@@ -154,7 +154,7 @@ module alu_test();
 
         // ADDU test 0004: `38314 + 27222 = 0` [-Z-__-_C] Overflow to zero -------------------------
         assign A = 'b1001010110101010; assign B = 'b0110101001010110; assign Opcode = OP_ADDU;
-        #1; tmp = Alu_unit_test('d002, 'd004, C, 'b0000000000000000, Flags, FLAG_ZERO | FLAG_CARRY);
+        #1; tmp = Alu_unit_test('d002, 'd004, C, 'b0000000000000000, Flags, FLAG_CARRY);
 
         // ADDU test 0005: `44373 + 62939 = 107312 = 41777` [N--__-_C] Overflow past zero ----------
         assign A = 'b1010110101010101; assign B = 'b1111010111011011; assign Opcode = OP_ADDU;
@@ -173,36 +173,37 @@ module alu_test();
         // ---------------
 
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Cin = 0; assign Opcode = OP_ADDC;
-        #1; tmp = Alu_unit_test('d003, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+        #1; tmp = Alu_unit_test('d003, 'd001, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Cin = 1; assign Opcode = OP_ADDC;
         #1; tmp = Alu_unit_test('d003, 'd002, C, 'b0000000000000001, Flags, FLAG_NONE);
 
         assign A = 'b0101010001111010; assign B = 'b0011110011101110; assign Cin = 0; assign Opcode = OP_ADDC;
-        #1; tmp = Alu_unit_test('d003, 'd003, C, 'b1001000101101000, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d003, 'd003, C, 'b1001000101101000, Flags, FLAG_OVERFLOW);
 
         // add signed
         assign A = -'d40; assign B = 'd15; assign Cin = 0; assign Opcode = OP_ADDC;
-        #1; tmp = Alu_unit_test('d003, 'd004, C, -'d25, Flags, FLAG_NEGATIVE);
+        #1; tmp = Alu_unit_test('d003, 'd004, C, -'d25, Flags, FLAG_NONE);
         assign Cin = 1;
-        #1; tmp = Alu_unit_test('d003, 'd005, C, -'d24, Flags, FLAG_NEGATIVE);
+        #1; tmp = Alu_unit_test('d003, 'd005, C, -'d24, Flags, FLAG_NONE);
 
         // 32767 + 0 -- right on edge of overflow
         assign A = 'b0111111111111111; assign B = 'b0000000000000000; assign Cin = 0; assign Opcode = OP_ADDC;
         #1; tmp = Alu_unit_test('d003, 'd006, C, 'b0111111111111111, Flags, FLAG_NONE);
         assign Cin = 1;
-        #1; tmp = Alu_unit_test('d003, 'd007, C, 'b1000000000000000, Flags, FLAG_NEGATIVE | FLAG_OVERFLOW);
+        #1; tmp = Alu_unit_test('d003, 'd007, C, 'b1000000000000000, Flags, FLAG_OVERFLOW);
 
         // 16384 + 16383 -- right on edge of overflow
         assign A = 'b0100000000000000; assign B = 'b0011111111111111; assign Cin = 0; assign Opcode = OP_ADDC;
         #1; tmp = Alu_unit_test('d003, 'd008, C, 'b0111111111111111, Flags, FLAG_NONE);
         assign Cin = 1;
-        #1; tmp = Alu_unit_test('d003, 'd009, C, 'b1000000000000000, Flags, FLAG_NEGATIVE | FLAG_OVERFLOW);
+        #1; tmp = Alu_unit_test('d003, 'd009, C, 'b1000000000000000, Flags, FLAG_OVERFLOW);
 
         // ---------------
         // CMP
         // ---------------
 
+        // B - A
         assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_CMP;
         #1; tmp = Alu_unit_test('d006, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
 
@@ -217,13 +218,13 @@ module alu_test();
         assign A = 'b1010010001000111; assign B = 'b1000010010111001; assign Opcode = OP_CMP;
         #1; tmp = Alu_unit_test('d006, 'd004, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
 
-        // A > B Signed, A < B Unsigned
+        // A < B Signed, A > B Unsigned
         assign A = 'b1010010001000111; assign B = 'b1111111010111001; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd005, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
+        #1; tmp = Alu_unit_test('d006, 'd005, C, 'b0000000000000000, Flags, FLAG_NONE);
 
-        // A < B Signed, A < B Unsigned
+        // A > B Signed, A < B Unsigned
         assign A = 'b1111111010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd006, C, 'b0000000000000000, Flags, FLAG_LOW);
+        #1; tmp = Alu_unit_test('d006, 'd006, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
 
         // ---------------
         // AND

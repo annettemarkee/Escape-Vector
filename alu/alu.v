@@ -141,7 +141,7 @@ begin
         // imm and B are treated as signed integers.
         OP_ADDI:
             begin
-                instrOut = addx(immediate);
+                instrOut = addx($signed(immediate));
                 C = instrOut[31:16];
                 Flags = instrOut[15:0];
             end
@@ -157,7 +157,7 @@ begin
         // imm and B are treated as signed integers.
         OP_ADDCI:
             begin                
-                instrOut = addcx(immediate);
+                instrOut = addcx($signed(immediate));
                 C = instrOut[31:16];
                 Flags = instrOut[15:0];
             end
@@ -173,7 +173,7 @@ begin
         // imm and B are treated as signed integers.
         OP_SUBI:
             begin
-				instrOut = subx(immediate);
+				instrOut = subx($signed(immediate));
                 C = instrOut[31:16];
                 Flags = instrOut[15:0];
             end
@@ -182,7 +182,7 @@ begin
         // imm and B are treated as signed integers.
         OP_CMPI:
             begin
-                instrOut = cmpx(immediate);
+                instrOut = cmpx($signed(immediate));
                 C = 0; // DON'T return output, JUST set flags
                 Flags = instrOut[15:0];
             end
@@ -199,7 +199,7 @@ begin
         // imm is interpreted as signed. Shifts left (multiplying) if imm is positive, and shifts right (dividing) if imm is negative.
         OP_LSHI:
             begin
-                C = lshx(immediate);
+                C = lshx($signed(immediate));
                 Flags = 0;
             end
         // Arithmetic Shift, [ASH imm, dest] Shifts B by an offset equal to imm, preserving B's sign.
@@ -207,7 +207,8 @@ begin
         // There is no arithmetic left shift, so in practice, if imm is positive, a logical shift is performed.
         OP_ASHI:
             begin
-                C = ashx(immediate);
+                // Signed for sign extension
+                C = ashx($signed(immediate));
                 Flags = 0;
             end
         // No Operation. Invoked for unused opcodes, as well as the NOP instruction. Nothing happens, outputs are wiped.
@@ -304,7 +305,7 @@ reg signed [16:0] tempSigned;
         // Calculation
         tempSigned = $signed(B) - $signed(AImm);
         // Flags
-        cmpx = setFlagsSub(AImm, tempSigned);
+        cmpx = setFlagsCmp(AImm, tempSigned);
     end
 endfunction
 
@@ -375,13 +376,8 @@ function [15:0] setFlagsAdd;
     input [16:0] CTemp;
     begin
         setFlagsAdd = 0;
-        // Zero flag is 1 if CTemp is zero
-        // TODO: this is if it "returns" 0
-        setFlagsAdd[FLAG_ZERO_INDEX]     = (CTemp[15:0] == 0);
         // Overflow flag is 1 if two numbers with the same sign are added, and the sign has changed
         setFlagsAdd[FLAG_OVERFLOW_INDEX] = (AImm[15] == B[15]) && (CTemp[15] != B[15]);
-        // Negative flag is 1 if CTemp is negative
-        setFlagsAdd[FLAG_NEGATIVE_INDEX] = (CTemp[16] == 1);
     end
 endfunction
 
@@ -397,9 +393,6 @@ function [15:0] setFlagsAddU;
         setFlagsAddU = 0;
         // Carry flag is 1 if carry or borrow occurs in unsigned math
         setFlagsAddU[FLAG_CARRY_INDEX]  = (CTemp[16] == 1);
-        // Zero flag is 1 if C is zero
-        // TODO: this is if it "returns" 0
-        setFlagsAddU[FLAG_ZERO_INDEX]   = (CTemp[15:0] == 0);
     end
 endfunction
 
@@ -417,8 +410,6 @@ function [15:0] setFlagsSub;
         setFlagsSub[FLAG_CARRY_INDEX]    = (B < A);
         // Overflow if two numbers with opposite signs are subtracted, and CTemp's sign has changed from B
         setFlagsSub[FLAG_OVERFLOW_INDEX] = ((AImm[15] != B[15]) && (CTemp[16] != B[15]));
-        // Negative if CTemp is negative
-        setFlagsSub[FLAG_NEGATIVE_INDEX] = (CTemp[16] == 1);
     end
 endfunction
 
@@ -436,7 +427,7 @@ function [15:0] setFlagsCmp;
         // Negative if SRC1 > SRC2 (signed)
         setFlagsCmp[FLAG_NEGATIVE_INDEX] = ($signed(A) > $signed(B));
         // Low if SRC1 > SRC2 (unsigned)
-        setFlagsCmp[FLAG_LOW_INDEX]      = A > B;
+        setFlagsCmp[FLAG_LOW_INDEX]      = $unsigned(A) > $unsigned(B);
     end
 endfunction
 
