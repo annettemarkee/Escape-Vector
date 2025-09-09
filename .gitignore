@@ -102,6 +102,7 @@ db/
 !*.sof
 
 !/alu
+!/datapath
 !/README.md
 
 ## tbd
