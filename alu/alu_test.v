@@ -608,57 +608,31 @@ module alu_test();
         // ADDCUI (18)
         // ---------------
 
-        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_ADDCU; assign Cin = 0;
+        assign A = 'b0000000000000000;
+
+        assign B = 'b0000000000000000; assign Opcode = ((OP_ADDCUI & 'hF00) | 'b00000000);
+        assign Cin = 0;
         #1; tmp = Alu_unit_test('d004, 'd001, C, 'b0000000000000000, Flags, FLAG_NONE);
 
-        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_ADDCU; assign Cin = 1;
+        assign B = 'b0000000000000000; assign Opcode = ((OP_ADDCUI & 'hF00) | 'b00000000);
+        assign Cin = 1;
         #1; tmp = Alu_unit_test('d004, 'd002, C, 'b0000000000000001, Flags, FLAG_NONE);
 
-        assign A = 'b0000000000000000; assign B = 'b0000000000000001; assign Opcode = OP_ADDCU; assign Cin = 0;
+        assign B = 'b0000000000000000; assign Opcode = ((OP_ADDCUI & 'hF00) | 'b00000001);
+        assign Cin = 0;
         #1; tmp = Alu_unit_test('d004, 'd003, C, 'b0000000000000001, Flags, FLAG_NONE);
 
-        assign A = 'b0000000000000000; assign B = 'b0000000000000001; assign Opcode = OP_ADDCU; assign Cin = 1;
+        assign B = 'b0000000000000000; assign Opcode = ((OP_ADDCUI & 'hF00) | 'b00000001);
+        assign Cin = 1;
         #1; tmp = Alu_unit_test('d004, 'd004, C, 'b0000000000000011, Flags, FLAG_NONE);
 
-        assign A = 'b0110100101110101; assign B = 'b1001010101100111; assign Opcode = OP_ADDCU; assign Cin = 0;
-        #1; tmp = Alu_unit_test('d004, 'd005, C, 'b1111111011011100, Flags, FLAG_NONE);
+        assign B = 'b1111111111111110; assign Opcode = ((OP_ADDCUI & 'hF00) | 'b00000001);
+        assign Cin = 0;
+        #1; tmp = Alu_unit_test('d004, 'd005, C, 'b1111111111111111, Flags, FLAG_NONE);
 
-        assign A = 'b0110100101110101; assign B = 'b1001010101100111; assign Opcode = OP_ADDCU; assign Cin = 1;
-        #1; tmp = Alu_unit_test('d004, 'd006, C, 'b1111111011011101, Flags, FLAG_NONE);
-
-        assign A = 'b1001010110101010; assign B = 'b0110101001010101; assign Opcode = OP_ADDCU; assign Cin = 0;
-        #1; tmp = Alu_unit_test('d004, 'd007, C, 'b1111111111111111, Flags, FLAG_NONE);
-
-        assign A = 'b1001010110101010; assign B = 'b0110101001010101; assign Opcode = OP_ADDCU; assign Cin = 1;
-        #1; tmp = Alu_unit_test('d004, 'd008, C, 'b0000000000000000, Flags, FLAG_CARRY);
-
-        assign A = 'b1001010110101010; assign B = 'b0110101001010110; assign Opcode = OP_ADDCU; assign Cin = 0;
-        #1; tmp = Alu_unit_test('d004, 'd009, C, 'b0000000000000000, Flags, FLAG_CARRY);
-
-        assign A = 'b1001010110101010; assign B = 'b0110101001010110; assign Opcode = OP_ADDCU; assign Cin = 1;
-        #1; tmp = Alu_unit_test('d004, 'd010, C, 'b0000000000000001, Flags, FLAG_CARRY);
-
-        assign A = 'b1001010110101010; assign B = 'b0110101001010101; assign Opcode = OP_ADDCU; assign Cin = 1;
-        #1; tmp = Alu_unit_test('d004, 'd011, C, 'b0000000000000000, Flags, FLAG_CARRY);
-
-        assign A = 'b1010110101010101; assign B = 'b1111010111011011; assign Opcode = OP_ADDCU; assign Cin = 0;
-        #1; tmp = Alu_unit_test('d004, 'd012, C, 'b1010001100110000, Flags, FLAG_CARRY);
-
-        assign A = 'b1010110101010101; assign B = 'b1111010111011011; assign Opcode = OP_ADDCU; assign Cin = 1;
-        #1; tmp = Alu_unit_test('d004, 'd013, C, 'b1010001100110001, Flags, FLAG_CARRY);
-
-        assign A = 'b1111111111111110; assign B = 'b0000000000000001; assign Opcode = OP_ADDCU; assign Cin = 0;
-        #1; tmp = Alu_unit_test('d004, 'd014, C, 'b1111111111111111, Flags, FLAG_NONE);
-
-        assign A = 'b1111111111111110; assign B = 'b0000000000000001; assign Opcode = OP_ADDCU; assign Cin = 1;
-        #1; tmp = Alu_unit_test('d004, 'd015, C, 'b0000000000000000, Flags, FLAG_CARRY);
-
-        // Signed overflow, we don't care cause unsigned
-        assign A = 'b0111111111111111; assign B = 'b0111111111111111; assign Opcode = OP_ADDCU; assign Cin = 0;
-        #1; tmp = Alu_unit_test('d004, 'd016, C, 'b1111111111111110, Flags, FLAG_NONE);
-
-        assign A = 'b0111111111111111; assign B = 'b0111111111111111; assign Opcode = OP_ADDCU; assign Cin = 1;
-        #1; tmp = Alu_unit_test('d004, 'd017, C, 'b1111111111111111, Flags, FLAG_NONE);
+        assign B = 'b1111111111111110; assign Opcode = ((OP_ADDCUI & 'hF00) | 'b00000001);
+        assign Cin = 1;
+        #1; tmp = Alu_unit_test('d004, 'd006, C, 'b0000000000000000, Flags, FLAG_CARRY);
 
         // ---------------
         // SUBI (19)
