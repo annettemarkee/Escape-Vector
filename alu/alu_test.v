@@ -562,19 +562,16 @@ module alu_test();
         assign B = 'b1111111101101100; assign Opcode = ((OP_ADDUI & 'hF00) | 'b10010100);
         #1; tmp = Alu_unit_test('d016, 'd005, C, 'b0000000000000000, Flags, FLAG_CARRY);
 
-        assign B = 'b0000000000000000; assign Opcode = ((OP_ADDUI & 'hF00) | 'b00000000);
-        assign A = 'b1010110101010101; assign B = 'b1111010111011011; assign Opcode = OP_ADDU;
-        #1; tmp = Alu_unit_test('d016, 'd006, C, 'b1010001100110000, Flags, FLAG_CARRY);
+        assign B = 'b1011110111000011; assign Opcode = ((OP_ADDUI & 'hF00) | 'b00010110);
+        #1; tmp = Alu_unit_test('d016, 'd006, C, 'b1011110111011001, Flags, FLAG_CARRY);
 
         // Unsigned, so we get carry.
-        assign B = 'b0000000000000000; assign Opcode = ((OP_ADDUI & 'hF00) | 'b00000000);
-        assign A = -'d20; assign B = 'd30; assign Opcode = OP_ADDU;
-        #1; tmp = Alu_unit_test('d016, 'd006, C, 'd10, Flags, FLAG_CARRY);
+        assign B = 'b0000000000011110; assign Opcode = ((OP_ADDUI & 'hF00) | 'b11101100);
+        #1; tmp = Alu_unit_test('d016, 'd007, C, 'd10, Flags, FLAG_CARRY);
 
         // Signed overflow, we don't care cause unsigned
-        assign B = 'b0000000000000000; assign Opcode = ((OP_ADDUI & 'hF00) | 'b00000000);
-        assign A = 'b0111111111111111; assign B = 'b0111111111111111; assign Opcode = OP_ADDU;
-        #1; tmp = Alu_unit_test('d016, 'd007, C, 'b1111111111111110, Flags, FLAG_NONE);
+        assign B = 'b0111111111111111; assign Opcode = ((OP_ADDUI & 'hF00) | 'b01111111);
+        #1; tmp = Alu_unit_test('d016, 'd008, C, 'b1000000001111110, Flags, FLAG_NONE);
 
         // ---------------
         // ADDCI (17)
