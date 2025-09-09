@@ -426,9 +426,9 @@ function [15:0] setFlagsCmp;
         // Zero if SRC1 = SRC2
         setFlagsCmp[FLAG_ZERO_INDEX]     = (AImm == B);
         // Negative if SRC1 > SRC2 (signed)
-        setFlagsCmp[FLAG_NEGATIVE_INDEX] = ($signed(A) > $signed(B));
+        setFlagsCmp[FLAG_NEGATIVE_INDEX] = ($signed(B) > $signed(AImm));
         // Low if SRC1 > SRC2 (unsigned)
-        setFlagsCmp[FLAG_LOW_INDEX]      = $unsigned(A) > $unsigned(B);
+        setFlagsCmp[FLAG_LOW_INDEX]      = $unsigned(AImm) > $unsigned(B);
     end
 endfunction
 

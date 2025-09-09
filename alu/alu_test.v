@@ -306,23 +306,23 @@ module alu_test();
         #1; tmp = Alu_unit_test('d006, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
 
         assign A = 'b0000010010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd002, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
+        #1; tmp = Alu_unit_test('d006, 'd002, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // A < B signed, unsigned
         assign A = 'b1000010010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd003, C, 'b0000000000000000, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d006, 'd003, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
 
         // A > B Signed, unsigned
         assign A = 'b1010010001000111; assign B = 'b1000010010111001; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd004, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
+        #1; tmp = Alu_unit_test('d006, 'd004, C, 'b0000000000000000, Flags, FLAG_LOW);
 
         // A < B Signed, A > B Unsigned
         assign A = 'b1010010001000111; assign B = 'b1111111010111001; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd005, C, 'b0000000000000000, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d006, 'd005, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
 
         // A > B Signed, A < B Unsigned
         assign A = 'b1111111010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd006, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
+        #1; tmp = Alu_unit_test('d006, 'd006, C, 'b0000000000000000, Flags, FLAG_LOW);
 
         // ---------------
         // AND (8)
@@ -641,40 +641,40 @@ module alu_test();
         assign Cin = 0;
 
         // 0-0
-        assign B = 'b0000000000000001; assign Opcode = ((OP_ADDCI & 'hF00) | 'b00000000);
-        #1; tmp = Alu_unit_test('d005, 'd001, C, 'b0000000000000000, Flags, FLAG_NONE);
+        assign B = 'b0000000000000001; assign Opcode = ((OP_SUBI & 'hF00) | 'b00000001);
+        #1; tmp = Alu_unit_test('d019, 'd001, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // 2-1
-        assign B = 'b0000000000000001; assign Opcode = ((OP_ADDCI & 'hF00) | 'b00000010);
-        #1; tmp = Alu_unit_test('d005, 'd002, C, 'b0000000000000001, Flags, FLAG_NONE);
+        assign B = 'b0000000000000010; assign Opcode = ((OP_SUBI & 'hF00) | 'b00000001);
+        #1; tmp = Alu_unit_test('d019, 'd002, C, 'b0000000000000001, Flags, FLAG_NONE);
 
         // 5-5
-        assign B = 'b0000000000000101; assign Opcode = ((OP_ADDCI & 'hF00) | 'b00000101);
-        #1; tmp = Alu_unit_test('d005, 'd003, C, 'b0000000000000000, Flags, FLAG_NONE);
+        assign B = 'b0000000000000101; assign Opcode = ((OP_SUBI & 'hF00) | 'b00000101);
+        #1; tmp = Alu_unit_test('d019, 'd003, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // 5-6
-        assign B = 'b0000000000000110; assign Opcode = ((OP_ADDCI & 'hF00) | 'b00000101);
-        #1; tmp = Alu_unit_test('d005, 'd004, C, 'b1111111111111111, Flags, FLAG_CARRY);
+        assign B = 'b0000000000000101; assign Opcode = ((OP_SUBI & 'hF00) | 'b00000110);
+        #1; tmp = Alu_unit_test('d019, 'd004, C, 'b1111111111111111, Flags, FLAG_CARRY);
 
         // 15 - -20
-        assign B = 'b1111111111101100; assign Opcode = ((OP_ADDCI & 'hF00) | 'b00001111);
-        #1; tmp = Alu_unit_test('d005, 'd005, C, 'b0000000000100011, Flags, FLAG_NONE);
+        assign B = 'b0000000000001111; assign Opcode = ((OP_SUBI & 'hF00) | 'b11101100);
+        #1; tmp = Alu_unit_test('d019, 'd005, C, 'b0000000000100011, Flags, FLAG_CARRY);
 
         // -3 - -2
-        assign B = 'b1111111111111110; assign Opcode = ((OP_ADDCI & 'hF00) | 'b11111101);
-        #1; tmp = Alu_unit_test('d005, 'd006, C, 'b1111111111111111, Flags, FLAG_NONE);
+        assign B = 'b1111111111111101; assign Opcode = ((OP_SUBI & 'hF00) | 'b11111110);
+        #1; tmp = Alu_unit_test('d019, 'd006, C, 'b1111111111111111, Flags, FLAG_CARRY);
 
         // -2 - -3
-        assign B = 'b1111111111111101; assign Opcode = ((OP_ADDCI & 'hF00) | 'b11111110);
-        #1; tmp = Alu_unit_test('d005, 'd007, C, 'b0000000000000001, Flags, FLAG_NONE);
+        assign B = 'b1111111111111110; assign Opcode = ((OP_SUBI & 'hF00) | 'b11111101);
+        #1; tmp = Alu_unit_test('d019, 'd007, C, 'b0000000000000001, Flags, FLAG_NONE);
 
         // -big - bigish
-        assign B = 'b1000000000000000; assign Opcode = ((OP_ADDCI & 'hF00) | 'b01111111);
-        #1; tmp = Alu_unit_test('d005, 'd008, C, 'b0111111110000001, Flags, FLAG_CARRY | FLAG_OVERFLOW);
+        assign B = 'b1000000000000000; assign Opcode = ((OP_SUBI & 'hF00) | 'b01111111);
+        #1; tmp = Alu_unit_test('d019, 'd008, C, 'b0111111110000001, Flags, FLAG_OVERFLOW);
 
         // big - -bigish
-        assign B = 'b0111111111111111; assign Opcode = ((OP_ADDCI & 'hF00) | 'b10000000);
-        #1; tmp = Alu_unit_test('d005, 'd009, C, 'b1000000001111111, Flags, FLAG_OVERFLOW);
+        assign B = 'b0111111111111111; assign Opcode = ((OP_SUBI & 'hF00) | 'b10000000);
+        #1; tmp = Alu_unit_test('d019, 'd009, C, 'b1000000001111111, Flags, FLAG_OVERFLOW | FLAG_CARRY);
 
 
         // ---------------
@@ -688,47 +688,43 @@ module alu_test();
         #1; tmp = Alu_unit_test('d020, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
 
         assign B = 'b1010000100111000; assign Opcode = ((OP_CMPI & 'hF00) | 'b00010000);
-        #1; tmp = Alu_unit_test('d020, 'd002, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
+        #1; tmp = Alu_unit_test('d020, 'd002, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // A < B signed, unsigned
         assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b11111111);
-        #1; tmp = Alu_unit_test('d020, 'd003, C, 'b0000000000000000, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d020, 'd003, C, 'b0000000000000000, Flags, FLAG_LOW | FLAG_NEGATIVE);
 
         // A > B Signed, unsigned
-        assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b01111111);
-        assign A = 'b1010010001000111; assign B = 'b1000010010111001; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d020, 'd004, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
+        assign B = 'b0000000000011001; assign Opcode = ((OP_CMPI & 'hF00) | 'b01111111);
+        #1; tmp = Alu_unit_test('d020, 'd004, C, 'b0000000000000000, Flags, FLAG_LOW);
 
         // A < B Signed, A > B Unsigned
-        assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b100000000);
+        assign B = 'b1111111111111111; assign Opcode = ((OP_CMPI & 'hF00) | 'b100000000);
         #1; tmp = Alu_unit_test('d020, 'd005, C, 'b0000000000000000, Flags, FLAG_NONE);
+
+        assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b00000001);
+        #1; tmp = Alu_unit_test('d020, 'd006, C, 'b0000000000000000, Flags, FLAG_LOW);
 
         // ---------------
         // CMPUI (21)
         // ---------------
 
         // B - A
-        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+        assign A = 'b0000000000000000; 
 
-        assign A = 'b0000010010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd002, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
+        assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b00000000);
+        #1; tmp = Alu_unit_test('d021, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+
+        assign B = 'b1010000100111000; assign Opcode = ((OP_CMPI & 'hF00) | 'b00010000);
+        #1; tmp = Alu_unit_test('d021, 'd002, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // A < B signed, unsigned
-        assign A = 'b1000010010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd003, C, 'b0000000000000000, Flags, FLAG_NONE);
+        assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b11111111);
+        #1; tmp = Alu_unit_test('d021, 'd003, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
 
         // A > B Signed, unsigned
-        assign A = 'b1010010001000111; assign B = 'b1000010010111001; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd004, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
-
-        // A < B Signed, A > B Unsigned
-        assign A = 'b1010010001000111; assign B = 'b1111111010111001; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd005, C, 'b0000000000000000, Flags, FLAG_NONE);
-
-        // A > B Signed, A < B Unsigned
-        assign A = 'b1111111010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd006, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
+        assign B = 'b1000010010111001; assign Opcode = ((OP_CMPI & 'hF00) | 'b01111111);
+        #1; tmp = Alu_unit_test('d021, 'd004, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // ---------------
         // LSHI (22)
