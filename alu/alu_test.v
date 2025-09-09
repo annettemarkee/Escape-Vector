@@ -537,8 +537,9 @@ module alu_test();
         assign B = 'b0111111111111111; assign Opcode = ((OP_ADDI & 'hF00) | 'b01111111);
         #1; tmp = Alu_unit_test('d015, 'd006, C, 'b1000000001111110, Flags, FLAG_OVERFLOW);
 
+        // -20 + - 30
         // Negative number
-        assign B = 'b0000000011100010; assign Opcode = ((OP_ADDI & 'hF00) | 'b11101100);
+        assign B = 'b1111111111100010; assign Opcode = ((OP_ADDI & 'hF00) | 'b11101100);
         #1; tmp = Alu_unit_test('d015, 'd007, C, -'d50, Flags, FLAG_NONE);
 
         // ---------------
@@ -552,17 +553,18 @@ module alu_test();
         #1; tmp = Alu_unit_test('d016, 'd002, C, 'b0000000000000001, Flags, FLAG_NONE);
 
         assign B = 'b0000000000000000; assign Opcode = ((OP_ADDUI & 'hF00) | 'b00000001);
-        #1; tmp = Alu_unit_test('d016, 'd002, C, 'b0000000000000001, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d016, 'd003, C, 'b0000000000000001, Flags, FLAG_NONE);
 
+        // B = -189, IMM = 188
         assign B = 'b1111111101000011; assign Opcode = ((OP_ADDUI & 'hF00) | 'b10111100);
-        #1; tmp = Alu_unit_test('d016, 'd003, C, 'b1111111011011100, Flags, FLAG_NONE);
+        #1; tmp = Alu_unit_test('d016, 'd004, C, 'b1111111111111111, Flags, FLAG_NONE);
 
         assign B = 'b1111111101101100; assign Opcode = ((OP_ADDUI & 'hF00) | 'b10010100);
-        #1; tmp = Alu_unit_test('d016, 'd004, C, 'b0000000000000000, Flags, FLAG_CARRY);
+        #1; tmp = Alu_unit_test('d016, 'd005, C, 'b0000000000000000, Flags, FLAG_CARRY);
 
         assign B = 'b0000000000000000; assign Opcode = ((OP_ADDUI & 'hF00) | 'b00000000);
         assign A = 'b1010110101010101; assign B = 'b1111010111011011; assign Opcode = OP_ADDU;
-        #1; tmp = Alu_unit_test('d016, 'd005, C, 'b1010001100110000, Flags, FLAG_CARRY);
+        #1; tmp = Alu_unit_test('d016, 'd006, C, 'b1010001100110000, Flags, FLAG_CARRY);
 
         // Unsigned, so we get carry.
         assign B = 'b0000000000000000; assign Opcode = ((OP_ADDUI & 'hF00) | 'b00000000);
