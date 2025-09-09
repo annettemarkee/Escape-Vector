@@ -1,7 +1,7 @@
 module top (
     input  [9:0] SW,      // switches on DE1-SoC
     input  [3:0]  PUSH_A,     
-    output [10:0] LED_out,    // red LEDs
+    output [9:0] LED_out,    // red LEDs
     output [6:0] HEX0, HEX1, HEX2, HEX3
 );
 
@@ -10,7 +10,8 @@ wire [15:0] b_in = 16'b0000000000000100;  // constant 4
 wire [0:0] carry;
 wire [11:0] operation;
 wire [15:0] out;
-wire [15:0] flags_out = 0;
+wire [9:0] flags_out;
+
 
 	 // Connect switches to opcode
     assign operation = {SW[9:0], 2'b00};
@@ -30,7 +31,7 @@ wire [15:0] flags_out = 0;
 	 assign LED_out[7] = flags_out[7];  // negative
 
 
-ALU alu  (
+alu alu_test  (
 	.A(a_in),
 	.B(b-in),
 	.Cin(carry),
