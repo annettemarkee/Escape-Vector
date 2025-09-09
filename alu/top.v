@@ -7,7 +7,7 @@ module top (
 
 wire [15:0] a_in;
 wire [15:0] b_in = 16'b0000000000000100;  // constant 4
-wire [0:0] carry;
+wire [0:0] carry = 0;
 wire [11:0] operation;
 wire [15:0] out;
 wire [9:0] flags_out;
@@ -19,7 +19,7 @@ wire [9:0] flags_out;
 
 	
 
-	 assign a_in[3:0] = PUSH_A;  // connect to ALU input
+	 assign a_in[3:0] = ~PUSH_A;  // connect to ALU input
 	 assign a_in[15:4] = 12'b0;     // other bits zero
 	 
 	 
@@ -33,12 +33,15 @@ wire [9:0] flags_out;
 
 alu alu_test  (
 	.A(a_in),
-	.B(b-in),
+	.B(b_in),
 	.Cin(carry),
 	.Opcode(operation),
 	.C(out),
 	.Flags(flags_out)
 );
+
+
+
 
 	 bcd_to_sev_seg d0(.bcd(out[3:0]),   .seven_seg(HEX0)); // least significant 
     bcd_to_sev_seg d1(.bcd(out[7:4]),   .seven_seg(HEX1));
