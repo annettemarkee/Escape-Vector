@@ -19,10 +19,9 @@ always @* begin
         4'hB: seven_seg = ~7'b0011111; // b
         4'hC: seven_seg = ~7'b1001110; // C
         4'hD: seven_seg = ~7'b0111101; // d
-        4'hE: seven_seg = ~7'b1001111; // E
-        4'hF: seven_seg = ~7'b1000111; // F
+        4'hE: seven_seg = ~7'b1001111; // e
+        4'hF: seven_seg = ~7'b1000111; // f
         default: seven_seg = ~7'b0000000;
     endcase
 end
- end
 endmodule
