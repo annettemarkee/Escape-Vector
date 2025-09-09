@@ -682,27 +682,26 @@ module alu_test();
         // ---------------
 
         // B - A
-        assign A = 'b0000000000000000; assign B = 'b0000000000000000; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+        assign A = 'b0000000000000000; 
 
-        assign A = 'b0000010010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd002, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
+        assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b00000000);
+        #1; tmp = Alu_unit_test('d020, 'd001, C, 'b0000000000000000, Flags, FLAG_ZERO);
+
+        assign B = 'b1010000100111000; assign Opcode = ((OP_CMPI & 'hF00) | 'b00010000);
+        #1; tmp = Alu_unit_test('d020, 'd002, C, 'b0000000000000000, Flags, FLAG_NEGATIVE);
 
         // A < B signed, unsigned
-        assign A = 'b1000010010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd003, C, 'b0000000000000000, Flags, FLAG_NONE);
+        assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b11111111);
+        #1; tmp = Alu_unit_test('d020, 'd003, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // A > B Signed, unsigned
+        assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b01111111);
         assign A = 'b1010010001000111; assign B = 'b1000010010111001; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd004, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
+        #1; tmp = Alu_unit_test('d020, 'd004, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
 
         // A < B Signed, A > B Unsigned
-        assign A = 'b1010010001000111; assign B = 'b1111111010111001; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd005, C, 'b0000000000000000, Flags, FLAG_NONE);
-
-        // A > B Signed, A < B Unsigned
-        assign A = 'b1111111010111001; assign B = 'b1010010001000111; assign Opcode = OP_CMP;
-        #1; tmp = Alu_unit_test('d006, 'd006, C, 'b0000000000000000, Flags, FLAG_NEGATIVE | FLAG_LOW);
+        assign B = 'b0000000000000000; assign Opcode = ((OP_CMPI & 'hF00) | 'b100000000);
+        #1; tmp = Alu_unit_test('d020, 'd005, C, 'b0000000000000000, Flags, FLAG_NONE);
 
         // ---------------
         // CMPUI (21)
