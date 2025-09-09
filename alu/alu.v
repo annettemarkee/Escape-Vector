@@ -157,7 +157,7 @@ begin
         // imm and B are treated as signed integers.
         OP_ADDCI:
              begin
-                 instrOut = addcx(immediate);
+                 instrOut = addcx($signed(immediate));
                  C = instrOut[31:16];
                  Flags = instrOut[15:0];
             end
