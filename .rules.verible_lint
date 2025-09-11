@@ -1,0 +1,12 @@
+parameter-name-style=localparam_style:ALL_CAPS
+-always-comb
+-explicit-parameter-storage-type
+-unpacked-dimensions-range-ordering
+-line-length=false
+-posix-eof=false
+
+// require named explicit port mapping
+-module-port=false
+
+// complains if case statements dont have default, I think unique keyword is systemverilog
+-case-missing-default=false

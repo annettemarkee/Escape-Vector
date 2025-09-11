@@ -92,5 +92,6 @@ output_files/
 rtl_work/
 incremental_db/
 *.rpt
+.svlint.toml
 
 # End of https://www.toptal.com/developers/gitignore/api/alteraquartusii
