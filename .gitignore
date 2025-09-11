@@ -87,26 +87,10 @@ db/
 
 # software binary files
 
-/*
-!/*.gitignore
-!*.qpf
-!*.qsf
-!*.qws
-!*.bdf
-!*.vhd
-!*.v
-!*.ptf
-!*.bsf
-!**/class.ptf
-!*.tbd
-!*.sof
-
-!/alu
-!/datapath
-!/README.md
-
-## tbd
-
-!*.tcl
+simulation/
+output_files/
+rtl_work/
+incremental_db/
+*.rpt
 
 # End of https://www.toptal.com/developers/gitignore/api/alteraquartusii
