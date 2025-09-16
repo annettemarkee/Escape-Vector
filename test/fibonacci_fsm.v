@@ -11,7 +11,7 @@ module fibonacci_fsm (
     output reg [3:0] muxAsel,
     output reg [3:0] muxBsel,
     output reg regloadEnable,
-    output reg regload,
+    output reg [15:0] regload,
     output reg [3:0] readout_reg_selector
 );
 

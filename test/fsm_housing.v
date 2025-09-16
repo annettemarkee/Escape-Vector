@@ -26,6 +26,7 @@ module fsm_housing (
     output wire [6:0] HEX3;
 
     wire [15:0] display;
+    wire [3:0] readout_reg_selector;
 
     bch_to_sev_seg d0 (
         .bch(display[3:0]),
@@ -66,7 +67,9 @@ module fsm_housing (
         muxAsel,
         muxBsel,  // selector bits for what register to pass to the alu
         regloadEnable,  // DEBUG: allows an arbitrary write to register
-        regload  // DEBUG: regloadEnable usurps input to regbank0
+        regload,  // DEBUG: regloadEnable usurps input to regbank0
+        readout_reg_selector,
+        display
     );
 
     fibonacci_fsm fsm (
@@ -79,7 +82,7 @@ module fsm_housing (
         muxBsel,
         regloadEnable,
         regload,
-        display
+        readout_reg_selector
     );
 
 endmodule
