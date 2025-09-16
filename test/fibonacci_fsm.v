@@ -1,22 +1,16 @@
 // 
 
 module alu_reg_fsm (
-    bcd,
-    seven_seg
+    input wire clock, reset,
+    output reg flags_write_enable,
+    output reg [15:0] regEnable,
+    output reg [11:0] opcode,
+    output reg [3:0] muxAsel,
+    output reg [3:0] muxBsel,
+    output reg regloadEnable,
+    regload,
+    output reg [6:0] HEX0, HEX1, HEX2, HEX3
 );
-
-    // Clock
-    input wire clock;
-
-    // Debug data (for 7 segment display)
-    output reg [7:0] data;
-
-    // Regester files
-    output reg [15:0] regEnable;
-    output reg [1:0] srcDest;
-    output reg [1:0] srcDest;
-
-    output reg [15:0] opcode;
 
     reg [3:0] state;
 
@@ -47,13 +41,71 @@ module alu_reg_fsm (
             4'b0111: begin
                 y <= 4'b1000;
             end
+            4'b1000: begin
+                y <= 4'b1001;
+            end
+            4'b1001: begin
+                y <= 4'b1010;
+            end
+            4'b1010: begin
+                y <= 4'b1011;
+            end
+            4'b1011: begin
+                y <= 4'b1100;
+            end
+            4'b1100: begin
+                y <= 4'b1101;
+            end
+            4'b1101: begin
+                y <= 4'b1110;
+            end
+            4'b1110: begin
+                y <= 4'b1111;
+            end
+            4'b1111: begin
+                // Don't do anything here, just stall until reset
+                // y <= 4'b1111;
+            end
         endcase
     end
 
     // Output logic
-    // ALWAYS UPDATE ALL THE OUTPUTS
+    // ALWAYS UPDATE ALL THE OUTPUTS SO THERE ARE NO LATCHES
     always @(y) begin
-
+        case (y)
+            4'b0000: begin
+            end
+            4'b0001: begin
+            end
+            4'b0010: begin
+            end
+            4'b0011: begin
+            end
+            4'b0100: begin
+            end
+            4'b0101: begin
+            end
+            4'b0110: begin
+            end
+            4'b0111: begin
+            end
+            4'b1000: begin
+            end
+            4'b1001: begin
+            end
+            4'b1010: begin
+            end
+            4'b1011: begin
+            end
+            4'b1100: begin
+            end
+            4'b1101: begin
+            end
+            4'b1110: begin
+            end
+            4'b1111: begin
+            end
+        endcase
     end
 
 endmodule
