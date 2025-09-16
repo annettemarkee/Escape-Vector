@@ -1,4 +1,10 @@
-module InvisibleSalamandersProject(A, B, Opcode, C, Flags);
+module InvisibleSalamandersProject (
+    A,
+    B,
+    Opcode,
+    C,
+    Flags
+);
     input [3:0] A, B;
     input [1:0] Opcode;
     output wire [3:0] C;
@@ -7,5 +13,11 @@ module InvisibleSalamandersProject(A, B, Opcode, C, Flags);
     // This is currently set up to just length extend A,B,C,Flags, is that
     // desirable?
 
-    alu thealu (.A(A), .B(B), .C(C), .Opcode(Opcode), .Flags(Flags));
+    alu thealu (
+        .A(A),
+        .B(B),
+        .C(C),
+        .Opcode(Opcode),
+        .Flags(Flags)
+    );
 endmodule
