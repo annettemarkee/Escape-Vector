@@ -95,3 +95,13 @@ incremental_db/
 .svlint.toml
 
 # End of https://www.toptal.com/developers/gitignore/api/alteraquartusii
+
+# Devenv
+.devenv*
+devenv.local.nix
+
+# direnv
+.direnv
+
+# pre-commit
+.pre-commit-config.yaml
