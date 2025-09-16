@@ -7,7 +7,9 @@ module alu_datapath (
     input [3:0] muxAsel,
     muxBsel,  // selector bits for what register to pass to the alu
     input regloadEnable,  // DEBUG: allows an arbitrary write to register
-    input [15:0] regload  // DEBUG: regloadEnable usurps input to regbank0
+    input [15:0] regload, // DEBUG: regloadEnable usurps input to regbank0
+    input [3:0] debug_reg_readout_selector,  // DEBUG: A way to get data out to show on a display
+    output [15:0] debug_reg_readout_data
 );
 
     wire [15:0] alu_bus_a;  // Connects output of muxA to alu.A
@@ -84,6 +86,28 @@ module alu_datapath (
         .in15(r15),
         .sel (muxBsel),   // a 4b wide input
         .out (alu_bus_b)
+    );
+
+    // Selects register from regbank0, for debug output
+    mux16_16 mux_debug_readout (
+        .in0 (r0),
+        .in1 (r1),
+        .in2 (r2),
+        .in3 (r3),
+        .in4 (r4),
+        .in5 (r5),
+        .in6 (r6),
+        .in7 (r7),
+        .in8 (r8),
+        .in9 (r9),
+        .in10(r10),
+        .in11(r11),
+        .in12(r12),
+        .in13(r13),
+        .in14(r14),
+        .in15(r15),
+        .sel (debug_reg_readout_selector),
+        .out (debug_reg_readout_data)
     );
 
     // Overrides the write bus to write external input directly to register

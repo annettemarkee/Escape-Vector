@@ -12,7 +12,7 @@ module fibonacci_fsm (
     output reg [3:0] muxBsel,
     output reg regloadEnable,
     output reg regload,
-    output reg [15:0] display
+    output reg [3:0] readout_reg_selector
 );
 
     `include "../constants.vinc"
@@ -65,7 +65,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0000;
                 regloadEnable = 1;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b0001: begin  // write a 1 into reg1                              // 1
@@ -76,7 +76,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0000;
                 regloadEnable = 1;
                 regload = 'b0000000000000001;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b0010: begin  // do an addition of r0 and r1, load into r0        // 1
@@ -87,7 +87,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b0011: begin  // add r0 and r1, load into r1                      // 2
@@ -98,7 +98,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b0100: begin  // 3
@@ -109,7 +109,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b0101: begin  // 5
@@ -120,7 +120,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b0110: begin  // 8
@@ -131,7 +131,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b0111: begin  // 13
@@ -142,7 +142,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b1000: begin  // 21
@@ -153,7 +153,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b1001: begin  // 34
@@ -164,7 +164,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b1010: begin  // 55
@@ -175,7 +175,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b1011: begin  // 89
@@ -186,7 +186,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b1100: begin  // 144
@@ -197,7 +197,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b1101: begin  // 233
@@ -208,7 +208,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b1110: begin  // 377
@@ -219,7 +219,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0001;  // reg 1
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
             end
             4'b1111: begin  // 610
@@ -230,8 +230,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0000;
                 regloadEnable = 0;
                 regload = 'b0000000000000000;
-                //TODO: make this get information from the datapath, there's no way to read
-                display = 'h0000;
+                readout_reg_selector = 'b0000;
 
                 // Just chill here forever
             end
