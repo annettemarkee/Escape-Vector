@@ -10,10 +10,7 @@ module fibonacci_fsm (
     output reg [3:0] muxBsel,
     output reg regloadEnable,
     regload,
-    output reg [6:0] HEX0,
-    HEX1,
-    HEX2,
-    HEX3
+    output reg [15:0] display
 );
 
     reg [3:0] state;

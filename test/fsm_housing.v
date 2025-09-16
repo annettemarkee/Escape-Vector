@@ -20,10 +20,29 @@ module fsm_housing (
     input wire reset;
 
     // Debug data (for 7 segment display)
-    output reg [6:0] HEX0;
-    output reg [6:0] HEX1;
-    output reg [6:0] HEX2;
-    output reg [6:0] HEX3;
+    output wire [6:0] HEX0;
+    output wire [6:0] HEX1;
+    output wire [6:0] HEX2;
+    output wire [6:0] HEX3;
+
+    wire [15:0] display;
+
+    bch_to_sev_seg d0 (
+        .bch(display[3:0]),
+        .seven_seg(HEX0)
+    );  // least significant 
+    bch_to_sev_seg d1 (
+        .bch(display[7:4]),
+        .seven_seg(HEX1)
+    );
+    bch_to_sev_seg d2 (
+        .bch(display[11:8]),
+        .seven_seg(HEX2)
+    );
+    bch_to_sev_seg d3 (
+        .bch(display[15:12]),
+        .seven_seg(HEX3)
+    );  // most significant
 
     wire [15:0] regEnable;
     wire [3:0] muxAsel;
@@ -60,10 +79,7 @@ module fsm_housing (
         muxBsel,
         regloadEnable,
         regload,
-        HEX0,
-        HEX1,
-        HEX2,
-        HEX3
+        display
     );
 
 endmodule

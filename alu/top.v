@@ -46,20 +46,20 @@ module top (
 
 
 
-    bcd_to_sev_seg d0 (
-        .bcd(out[3:0]),
+    bch_to_sev_seg d0 (
+        .bch(out[3:0]),
         .seven_seg(HEX0)
     );  // least significant 
-    bcd_to_sev_seg d1 (
-        .bcd(out[7:4]),
+    bch_to_sev_seg d1 (
+        .bch(out[7:4]),
         .seven_seg(HEX1)
     );
-    bcd_to_sev_seg d2 (
-        .bcd(out[11:8]),
+    bch_to_sev_seg d2 (
+        .bch(out[11:8]),
         .seven_seg(HEX2)
     );
-    bcd_to_sev_seg d3 (
-        .bcd(out[15:12]),
+    bch_to_sev_seg d3 (
+        .bch(out[15:12]),
         .seven_seg(HEX3)
     );  // most significant
 

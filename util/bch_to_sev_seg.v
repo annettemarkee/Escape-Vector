@@ -1,13 +1,13 @@
-module bcd_to_sev_seg (
-    bcd,
+module bch_to_sev_seg (
+    bch,
     seven_seg
 );
 
-    input [3:0] bcd;
+    input [3:0] bch;
     output reg [6:0] seven_seg;
 
     always @* begin
-        case (bcd)
+        case (bch)
             4'b0000: begin
                 seven_seg = ~7'b0111111;
             end
