@@ -1,4 +1,4 @@
-module Register (
+module register (
     D_in,
     wEnable,
     reset,

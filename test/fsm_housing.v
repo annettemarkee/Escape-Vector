@@ -6,13 +6,13 @@
 // ~Clock~ (will just be here, not put into an fsm)
 // - Reset
 
-module fsm_container (
-    clock, 
-    reset, 
+module fsm_housing (
+    clock,
+    reset,
     HEX0,
     HEX1,
     HEX2,
-    HEX3,
+    HEX3
 );
 
     // Clock
@@ -24,9 +24,6 @@ module fsm_container (
     output reg [6:0] HEX1;
     output reg [6:0] HEX2;
     output reg [6:0] HEX3;
-
-    // Regester files
-    output reg [15:0] regEnable;
 
     wire [15:0] regEnable;
     wire [3:0] muxAsel;

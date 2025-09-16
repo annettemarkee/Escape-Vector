@@ -95,7 +95,7 @@ module alu_datapath (
     );
 
     // Stores flags register, verilog will just zero extend/truncate as needed
-    Register flags_reg (
+    register flags_reg (
         .D_in(new_flags),  // to be stored into register on clock edge if enable high
         .wEnable(flags_write_enable),
         .reset(reset),

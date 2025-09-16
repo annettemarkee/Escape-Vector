@@ -7,7 +7,7 @@ module alu (
     Cin
 );
 
-    `include "constants.vinc"
+    `include "../constants.vinc"
 
     input [15:0] A, B;
     input [0:0] Cin;
