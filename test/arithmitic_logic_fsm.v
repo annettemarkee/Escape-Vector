@@ -1,7 +1,5 @@
-module arithmitic_logic_fsm(
-
-	
-	 input wire clock, reset,
+module arithmitic_logic_fsm (
+    input wire clock, reset,
     output reg flags_write_enable,
     output reg [15:0] regEnable,
     output reg [11:0] opcode,
@@ -9,64 +7,64 @@ module arithmitic_logic_fsm(
     output reg [3:0] muxBsel,
     output reg regloadEnable,
     regload,
-	 output regp[3:0] readout_reg_selector;
+    output reg [3:0] readout_reg_selector
 );
 
-	`include "constants.vinc"
+	`include "../constants.vinc"
 
- reg [3:0] state;
+    reg [3:0] state;
 
     // Internal logic
-    always @(posedge clock) begin
-        case (y)
+    always @(posedge clock or posedge reset) begin
+        case (state)
             4'b0000: begin
-                y <= 4'b0001;
+                state <= 4'b0001;
             end
             4'b0001: begin
-                y <= 4'b0010;
+                state <= 4'b0010;
             end
             4'b0010: begin
-                y <= 4'b0011;
+                state <= 4'b0011;
             end
             4'b0011: begin
-                y <= 4'b0100;
+                state <= 4'b0100;
             end
             4'b0100: begin
-                y <= 4'b0101;
+                state <= 4'b0101;
             end
             4'b0101: begin
-                y <= 4'b0110;
+                state <= 4'b0110;
             end
             4'b0110: begin
-                y <= 4'b0111;
+                state <= 4'b0111;
             end
             4'b0111: begin
-                y <= 4'b1000;
+                state <= 4'b1000;
             end
             4'b1000: begin
-                y <= 4'b1001;
+                state <= 4'b1001;
             end
             4'b1001: begin
-                y <= 4'b1010;
+                state <= 4'b1010;
             end
             4'b1010: begin
-                y <= 4'b1011;
+                state <= 4'b1011;
             end
             4'b1011: begin
-                y <= 4'b1100;
+                state <= 4'b1100;
             end
             4'b1100: begin
-                y <= 4'b1101;
+                state <= 4'b1101;
             end
             4'b1101: begin
-                y <= 4'b1110;
+                state <= 4'b1110;
             end
             4'b1110: begin
-                y <= 4'b1111;
+                state <= 4'b1111;
             end
             4'b1111: begin
                 // Don't do anything here, just stall until reset
-                // y <= 4'b1111;
+                // state <= 4'b1111;
             end
         endcase
     end

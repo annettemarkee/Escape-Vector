@@ -7,7 +7,7 @@ module alu_datapath (
     input [3:0] muxAsel,
     muxBsel,  // selector bits for what register to pass to the alu
     input regloadEnable,  // DEBUG: allows an arbitrary write to register
-    input [15:0] regload, // DEBUG: regloadEnable usurps input to regbank0
+    input [15:0] regload,  // DEBUG: regloadEnable usurps input to regbank0
     input [3:0] debug_reg_readout_selector,  // DEBUG: A way to get data out to show on a display
     output [15:0] debug_reg_readout_data
 );

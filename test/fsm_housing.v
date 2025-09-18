@@ -32,7 +32,7 @@ module fsm_housing (
     output wire [6:0] HEX3;
 
     wire [15:0] display;
-    wire [3:0] readout_reg_selector;
+    wire [ 3:0] readout_reg_selector;
 
     bch_to_sev_seg d0 (
         .bch(display[3:0]),
@@ -78,7 +78,7 @@ module fsm_housing (
         display
     );
 
-    fibonacci_fsm fsm (
+    arithmetic_logic_fsm fsm (
         clock_real,
         reset_real,
         flags_write_enable,

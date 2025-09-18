@@ -24,10 +24,27 @@ module datapath_test ();
     reg [15:0] r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15;
 
     wire [15:0] mux_out;
-    reg [3:0] mux_sel;
+    reg  [ 3:0] mux_sel;
 
     mux16_16 mux (
-        r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, mux_sel, mux_out
+        r0,
+        r1,
+        r2,
+        r3,
+        r4,
+        r5,
+        r6,
+        r7,
+        r8,
+        r9,
+        r10,
+        r11,
+        r12,
+        r13,
+        r14,
+        r15,
+        mux_sel,
+        mux_out
     );
 
     alu_datapath alu_internal (
@@ -67,7 +84,7 @@ module datapath_test ();
         #2;
 
         if (mux_out != 1) begin
-           $display("Mux has unexpected output, 1 != %d", mux_out);
+            $display("Mux has unexpected output, 1 != %d", mux_out);
         end
 
         mux_sel = 1;
@@ -75,11 +92,11 @@ module datapath_test ();
         #2;
 
         if (mux_out != 8) begin
-           $display("Mux has unexpected output, 8 != %d", mux_out);
+            $display("Mux has unexpected output, 8 != %d", mux_out);
         end
 
         #1;
-        
+
         // Load 1 into register 0
         flags_write_enable = 0;
         regEnable = 'b0000000000000001;
@@ -93,7 +110,7 @@ module datapath_test ();
         #2;
 
         if (display != 1) begin
-           $display("Display has unexpected output, 1 != %d", mux_out);
+            $display("Display has unexpected output, 1 != %d", mux_out);
         end
 
         // Load 2 into register 1
@@ -110,7 +127,7 @@ module datapath_test ();
         #2;
 
         if (display != 2) begin
-           $display("Display has unexpected output, 2 != %d", mux_out);
+            $display("Display has unexpected output, 2 != %d", mux_out);
         end
 
         // Add 1 + 2 into r2
@@ -126,7 +143,7 @@ module datapath_test ();
         #2;
 
         if (display != 3) begin
-           $display("Display has unexpected output, 3 != %d", mux_out);
+            $display("Display has unexpected output, 3 != %d", mux_out);
         end
 
         #2;
