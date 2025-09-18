@@ -28,7 +28,7 @@ module fibonacci_fsm (
     */
 
     // Internal logic
-    always @(posedge clock, posedge reset) begin
+    always @(posedge clock or posedge reset) begin
         if (reset) begin
             state = 0;
         end else begin
@@ -64,7 +64,7 @@ module fibonacci_fsm (
                 muxAsel = 'b0000;
                 muxBsel = 'b0000;
                 regloadEnable = 1;
-                regload = 'b0000000000000000;
+                regload = 'b0000000000000001;
                 readout_reg_selector = 'b0000;
 
             end
@@ -76,7 +76,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0000;
                 regloadEnable = 1;
                 regload = 'b0000000000000001;
-                readout_reg_selector = 'b0001;
+                readout_reg_selector = 'b0000;
 
             end
             4'b0010: begin  // do an addition of r0 and r1, load into r0        // 1

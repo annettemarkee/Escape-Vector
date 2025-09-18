@@ -55,6 +55,8 @@ module datapath_test ();
 
         reset = 1;
 
+        #2;
+
         reset = 0;
 
         r0 = 1;
@@ -62,31 +64,72 @@ module datapath_test ();
 
         mux_sel = 0;
 
-        #1;
+        #2;
 
         if (mux_out != 1) begin
-            $display("Mux has unexpected output");
+           $display("Mux has unexpected output, 1 != %d", mux_out);
         end
 
         mux_sel = 1;
 
+        #2;
+
         if (mux_out != 8) begin
-            $display("Mux has unexpected output");
+           $display("Mux has unexpected output, 8 != %d", mux_out);
         end
 
-        #2;
+        #1;
         
-        // Load 1 into register 1
+        // Load 1 into register 0
         flags_write_enable = 0;
         regEnable = 'b0000000000000001;
         opcode = 'b000000000000;
         muxAsel = 'b0000;
         muxBsel = 'b0000;
         regloadEnable = 1;
-        regload = 'b0000000000000000;
+        regload = 'b0000000000000001;
         readout_reg_selector = 'b0000;
 
-        #5;
+        #2;
+
+        if (display != 1) begin
+           $display("Display has unexpected output, 1 != %d", mux_out);
+        end
+
+        // Load 2 into register 1
+        flags_write_enable = 0;
+        regEnable = 'b0000000000000010;
+        opcode = 'b000000000000;
+        muxAsel = 'b0000;
+        muxBsel = 'b0000;
+        regloadEnable = 1;
+        regload = 'b0000000000000010;
+        readout_reg_selector = 'b0001;
+
+
+        #2;
+
+        if (display != 2) begin
+           $display("Display has unexpected output, 2 != %d", mux_out);
+        end
+
+        // Add 1 + 2 into r2
+        flags_write_enable = 0;
+        regEnable = 'b0000000000000100;
+        opcode = OP_ADD;
+        muxAsel = 'b0000;
+        muxBsel = 'b0001;
+        regloadEnable = 0;
+        regload = 'b0000000000000000;
+        readout_reg_selector = 'b0010;
+
+        #2;
+
+        if (display != 3) begin
+           $display("Display has unexpected output, 3 != %d", mux_out);
+        end
+
+        #2;
 
         $stop;
     end
