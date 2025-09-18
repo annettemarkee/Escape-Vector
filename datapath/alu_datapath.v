@@ -16,10 +16,10 @@ module alu_datapath (
     wire [15:0] alu_bus_b;  // Connects output of muxB to alu.B
     wire [15:0] write_bus_a;  // Connects alu.C (output) to regload_mux
     wire [15:0] write_bus_b;  // Connects regloadmux to regbank0.alubus
-    wire [11:0] new_flags;  // alu's flags output
-    wire [11:0] current_flags;  // current state of the flags register
+    wire [15:0] new_flags;  // alu's flags output
+    wire [15:0] current_flags;  // current state of the flags register
     // v Connects register outputs to muxA and muxB
-    wire r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15;
+    wire [15:0] r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15;
 
     regbank regbank0 (
         .clk(clk),

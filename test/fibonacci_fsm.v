@@ -76,7 +76,7 @@ module fibonacci_fsm (
                 muxBsel = 'b0000;
                 regloadEnable = 1;
                 regload = 'b0000000000000001;
-                readout_reg_selector = 'b0000;
+                readout_reg_selector = 'b0001;
 
             end
             4'b0010: begin  // do an addition of r0 and r1, load into r0        // 1
