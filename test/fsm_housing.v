@@ -19,6 +19,12 @@ module fsm_housing (
     input wire clock;
     input wire reset;
 
+    wire clock_real;
+    wire reset_real;
+
+    assign clock_real = ~clock;
+    assign reset_real = ~reset;
+
     // Debug data (for 7 segment display)
     output wire [6:0] HEX0;
     output wire [6:0] HEX1;
@@ -59,8 +65,8 @@ module fsm_housing (
     wire [15:0] regload;
 
     alu_datapath alu_internal (
-        clock,
-        reset,  // passed through to stateful components
+        clock_real,
+        reset_real,  // passed through to stateful components
         flags_write_enable,  // controls if the alu's flags output is written to flags register
         regEnable,  // selector bits for what register(s) to write to
         opcode,  // 12b opcode
@@ -73,8 +79,8 @@ module fsm_housing (
     );
 
     fibonacci_fsm fsm (
-        clock,
-        reset,
+        clock_real,
+        reset_real,
         flags_write_enable,
         regEnable,
         opcode,

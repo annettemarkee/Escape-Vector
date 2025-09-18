@@ -1,6 +1,5 @@
 module arithmitic_logic_fsm(
 
-	`include "constants.vinc"
 	
 	 input wire clock, reset,
     output reg flags_write_enable,
@@ -12,6 +11,8 @@ module arithmitic_logic_fsm(
     regload,
 	 output regp[3:0] readout_reg_selector;
 );
+
+	`include "constants.vinc"
 
  reg [3:0] state;
 
