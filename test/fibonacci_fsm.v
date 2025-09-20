@@ -90,6 +90,16 @@ module fibonacci_fsm (
                 readout_reg_selector = 'b0000;
 
             end
+            default: begin
+                flags_write_enable = 0;
+                regEnable = 'b0000000000000000;
+                opcode = 'b000000000000;
+                muxAsel = 'b0000;
+                muxBsel = 'b0000;
+                regloadEnable = 0;
+                regload = 'b0000000000000000;
+                readout_reg_selector = 'b0000;
+            end
         endcase
     end
 endmodule

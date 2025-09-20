@@ -98,7 +98,7 @@ set_global_assignment -name EDA_DESIGN_INSTANCE_NAME NA -section_id datapath_tes
 set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME datapath_test -section_id datapath_test
 set_global_assignment -name EDA_TEST_BENCH_FILE alu/alu_test.v -section_id alu_test
 set_global_assignment -name EDA_TEST_BENCH_FILE test/datapath_test.v -section_id datapath_test
-set_global_assignment -name VERILOG_FILE test/arithmitic_logic_fsm.v
+set_global_assignment -name VERILOG_FILE test/arithmetic_logic_fsm.v
 set_global_assignment -name VERILOG_FILE util/bch_to_sev_seg.v
 set_global_assignment -name VERILOG_FILE datapath/register.v
 set_global_assignment -name VERILOG_FILE datapath/regbank.v
