@@ -1,3 +1,6 @@
+// Housing tester to get the alu datapath and fsm on board for lab02
+// Instantiates either ./fibonacci_fsm.v or ./arithmetic_logic_fsm.v
+
 // FSM (in this state) needs to handle:
 // - Reg bank
 //   - Write
@@ -5,6 +8,7 @@
 // - Rs, Rd selection
 // ~Clock~ (will just be here, not put into an fsm)
 // - Reset
+
 
 module fsm_housing (
     clock,

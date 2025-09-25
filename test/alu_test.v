@@ -1,3 +1,6 @@
+// ALU_Test used in lab01. To be maintained for regression testing, and as it's
+// standalone (only instantiates alu.v) it's easy to maintain
+
 module alu_test ();
 
     `include "../constants.vinc"

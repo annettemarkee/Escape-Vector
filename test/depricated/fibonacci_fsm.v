@@ -1,3 +1,6 @@
+// for lab02 testing of alu_datapath, was instantiated within ./fsm_housing.v,
+// to be connected into alu_datapath
+
 // fsm controller for lab02 testing, will directly control alu_datapath to calculate fibonacci
 // numbers. Counts up to 610, which requires 14 additions
 

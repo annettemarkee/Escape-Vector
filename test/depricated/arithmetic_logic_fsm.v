@@ -1,3 +1,7 @@
+// for lab02 testing of alu_datapath, was instantiated within ./fsm_housing.v,
+// to be connected into alu_datapath
+
+// Will preform many arithmetic logic tests, running through (nearly) every op
 module arithmetic_logic_fsm (
     input wire clock,
     input wire reset,
