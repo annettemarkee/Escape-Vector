@@ -19,8 +19,7 @@ module arithmetic_logic_fsm (
     always @(posedge clock or posedge reset) begin
         if (reset) begin
             state <= 4'b0000;
-        end
-        else begin
+        end else begin
             case (state)
                 4'b0000: begin
                     state <= 4'b0001;
@@ -74,8 +73,8 @@ module arithmetic_logic_fsm (
                 default: begin
                     state <= 4'b0000;
                 end
-        endcase
-            end
+            endcase
+        end
     end
 
     // Output logic
@@ -252,7 +251,7 @@ module arithmetic_logic_fsm (
                 muxBsel = 4'b0000;
                 flags_write_enable = 0;
                 regload = 16'b0000000000000000;
-               readout_reg_selector = 14;
+                readout_reg_selector = 14;
             end
             4'b1111: begin  // R15 AND R6 
                 regEnable = 0;
