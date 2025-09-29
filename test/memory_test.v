@@ -8,89 +8,106 @@ Please keep my silly indentation it's nice for collapsing things <3
 */
 
 module memory_test (
-    clock,
-    reset,
-    HEX0,
-    HEX1,
-    HEX2,
-    HEX3
+    BTN_ADVANCE,
+    BTN_RESET,
+    SEG_A0,
+    SEG_A1,
+    SEG_ASTATE,
+    SEG_BSTATE,
+    SEG_B0,
+    SEG_B1
 );
     // Declarations: Inputs, Outputs, Locals
-        // Inputs: Clock from board, physical reset button
-            input wire clock;
-            input wire reset;
+        // Inputs: Clock from board, physical BTN_RESET button
+            input wire BTN_ADVANCE;
+            input wire BTN_RESET;
             // Buttons are HIGH and pressed to go LOW, so invert them
-            wire clock_real;
-            wire reset_real;
-            assign clock_real = ~clock;
-            assign reset_real = ~reset;
+            wire advance_inverted;
+            wire reset_inverted;
+            assign advance_inverted = ~BTN_ADVANCE;
+            assign reset_inverted = ~BTN_RESET;
 
-        // Outputs: Four 7-seg display signals
-            output wire [6:0] HEX0;
-            output wire [6:0] HEX1;
-            output wire [6:0] HEX2;
-            output wire [6:0] HEX3;
+        // Outputs: 7-seg display signals for each digit
+            /* 
+            Digits on board: 
+                65 | 43 | 21
+            Intended display:
+                SEG_A1 SEG_A0 | SEG_ASTATE SEG_BSTATE | SEG_B1 SEG_B0
+            */
+            output wire [6:0] SEG_A1;
+            output wire [6:0] SEG_A0;
+            output wire [6:0] SEG_ASTATE;
+            output wire [6:0] SEG_BSTATE;
+            output wire [6:0] SEG_B1;
+            output wire [6:0] SEG_B0;
 
-        // Locals: 
-            wire [15:0] ram_out;
+        // Locals: RAM and FSM Inputs / Outputs
+            // RAM In
             wire [15:0] data_a, data_b;
             wire [15:0] addr_a, addr_b;
+            wire write_enable_a;
+            wire write_enable_b;
+            // RAM Out
+            wire [15:0] d_out_a, d_out_b;
+            // FSM Out
+            wire [15:0] display_a, display_b;
+            wire [3:0] state_a, state_b;
 
-    // Display Logic: Convert ram_out to 7-seg displays
-        bch_to_sev_seg d0 (
-            .bch(ram_out[3:0]),
-            .seven_seg(HEX0)
-        );  // least significant 
-        bch_to_sev_seg d1 (
-            .bch(ram_out[7:4]),
-            .seven_seg(HEX1)
-        );
-        bch_to_sev_seg d2 (
-            .bch(ram_out[11:8]),
-            .seven_seg(HEX2)
-        );
-        bch_to_sev_seg d3 (
-            .bch(ram_out[15:12]),
-            .seven_seg(HEX3)
-        );  // most significant
+    // Display Logic: Show displays on 7-seg
+        // Display A Value
+            bch_to_sev_seg digit_6 (
+                .bch(display_a[7:4]),
+                .seven_seg(SEG_A1)
+            );
+            bch_to_sev_seg digit_5 (
+                .bch(display_a[3:0]),
+                .seven_seg(SEG_01)
+            );
+        // Display A / B States
+            bch_to_sev_seg digit_4 (
+                .bch(state_a),
+                .seven_seg(SEG_ASTATE)
+            );
+            bch_to_sev_seg digit_3 (
+                .bch(state_b),
+                .seven_seg(SEG_BSTATE)
+            );
+        // Display B Value
+            bch_to_sev_seg digit_2 (
+                .bch(display_b[7:4]),
+                .seven_seg(SEG_B1)
+            );
+            bch_to_sev_seg digit_1 (
+                .bch(display_b[3:0]),
+                .seven_seg(SEG_B0)
+            );
 
-/*
-    alu_datapath alu_internal (
-        clock_real,
-        reset_real,  // passed through to stateful components
-        flags_write_enable,  // controls if the alu's flags output is written to flags register
-        regEnable,  // selector bits for what register(s) to write to
-        opcode,  // 12b opcode
-        muxAsel,
-        muxBsel,  // selector bits for what register to pass to the alu
-        regloadEnable,  // DEBUG: allows an arbitrary write to register
-        regload,  // DEBUG: regloadEnable usurps input to regbank0
-        readout_reg_selector,
-        ram_out
-    );
-*/
     dual_port_ram ram_internal (
-        /*
-        input [(DATA_WIDTH-1):0] data_a, data_b,
-        input [(ADDR_WIDTH-1):0] addr_a, addr_b,
-        input we_a, we_b, clk,
-        output reg [(DATA_WIDTH-1):0] q_a, q_b
-        */
+        data_a,
+        data_b,
+        addr_a,
+        addr_b,
+        write_enable_a,
+        write_enable_b,
+        advance_inverted,
+        d_out_a,
+        d_out_b
     );
 
     memory_fsm fsm (
+        
         /*
         Take in dout
         Play with it
         Send it in through data and addr
-        Use clock too
+        Use BTN_ADVANCE too
         */
     );
 
 /*
     memory_fsm fsm (
-        clock_real,
-        reset_real,
+        advance_inverted,
+        reset_inverted,
         flags_write_enable,
         regEnable,
         opcode,

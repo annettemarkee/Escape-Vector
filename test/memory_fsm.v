@@ -4,57 +4,59 @@ Performs the following on memory:
 Write-Read-Modify-Write-Read-Verify
 */
 module memory_fsm (
-    /*
-    input wire clock,
-    input wire reset,
-    output reg flags_write_enable,
-    output reg [15:0] regEnable,
-    output reg [11:0] opcode,
-    output reg [3:0] muxAsel,
-    output reg [3:0] muxBsel,
-    output reg regloadEnable,
-    output reg [15:0] regload,
-    output reg [3:0] readout_reg_selector
-    */
+    clock,
+    reset,
+    d_out_a,
+    d_out_b,
+    data_a,
+    data_b,
+    addr_a,
+    addr_b,
+    display_a,
+    display_b,
+    
+
     input wire clock,
     input wire reset,
     input wire d_out_a, d_out_b,
     output reg [15:0] data_a, data_b,
-    output reg [15:0] addr_a, addr_b
+    output reg [15:0] addr_a, addr_b,
+    output reg [15:0] display_a, display_b
+    output reg [4:0] state_a, state_b
 );
+    // Declarations: Inputs, Outputs, Locals
+        // Inputs: Clock, Reset, and RAM Data Outputs
+            input wire clock;
+            input wire reset;
+            input wire d_out_a;
+            input wire d_out_b;
+        // Outputs: RAM Data Inputs, RAM Address Inputs, and values to display
 
-    `include "../constants.vinc"
+        // Locals: 
+            reg [3:0] state;
+            reg [15:0] local_a, local_b;
 
-    reg [3:0] state;
-
-
-    /* state  action
-    *  0      write 0 into reg 0
-    *  1      write 1 into reg 1
-    *  3      write (r0 + r1) into r0
-    *  4      write (r0 + r1) into r1 -- goto state 3
-    */
-
-    // Internal logic
+    // State Cycling
     always @(posedge clock or posedge reset) begin
         if (reset) begin
             state = 0;
         end else begin
             case (state)
-                4'b0000: state <= 4'b0001;
-                4'b0001: state <= 4'b0010;
-                4'b0010: state <= 4'b0011;
-                4'b0011: state <= 4'b0010;
-                default: state <= 4'b0000;
+                4'b0000: state <= 4'b0001; // 1: Read
+                4'b0001: state <= 4'b0010; // 2: Modify
+                4'b0010: state <= 4'b0011; // 3: Write
+                4'b0011: state <= 4'b0010; // 4: Read
+                default: state <= 4'b0000; // 0: Write
             endcase
         end
     end
 
-    // Output logic
+    // State Logic
     // ALWAYS UPDATE ALL THE OUTPUTS SO THERE ARE NO LATCHES
     always @(state) begin
         case (state)
-            4'b0000: begin  // write a 0 into reg0                              // 0
+            4'b0000: begin  // Write
+            /*
                 flags_write_enable = 0;
                 regEnable = 'b0000000000000001;
                 opcode = 'b000000000000;
@@ -63,9 +65,11 @@ module memory_fsm (
                 regloadEnable = 1;
                 regload = 'b0000000000000001;
                 readout_reg_selector = 'b0001;
+            */
+                // Write 02 to A, 44 to B
 
             end
-            4'b0001: begin  // write a 1 into reg1                              // 1
+            4'b0001: begin  // Read
                 flags_write_enable = 0;
                 regEnable = 'b0000000000000010;
                 opcode = 'b000000000000;
@@ -76,7 +80,7 @@ module memory_fsm (
                 readout_reg_selector = 'b0000;
 
             end
-            4'b0010: begin  // do an addition of r0 and r1, load into r0        // 1
+            4'b0010: begin  // Modify
                 flags_write_enable = 1;
                 regEnable = 'b0000000000000001;  // r0
                 opcode = OP_ADD;
