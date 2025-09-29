@@ -14,15 +14,8 @@ module memory_fsm (
     addr_b,
     display_a,
     display_b,
-    
-
-    input wire clock,
-    input wire reset,
-    input wire d_out_a, d_out_b,
-    output reg [15:0] data_a, data_b,
-    output reg [15:0] addr_a, addr_b,
-    output reg [15:0] display_a, display_b
-    output reg [4:0] state_a, state_b
+    state_a,
+    state_b
 );
     // Declarations: Inputs, Outputs, Locals
         // Inputs: Clock, Reset, and RAM Data Outputs
@@ -31,8 +24,11 @@ module memory_fsm (
             input wire d_out_a;
             input wire d_out_b;
         // Outputs: RAM Data Inputs, RAM Address Inputs, and values to display
-
-        // Locals: 
+            output reg [15:0] data_a, data_b;
+            output reg [15:0] addr_a, addr_b;
+            output reg [15:0] display_a, display_b;
+            output reg [4:0] state_a, state_b;
+        // Locals: FSM State, local copies of values for modification
             reg [3:0] state;
             reg [15:0] local_a, local_b;
 

@@ -95,27 +95,16 @@ module memory_test (
     );
 
     memory_fsm fsm (
-        
-        /*
-        Take in dout
-        Play with it
-        Send it in through data and addr
-        Use BTN_ADVANCE too
-        */
-    );
-
-/*
-    memory_fsm fsm (
         advance_inverted,
         reset_inverted,
-        flags_write_enable,
-        regEnable,
-        opcode,
-        muxAsel,
-        muxBsel,
-        regloadEnable,
-        regload,
-        readout_reg_selector
+        data_a,
+        data_b,
+        addr_a,
+        addr_b,
+        display_a,
+        display_b,
+        state_a,
+        state_b
     );
-*/
+    
 endmodule
