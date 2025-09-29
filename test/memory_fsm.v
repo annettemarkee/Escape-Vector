@@ -1,13 +1,10 @@
-// Instantiated by memory_test.v for Lab 3 testing of memory
-// Controls memory and does the following:
-// Write
-// Read
-// Modify
-// Write
-// Read
-// Verify
-
+/*
+Instantiated by memory_test.v to test memory for Lab 3.
+Performs the following on memory:
+Write-Read-Modify-Write-Read-Verify
+*/
 module memory_fsm (
+    /*
     input wire clock,
     input wire reset,
     output reg flags_write_enable,
@@ -18,6 +15,12 @@ module memory_fsm (
     output reg regloadEnable,
     output reg [15:0] regload,
     output reg [3:0] readout_reg_selector
+    */
+    input wire clock,
+    input wire reset,
+    input wire d_out_a, d_out_b,
+    output reg [15:0] data_a, data_b,
+    output reg [15:0] addr_a, addr_b
 );
 
     `include "../constants.vinc"
