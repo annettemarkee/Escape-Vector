@@ -83,15 +83,15 @@ module memory_test (
             );
 
     dual_port_ram ram_internal (
-        data_a,
-        data_b,
-        addr_a,
-        addr_b,
-        write_enable_a,
-        write_enable_b,
-        advance_inverted,
-        d_out_a,
-        d_out_b
+        .data_a (data_a),
+        .data_b(data_b),
+        .addr_a(addr_a),
+        .addr_b(addr_b),
+        .we_a(write_enable_a),
+        .we_b(write_enable_b),
+        .clk(advance_inverted),
+        .q_a(d_out_a),
+        .q_b(d_out_b)
     );
 
     memory_fsm fsm (
@@ -99,6 +99,8 @@ module memory_test (
         reset_inverted,
         data_a,
         data_b,
+		  d_out_a,
+		  d_out_a,
         addr_a,
         addr_b,
         write_enable_a,
