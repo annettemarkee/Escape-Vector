@@ -20,13 +20,13 @@ module memory_fsm (
     state_b
 );
     // Declarations: Parameters, Inputs, Outputs, Locals
-        // Parameters: States, State Displays
+        // Parameters: State IDs
             parameter S0_WRITE     = 4'b0000;
             parameter S1_READ      = 4'b0001;
             parameter S2_MODIFY    = 4'b0010;
             parameter S3_WRITE     = 4'b0011;
             parameter S4_READ      = 4'b0100;
-        // Inputs: Clock, Reset, RAM Data Outputs
+        // Inputs: Buttons, RAM Data Outputs
             input wire clock;
             input wire reset;
             input wire d_out_a;
@@ -70,78 +70,88 @@ module memory_fsm (
             output reg [4:0] state_a, state_b;
         */
     always @(state) begin
+        // Display our state
+        state_a = state;
+        state_b = state;
+        // Display our local values
+            // TODO: Is this okay to declare before locals are assigned?
+            // TODO: Will locals even be properly preserved between states?
+        display_a = local_a;
+        display_b = local_b;
         case (state)
-            S0_WRITE: begin  // Write
-            /*
-                flags_write_enable = 0;
-                regEnable = 'b0000000000000001;
-                opcode = 'b000000000000;
-                muxAsel = 'b0000;
-                muxBsel = 'b0000;
-                regloadEnable = 1;
-                regload = 'b0000000000000001;
-                readout_reg_selector = 'b0001;
-            */
-                // Write 02 to A, 44 to B
-            /*
-            data_a = 
-            data_b =
-            addr_a =
-            addr_b =
-            write_enable_a =
-            write_enable_b =
-            display_a =
-            display_b =
-            state_a =
-            state_b =
-            */
-            
+            S0_WRITE: begin
+                // Expected: 02 00 44
+                local_a = 2;
+                local_b = 44;
+                // Write 02 to memory 200 through A
+                write_enable_a = 1;
+                data_a = local_a;
+                addr_a = 200;
+                // Write 44 to memory 60 through B
+                write_enable_b = 1;
+                data_b = local_b;
+                addr_b = 60;
             end
-            S1_READ: begin  // Read
-                flags_write_enable = 0;
-                regEnable = 'b0000000000000010;
-                opcode = 'b000000000000;
-                muxAsel = 'b0000;
-                muxBsel = 'b0000;
-                regloadEnable = 1;
-                regload = 'b0000000000000001;
-                readout_reg_selector = 'b0000;
-
+            S1_READ: begin
+                // Expected: 44 11 02, we're switching ports
+                // Read from memory 60 through A
+                write_enable_a = 0;
+                addr_a = 60;
+                local_a = d_out_a;
+                // Read from memory 200 through B
+                write_enable_b = 0;
+                addr_b = 200;
+                local_b = d_out_b;
+                // Unused outputs
+                data_a = 0;
+                data_b = 0;
             end
-            S2_MODIFY: begin  // Modify
-                flags_write_enable = 1;
-                regEnable = 'b0000000000000001;  // r0
-                opcode = OP_ADD;
-                muxAsel = 'b0000;  // reg 0
-                muxBsel = 'b0001;  // reg 1
-                regloadEnable = 0;
-                regload = 'b0000000000000000;
-                readout_reg_selector = 'b0001;
-
+            S2_MODIFY: begin
+                // Expected: 22 22 14
+                // Divide value read from memory 60 by 2
+                local_a = local_a + 20;
+                // Add 12 to value read from memory 200 
+                local_b = local_b + 12;
+                // Unused outputs
+                write_enable_a = 0;
+                write_enable_b = 0;
+                addr_a = 0;
+                addr_b = 0;
+                data_a = 0;
+                data_b = 0;
             end
-            S3_WRITE: begin  // add r0 and r1, load into r1                      // 2
-                flags_write_enable = 1;
-                regEnable = 'b0000000000000010;  // r1
-                opcode = OP_ADD;
-                muxAsel = 'b0000;  // reg 0
-                muxBsel = 'b0001;  // reg 1
-                regloadEnable = 0;
-                regload = 'b0000000000000000;
-                readout_reg_selector = 'b0000;
-
+            S3_WRITE: begin  
+                // Expected: 22 33 14
+                // Write newly divded value back to memory 60
+                write_enable_a = 1;
+                addr_a = 60;
+                data_a = local_a;
+                // Write newly added value back to memory 200
+                write_enable_b = 1;
+                addr_b = 200;
+                data_b = local_b;
             end
             S4_READ: begin
-                // do stuff
+                // Expected: 14 44 22, swap ports once more
+                // Read from memory 200 through A
+                write_enable_a = 0;
+                addr_a = 200;
+                local_a = d_out_a;
+                // Read from memory 60 through B
+                write_enable_b = 0;
+                addr_b = 60;
+                local_b = d_out_b;
+                // Unused outputs
+                data_a = 0;
+                data_b = 0;
             end
             default: begin
-                flags_write_enable = 0;
-                regEnable = 'b0000000000000000;
-                opcode = 'b000000000000;
-                muxAsel = 'b0000;
-                muxBsel = 'b0000;
-                regloadEnable = 0;
-                regload = 'b0000000000000000;
-                readout_reg_selector = 'b0000;
+                write_enable_a = 0;
+                write_enable_b = 0;
+                addr_a = 0;
+                addr_b = 0;
+                data_a = 0;
+                data_b = 0;
             end
         endcase
     end
