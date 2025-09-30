@@ -38,7 +38,7 @@ module memory_fsm (
             output reg write_enable_a, write_enable_b;
             // 7Seg Displays
             output reg [15:0] display_a, display_b;
-            output reg [4:0] state_a, state_b;
+            output reg [3:0] state_a, state_b;
         // Locals: FSM State, local copies of values for modification
             reg [3:0] state;
             reg [15:0] local_a, local_b;
@@ -74,8 +74,6 @@ module memory_fsm (
         state_a = state;
         state_b = state;
         // Display our local values
-            // TODO: Is this okay to declare before locals are assigned?
-            // TODO: Will locals even be properly preserved between states?
         display_a = local_a;
         display_b = local_b;
         case (state)
@@ -110,7 +108,7 @@ module memory_fsm (
                 // Expected: 22 22 14
                 // Divide value read from memory 60 by 2
                 local_a = local_a + 20;
-                // Add 12 to value read from memory 200 
+                // Add 12 to value read from memory 200
                 local_b = local_b + 12;
                 // Unused outputs
                 write_enable_a = 0;
@@ -120,7 +118,7 @@ module memory_fsm (
                 data_a = 0;
                 data_b = 0;
             end
-            S3_WRITE: begin  
+            S3_WRITE: begin
                 // Expected: 22 33 14
                 // Write newly divded value back to memory 60
                 write_enable_a = 1;

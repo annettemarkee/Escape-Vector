@@ -28,8 +28,8 @@ module memory_test (
             assign reset_inverted = ~BTN_RESET;
 
         // Outputs: 7-seg display signals for each digit
-            /* 
-            Digits on board: 
+            /*
+            Digits on board:
                 65 | 43 | 21
             Intended display:
                 SEG_A1 SEG_A0 | SEG_ASTATE SEG_BSTATE | SEG_B1 SEG_B0
@@ -83,7 +83,7 @@ module memory_test (
             );
 
     dual_port_ram ram_internal (
-        .data_a (data_a),
+        .data_a(data_a),
         .data_b(data_b),
         .addr_a(addr_a),
         .addr_b(addr_b),
@@ -95,20 +95,20 @@ module memory_test (
     );
 
     memory_fsm fsm (
-        advance_inverted,
-        reset_inverted,
-        data_a,
-        data_b,
-		  d_out_a,
-		  d_out_a,
-        addr_a,
-        addr_b,
-        write_enable_a,
-        write_enable_b,
-        display_a,
-        display_b,
-        state_a,
-        state_b
+        .clock(advance_inverted),
+        .reset(reset_inverted),
+        .d_out_a(d_out_a),
+        .d_out_b(d_out_b),
+        .data_a(data_a),
+        .data_b(data_b),
+        .addr_a(addr_a),
+        .addr_b(addr_b),
+        .write_enable_a(write_enable_a),
+        .write_enable_b(write_enable_b),
+        .display_a(display_a),
+        .display_b(display_b),
+        .state_a(state_a),
+        .state_b(state_b)
     );
 
 endmodule
