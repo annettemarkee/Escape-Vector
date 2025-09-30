@@ -61,7 +61,7 @@ module memory_test (
             );
             bch_to_sev_seg digit_5 (
                 .bch(display_a[3:0]),
-                .seven_seg(SEG_01)
+                .seven_seg(SEG_A0)
             );
         // Display A / B States
             bch_to_sev_seg digit_4 (
