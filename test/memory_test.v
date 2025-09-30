@@ -42,12 +42,12 @@ module memory_test (
             output wire [6:0] SEG_B0;
 
         // Locals: RAM and FSM Inputs / Outputs
-            // RAM In
+            // RAM In, FSM Out
             wire [15:0] data_a, data_b;
             wire [15:0] addr_a, addr_b;
             wire write_enable_a;
             wire write_enable_b;
-            // RAM Out
+            // RAM Out, FSM In
             wire [15:0] d_out_a, d_out_b;
             // FSM Out
             wire [15:0] display_a, display_b;
@@ -101,10 +101,12 @@ module memory_test (
         data_b,
         addr_a,
         addr_b,
+        write_enable_a,
+        write_enable_b,
         display_a,
         display_b,
         state_a,
         state_b
     );
-    
+
 endmodule
