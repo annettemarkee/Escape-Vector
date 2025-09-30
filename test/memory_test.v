@@ -10,12 +10,12 @@ Please keep my silly indentation it's nice for collapsing things <3
 module memory_test (
     BTN_ADVANCE,
     BTN_RESET,
-    SEG_A0,
-    SEG_A1,
-    SEG_ASTATE,
-    SEG_BSTATE,
-    SEG_B0,
-    SEG_B1
+	 HEX0,
+	 HEX1,
+	 HEX2,
+	 HEX3,
+	 HEX4,
+	 HEX5
 );
     // Declarations: Inputs, Outputs, Locals
         // Inputs: Clock from board, physical BTN_RESET button
@@ -34,12 +34,27 @@ module memory_test (
             Intended display:
                 SEG_A1 SEG_A0 | SEG_ASTATE SEG_BSTATE | SEG_B1 SEG_B0
             */
-            output wire [6:0] SEG_A1;
-            output wire [6:0] SEG_A0;
-            output wire [6:0] SEG_ASTATE;
-            output wire [6:0] SEG_BSTATE;
-            output wire [6:0] SEG_B1;
-            output wire [6:0] SEG_B0;
+            wire [6:0] SEG_A1;
+            wire [6:0] SEG_A0;
+            wire [6:0] SEG_ASTATE;
+            wire [6:0] SEG_BSTATE;
+            wire [6:0] SEG_B1;
+            wire [6:0] SEG_B0;
+				 
+				output wire [6:0] HEX0;
+				output wire [6:0] HEX1;
+				output wire [6:0] HEX2;
+				output wire [6:0] HEX3;
+				output wire [6:0] HEX4;
+				output wire [6:0] HEX5;
+				
+				assign HEX0 = SEG_A1;
+				assign HEX1 = SEG_A0;
+				assign HEX2 = SEG_B1;
+				assign HEX3 = SEG_B0;
+				assign HEX4 = SEG_ASTATE;
+				assign HEX5 = SEG_BSTATE;
+				
 
         // Locals: RAM and FSM Inputs / Outputs
             // RAM In, FSM Out

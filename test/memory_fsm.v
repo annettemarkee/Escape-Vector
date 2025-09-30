@@ -29,15 +29,15 @@ module memory_fsm (
         // Inputs: Buttons, RAM Data Outputs
             input wire clock;
             input wire reset;
-            input wire d_out_a;
-            input wire d_out_b;
+            input wire [15:0]d_out_a;
+            input wire [15:0]d_out_b;
         // Outputs: RAM Inputs, 7Seg Displays
             // RAM Inputs
             output reg [15:0] data_a, data_b;
             output reg [15:0] addr_a, addr_b;
             output reg write_enable_a, write_enable_b;
             // 7Seg Displays
-            output reg [15:0] display_a, display_b;
+            output wire [15:0] display_a, display_b;
             output reg [3:0] state_a, state_b;
         // Locals: FSM State, local copies of values for modification
             reg [3:0] state;
@@ -49,8 +49,7 @@ module memory_fsm (
         end else begin
             case (state)
                 S0_WRITE:   state <= S1_READ;
-                S1_READ:    state <= S2_MODIFY;
-                S2_MODIFY:  state <= S3_WRITE;
+                S1_READ:    state <= S3_WRITE;
                 S3_WRITE:   state <= S4_READ;
                 S4_READ:    state <= S0_WRITE; // Loop back to state 0
                 default:    state <= S0_WRITE;
@@ -60,7 +59,7 @@ module memory_fsm (
 
     // Always display the value in memory, continously not on edge
     assign display_a = d_out_a;
-    assign display_b = d_out_n;
+    assign display_b = d_out_b;
 
     // State Logic
         /* Always update all outputs to prevent latches:
