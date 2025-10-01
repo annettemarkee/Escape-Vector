@@ -6,10 +6,10 @@ Write-Read-Modify-Write-Read-Verify
 module memory_fsm (
     clock,
     reset,
-    d_out_a,
-    d_out_b,
-    data_a,
-    data_b,
+    data_out_a,
+    data_out_b,
+    data_in_a,
+    data_in_b,
     addr_a,
     addr_b,
     write_enable_a,
@@ -28,11 +28,11 @@ module memory_fsm (
         // Inputs: Buttons, RAM Data Outputs
             input wire clock;
             input wire reset;
-            input wire [15:0]d_out_a;
-            input wire [15:0]d_out_b;
+            input wire [15:0]data_out_a;
+            input wire [15:0]data_out_b;
         // Outputs: RAM Inputs, 7Seg Displays
             // RAM Inputs
-            output reg [15:0] data_a, data_b;
+            output reg [15:0] data_in_a, data_in_b;
             output reg [15:0] addr_a, addr_b;
             output reg write_enable_a, write_enable_b;
             // 7Seg Displays
@@ -58,13 +58,13 @@ module memory_fsm (
     end
 
     // Always display the value in memory, continously not on edge
-    assign display_a = d_out_a;
-    assign display_b = d_out_b;
+    assign display_a = data_out_a;
+    assign display_b = data_out_b;
 
     // State Logic
         /* Always update all outputs to prevent latches:
             // RAM Inputs
-            output reg [15:0] data_a, data_b;
+            output reg [15:0] data_in_a, data_in_b;
             output reg [15:0] addr_a, addr_b;
             output reg write_enable_a, write_enable_b;
             // 7Seg Displays
@@ -81,12 +81,12 @@ module memory_fsm (
 
                 // Write 02 to memory 200 through A
                 write_enable_a = 1;
-                data_a = 2;
+                data_in_a = 2;
                 addr_a = 200;
 
                 // Write 44 to memory 60 through B
                 write_enable_b = 1;
-                data_b = 44;
+                data_in_b = 44;
                 addr_b = 60;
 
             end
@@ -103,8 +103,8 @@ module memory_fsm (
                 addr_b = 200;
 
                 // Unused mem control signals
-                data_a = 0;
-                data_b = 0;
+                data_in_a = 0;
+                data_in_b = 0;
 
             end
 
@@ -116,12 +116,12 @@ module memory_fsm (
                 // Read from 60, add 2
                 write_enable_a = 1;
                 addr_a = 60;
-                data_a = d_out_a + 2;
+                data_in_a = data_out_a + 2;
 
                 // Read from 200, divide by 2
                 write_enable_b = 1;
                 addr_b = 200;
-                data_b = d_out_b / 2;
+                data_in_b = data_out_b / 2;
             end
 
             S3_READ: begin
@@ -136,8 +136,8 @@ module memory_fsm (
                 addr_b = 60;
 
                 // Unused outputs
-                data_a = 0;
-                data_b = 0;
+                data_in_a = 0;
+                data_in_b = 0;
 
             end
             default: begin
@@ -145,8 +145,8 @@ module memory_fsm (
                 write_enable_b = 0;
                 addr_a = 0;
                 addr_b = 0;
-                data_a = 0;
-                data_b = 0;
+                data_in_a = 0;
+                data_in_b = 0;
             end
         endcase
     end

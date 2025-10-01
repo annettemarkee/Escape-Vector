@@ -58,12 +58,12 @@ module memory_test (
 
         // Locals: RAM and FSM Inputs / Outputs
             // RAM In, FSM Out
-            wire [15:0] data_a, data_b;
+            wire [15:0] data_in_a, data_in_b;
             wire [15:0] addr_a, addr_b;
             wire write_enable_a;
             wire write_enable_b;
             // RAM Out, FSM In
-            wire [15:0] d_out_a, d_out_b;
+            wire [15:0] data_out_a, data_out_b;
             // FSM Out
             wire [15:0] display_a, display_b;
             wire [3:0] state_a, state_b;
@@ -98,24 +98,24 @@ module memory_test (
             );
 
     dual_port_ram ram_internal (
-        .data_a(data_a),
-        .data_b(data_b),
+        .data_in_a(data_in_a),
+        .data_in_b(data_in_b),
         .addr_a(addr_a),
         .addr_b(addr_b),
         .we_a(write_enable_a),
         .we_b(write_enable_b),
         .clk(advance_inverted),
-        .q_a(d_out_a),
-        .q_b(d_out_b)
+        .data_out_a(data_out_a),
+        .data_out_b(data_out_b)
     );
 
     memory_fsm fsm (
         .clock(advance_inverted),
         .reset(reset_inverted),
-        .d_out_a(d_out_a),
-        .d_out_b(d_out_b),
-        .data_a(data_a),
-        .data_b(data_b),
+        .data_out_a(data_out_a),
+        .data_out_b(data_out_b),
+        .data_in_a(data_in_a),
+        .data_in_b(data_in_b),
         .addr_a(addr_a),
         .addr_b(addr_b),
         .write_enable_a(write_enable_a),
