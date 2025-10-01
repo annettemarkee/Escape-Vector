@@ -23,9 +23,8 @@ module memory_fsm (
         // Parameters: State IDs
             parameter S0_WRITE     = 4'b0000;
             parameter S1_READ      = 4'b0001;
-            parameter S2_MODIFY    = 4'b0010;
-            parameter S3_WRITE     = 4'b0011;
-            parameter S4_READ      = 4'b0100;
+            parameter S2_MODIFY_AND_WRITE    = 4'b0010;
+            parameter S3_READ      = 4'b0011;
         // Inputs: Buttons, RAM Data Outputs
             input wire clock;
             input wire reset;
@@ -49,9 +48,10 @@ module memory_fsm (
         end else begin
             case (state)
                 S0_WRITE:   state <= S1_READ;
-                S1_READ:    state <= S3_WRITE;
-                S3_WRITE:   state <= S4_READ;
-                S4_READ:    state <= S0_WRITE; // Loop back to state 0
+                S1_READ:    state <= S2_MODIFY_AND_WRITE;
+                S2_MODIFY_AND_WRITE:   state <= S3_READ;
+                S3_READ:    state <= S0_WRITE; // Loop back to state 0
+                // TODO: S4-S7 for looking at mem block 2
                 default:    state <= S0_WRITE;
             endcase
         end
@@ -110,22 +110,21 @@ module memory_fsm (
 
             // We're not doing a write using the value returned from the old read,
             // because verilog hates us
-            S3_WRITE: begin
+            S2_MODIFY_AND_WRITE: begin
                 // Expected: 22 33 14
 
-                // Write newly divded value back to memory 60
+                // Read from 60, add 2
                 write_enable_a = 1;
                 addr_a = 60;
-                data_a = 2 + 'd20;
+                data_a = d_out_a + 2;
 
-                // Write newly added value back to memory 200
+                // Read from 200, divide by 2
                 write_enable_b = 1;
-                data_b = 44 + 'd12;
-                addr_b = 60;
-
+                addr_b = 200;
+                data_b = d_out_b / 2;
             end
 
-            S4_READ: begin
+            S3_READ: begin
                 // Expected: 14 44 22, swap ports once more
 
                 // Read from memory 200 through A
