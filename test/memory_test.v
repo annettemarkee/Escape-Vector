@@ -10,12 +10,12 @@ Please keep my silly indentation it's nice for collapsing things <3
 module memory_test (
     BTN_ADVANCE,
     BTN_RESET,
-	 HEX0,
-	 HEX1,
-	 HEX2,
-	 HEX3,
-	 HEX4,
-	 HEX5
+    HEX0,
+    HEX1,
+    HEX2,
+    HEX3,
+    HEX4,
+    HEX5
 );
     // Declarations: Inputs, Outputs, Locals
         // Inputs: Clock from board, physical BTN_RESET button
@@ -40,21 +40,21 @@ module memory_test (
             wire [6:0] SEG_BSTATE;
             wire [6:0] SEG_B1;
             wire [6:0] SEG_B0;
-				 
-				output wire [6:0] HEX0;
-				output wire [6:0] HEX1;
-				output wire [6:0] HEX2;
-				output wire [6:0] HEX3;
-				output wire [6:0] HEX4;
-				output wire [6:0] HEX5;
-				
-				assign HEX0 = SEG_B0;
-				assign HEX1 = SEG_B1;
-				assign HEX2 = SEG_BSTATE;
-				assign HEX3 = SEG_ASTATE;
-				assign HEX4 = SEG_A0;
-				assign HEX5 = SEG_A1;
-				
+
+            output wire [6:0] HEX0;
+            output wire [6:0] HEX1;
+            output wire [6:0] HEX2;
+            output wire [6:0] HEX3;
+            output wire [6:0] HEX4;
+            output wire [6:0] HEX5;
+
+            assign HEX0 = SEG_B0;
+            assign HEX1 = SEG_B1;
+            assign HEX2 = SEG_BSTATE;
+            assign HEX3 = SEG_ASTATE;
+            assign HEX4 = SEG_A0;
+            assign HEX5 = SEG_A1;
+
 
         // Locals: RAM and FSM Inputs / Outputs
             // RAM In, FSM Out
@@ -122,8 +122,10 @@ module memory_test (
         .write_enable_b(write_enable_b),
         .display_a(display_a),
         .display_b(display_b),
-        .state_a(state_a),
-        .state_b(state_b)
+        .state_a(state_a), // no
+        .state_b(state_b) // no
+        // state [4]
+        // block index [7]
     );
 
 endmodule

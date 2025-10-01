@@ -14,17 +14,24 @@ module memory_fsm (
     addr_b,
     write_enable_a,
     write_enable_b,
+
     display_a,
     display_b,
-    state_a,
-    state_b
+
+    state,
+    block_index
 );
     // Declarations: Parameters, Inputs, Outputs, Locals
         // Parameters: State IDs
-            parameter S0_WRITE     = 4'b0000;
-            parameter S1_READ      = 4'b0001;
-            parameter S2_MODIFY_AND_WRITE    = 4'b0010;
-            parameter S3_READ      = 4'b0011;
+            parameter S00_WRITE     = 4'b0000;
+            parameter S01_READ      = 4'b0001;
+            parameter S02_MODIFY    = 4'b0010;
+            parameter S03_READ      = 4'b0011;
+            parameter S04_WRITE     = 4'b0100;
+            parameter S05_READ      = 4'b0101;
+            parameter S06_MODIFY    = 4'b0110;
+            parameter S07_READ      = 4'b0111;
+
         // Inputs: Buttons, RAM Data Outputs
             input wire clock;
             input wire reset;
@@ -38,8 +45,14 @@ module memory_fsm (
             // 7Seg Displays
             output wire [15:0] display_a, display_b;
             output reg [3:0] state_a, state_b;
-        // Locals: FSM State, local copies of values for modification
-            reg [3:0] state;
+
+        // Output and local var
+            output reg [3:0] state;
+            output reg [6:0] block_index;
+
+        // Calculate index
+        wire [15:0] block_start;
+        assign block_start = 512 * block_index;
 
     // State Cycling
     always @(posedge clock or posedge reset) begin
@@ -47,12 +60,15 @@ module memory_fsm (
             state = 0;
         end else begin
             case (state)
-                S0_WRITE:   state <= S1_READ;
-                S1_READ:    state <= S2_MODIFY_AND_WRITE;
-                S2_MODIFY_AND_WRITE:   state <= S3_READ;
-                S3_READ:    state <= S0_WRITE; // Loop back to state 0
-                // TODO: S4-S7 for looking at mem block 2
-                default:    state <= S0_WRITE;
+                S00_WRITE:  state <= S01_READ;
+                S01_READ:   state <= S02_MODIFY;
+                S02_MODIFY: state <= S03_READ;
+                S03_READ:   state <= S04_WRITE;
+                S04_WRITE:  state <= S05_READ;
+                S05_READ:   state <= S06_MODIFY;
+                S06_MODIFY: state <= S07_READ;
+                S07_READ:   state <= S00_WRITE;
+                default:    state <= S00_WRITE;
             endcase
         end
     end
@@ -76,70 +92,127 @@ module memory_fsm (
         state_a = state;
         state_b = state;
         case (state)
-            S0_WRITE: begin
-                // Expected: [random] 00 [random]
+            S00_WRITE: begin
+                // Expected: [bindex] [random] [random]
 
-                // Write 02 to memory 200 through A
+                // Write 01 to block(0) via A
                 write_enable_a = 1;
-                data_in_a = 2;
-                addr_a = 200;
+                addr_a = block_index;
+                data_in_a = 'd1;
 
-                // Write 44 to memory 60 through B
+                // Write 02 to block(1) via B
                 write_enable_b = 1;
-                data_in_b = 44;
-                addr_b = 60;
-
+                addr_b = block_index + 1;
+                data_in_b = 'd2;
             end
 
-            S1_READ: begin
-                // Expected: 44 11 02, we're switching ports
+            S01_READ: begin
+                // Expected: [bindex] 01 02
 
-                // Read from memory 60 through A
+                // Read from block(0) via A
                 write_enable_a = 0;
-                addr_a = 60;
+                addr_a = block_index;
 
-                // Read from memory 200 through B
+                // Read from block(1) via B
                 write_enable_b = 0;
-                addr_b = 200;
+                addr_b = block_index + 1;
 
-                // Unused mem control signals
+                // dont care
+                data_in_a = 0;
+                data_in_b = 0;
+            end
+
+            S02_MODIFY: begin
+                // Expected: [bindex] 02 01  (switched ports)
+
+                // Write 03 to block(1) via A
+                write_enable_a = 1;
+                addr_a = block_index + 1;
+                data_in_a = 'd3;
+
+                // Write 04 to block(0) via B
+                write_enable_b = 1;
+                addr_b = block_index;
+                data_in_b = 'd4;
+            end
+
+            S03_READ: begin
+                // Expected: [bindex] 03 04
+
+                // Read from block(1) via A
+                write_enable_a = 0;
+                addr_a = block_index + 1;
+
+                // Read from block(0) via B
+                write_enable_b = 0;
+                addr_b = block_index;
+
+                // dont care
+                data_in_a = 0;
+                data_in_b = 0;
+            end
+
+            S04_WRITE: begin
+                // Expected: [bindex] [random] [random]
+
+                // Write 05 to block(510) via A
+                write_enable_a = 1;
+                addr_a = block_index + 510;
+                data_in_a = 'd5;
+
+                // Write 06 to block(511) via B
+                write_enable_b = 1;
+                addr_b = block_index + 511;
+                data_in_b = 'd6;
+            end
+
+            S05_READ: begin
+                // Expected: [bindex] 05 06
+
+                // Read from block(510) via A
+                write_enable_a = 0;
+                addr_a = block_index + 510;
+
+                // Read from block(511) via B
+                write_enable_b = 0;
+                addr_b = block_index + 511;
+
+                // dont care
+                data_in_a = 0;
+                data_in_b = 0;
+            end
+
+            S06_MODIFY: begin
+                // Expected: [bindex] 06 05  (switched ports)
+
+                // Write 07 to block(511) via A
+                write_enable_a = 1;
+                addr_a = block_index + 511;
+                data_in_a = 'd7;
+
+                // Write 08 to block(510) via B
+                write_enable_b = 1;
+                addr_b = block_index + 510;
+                data_in_b = 'd8;
+            end
+
+            S07_READ: begin
+                // Expected: [bindex] 07 08
+
+                // Read from block(511) via A
+                write_enable_a = 0;
+                addr_a = block_index + 1;
+
+                // Read from block(510) via B
+                write_enable_b = 0;
+                addr_b = block_index;
+
+                // dont care
                 data_in_a = 0;
                 data_in_b = 0;
 
             end
 
-            // We're not doing a write using the value returned from the old read,
-            // because verilog hates us
-            S2_MODIFY_AND_WRITE: begin
-                // Expected: 22 33 14
-
-                // Read from 60, add 2
-                write_enable_a = 1;
-                addr_a = 60;
-                data_in_a = data_out_a + 2;
-
-                // Read from 200, divide by 2
-                write_enable_b = 1;
-                addr_b = 200;
-                data_in_b = data_out_b / 2;
-            end
-
-            S3_READ: begin
-                // Expected: 14 44 22, swap ports once more
-
-                // Read from memory 200 through A
-                write_enable_a = 0;
-                addr_a = 200;
-
-                // Read from memory 60 through B
-                write_enable_b = 0;
-                addr_b = 60;
-
-                // Unused outputs
-                data_in_a = 0;
-                data_in_b = 0;
-
-            end
             default: begin
                 write_enable_a = 0;
                 write_enable_b = 0;
