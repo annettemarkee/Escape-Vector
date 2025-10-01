@@ -23,21 +23,24 @@ module memory_fsm (
 );
     // Declarations: Parameters, Inputs, Outputs, Locals
         // Parameters: State IDs
-            parameter S00_WRITE     = 4'b0000;
-            parameter S01_READ      = 4'b0001;
-            parameter S02_MODIFY    = 4'b0010;
-            parameter S03_READ      = 4'b0011;
-            parameter S04_WRITE     = 4'b0100;
-            parameter S05_READ      = 4'b0101;
-            parameter S06_MODIFY    = 4'b0110;
-            parameter S07_READ      = 4'b0111;
+            // First 4 operate on lower side of a block,
+            // Last 4 operate on upper side of a block
+            parameter S0_LOWER_WRITE     = 4'b0000;
+            parameter S1_LOWER_READ      = 4'b0001;
+            parameter S2_LOWER_MODIFY    = 4'b0010;
+            parameter S3_LOWER_READ      = 4'b0011;
+            parameter S4_UPPER_WRITE     = 4'b0100;
+            parameter S5_UPPER_READ      = 4'b0101;
+            parameter S6_UPPER_MODIFY    = 4'b0110;
+            parameter S7_UPPER_READ      = 4'b0111;
 
         // Inputs: Buttons, RAM Data Outputs
             input wire clock;
             input wire reset;
             input wire [15:0]data_out_a;
             input wire [15:0]data_out_b;
-        // Outputs: RAM Inputs, 7Seg Displays
+            
+        // Outputs: RAM Inputs, 7Seg Displays, Current State and Block
             // RAM Inputs
             output reg [15:0] data_in_a, data_in_b;
             output reg [15:0] addr_a, addr_b;
@@ -45,8 +48,7 @@ module memory_fsm (
             // 7Seg Displays
             output wire [15:0] display_a, display_b;
             output reg [3:0] state_a, state_b;
-
-        // Output and local var
+            // Current State and Block
             output reg [3:0] state;
             output reg [6:0] block_index;
 
@@ -60,15 +62,15 @@ module memory_fsm (
             state = 0;
         end else begin
             case (state)
-                S00_WRITE:  state <= S01_READ;
-                S01_READ:   state <= S02_MODIFY;
-                S02_MODIFY: state <= S03_READ;
-                S03_READ:   state <= S04_WRITE;
-                S04_WRITE:  state <= S05_READ;
-                S05_READ:   state <= S06_MODIFY;
-                S06_MODIFY: state <= S07_READ;
-                S07_READ:   state <= S00_WRITE;
-                default:    state <= S00_WRITE;
+                S0_LOWER_WRITE:  state <= S1_LOWER_READ;
+                S1_LOWER_READ:   state <= S2_LOWER_MODIFY;
+                S2_LOWER_MODIFY: state <= S3_LOWER_READ;
+                S3_LOWER_READ:   state <= S4_UPPER_WRITE;
+                S4_UPPER_WRITE:  state <= S5_UPPER_READ;
+                S5_UPPER_READ:   state <= S6_UPPER_MODIFY;
+                S6_UPPER_MODIFY: state <= S7_UPPER_READ;
+                S7_UPPER_READ:   state <= S0_LOWER_WRITE;
+                default:    state <= S0_LOWER_WRITE;
             endcase
         end
     end
@@ -92,7 +94,7 @@ module memory_fsm (
         state_a = state;
         state_b = state;
         case (state)
-            S00_WRITE: begin
+            S0_LOWER_WRITE: begin
                 // Expected: [bindex] [random] [random]
 
                 // Write 01 to block(0) via A
@@ -106,7 +108,7 @@ module memory_fsm (
                 data_in_b = 'd2;
             end
 
-            S01_READ: begin
+            S1_LOWER_READ: begin
                 // Expected: [bindex] 01 02
 
                 // Read from block(0) via A
@@ -122,7 +124,7 @@ module memory_fsm (
                 data_in_b = 0;
             end
 
-            S02_MODIFY: begin
+            S2_LOWER_MODIFY: begin
                 // Expected: [bindex] 02 01  (switched ports)
 
                 // Write 03 to block(1) via A
@@ -136,7 +138,7 @@ module memory_fsm (
                 data_in_b = 'd4;
             end
 
-            S03_READ: begin
+            S3_LOWER_READ: begin
                 // Expected: [bindex] 03 04
 
                 // Read from block(1) via A
@@ -152,7 +154,7 @@ module memory_fsm (
                 data_in_b = 0;
             end
 
-            S04_WRITE: begin
+            S4_UPPER_WRITE: begin
                 // Expected: [bindex] [random] [random]
 
                 // Write 05 to block(510) via A
@@ -166,7 +168,7 @@ module memory_fsm (
                 data_in_b = 'd6;
             end
 
-            S05_READ: begin
+            S5_UPPER_READ: begin
                 // Expected: [bindex] 05 06
 
                 // Read from block(510) via A
@@ -182,7 +184,7 @@ module memory_fsm (
                 data_in_b = 0;
             end
 
-            S06_MODIFY: begin
+            S6_UPPER_MODIFY: begin
                 // Expected: [bindex] 06 05  (switched ports)
 
                 // Write 07 to block(511) via A
@@ -196,7 +198,7 @@ module memory_fsm (
                 data_in_b = 'd8;
             end
 
-            S07_READ: begin
+            S7_UPPER_READ: begin
                 // Expected: [bindex] 07 08
 
                 // Read from block(511) via A
