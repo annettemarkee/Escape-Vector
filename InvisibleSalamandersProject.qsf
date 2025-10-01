@@ -114,4 +114,18 @@ set_global_assignment -name SOURCE_FILE db/InvisibleSalamandersProject.cmp.rdb
 set_global_assignment -name VERILOG_FILE test/memory_test.v
 set_location_assignment PIN_AA14 -to BTN_ADVANCE
 set_location_assignment PIN_AA15 -to BTN_RESET
+set_location_assignment PIN_V23 -to HEX4[5]
+set_location_assignment PIN_W25 -to HEX4[6]
+set_location_assignment PIN_Y23 -to HEX4[1]
+set_location_assignment PIN_AA24 -to HEX4[0]
+set_location_assignment PIN_Y24 -to HEX4[2]
+set_location_assignment PIN_W22 -to HEX4[3]
+set_location_assignment PIN_W24 -to HEX4[4]
+set_location_assignment PIN_V25 -to HEX5[0]
+set_location_assignment PIN_AA28 -to HEX5[1]
+set_location_assignment PIN_Y27 -to HEX5[2]
+set_location_assignment PIN_AB27 -to HEX5[3]
+set_location_assignment PIN_AB26 -to HEX5[4]
+set_location_assignment PIN_AA26 -to HEX5[5]
+set_location_assignment PIN_AA25 -to HEX5[6]
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

@@ -48,12 +48,12 @@ module memory_test (
 				output wire [6:0] HEX4;
 				output wire [6:0] HEX5;
 				
-				assign HEX0 = SEG_A1;
-				assign HEX1 = SEG_A0;
-				assign HEX2 = SEG_B1;
-				assign HEX3 = SEG_B0;
-				assign HEX4 = SEG_ASTATE;
-				assign HEX5 = SEG_BSTATE;
+				assign HEX0 = SEG_B0;
+				assign HEX1 = SEG_B1;
+				assign HEX2 = SEG_BSTATE;
+				assign HEX3 = SEG_ASTATE;
+				assign HEX4 = SEG_A0;
+				assign HEX5 = SEG_A1;
 				
 
         // Locals: RAM and FSM Inputs / Outputs
