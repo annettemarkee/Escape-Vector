@@ -48,12 +48,18 @@ module memory_test (
             output wire [6:0] HEX4;
             output wire [6:0] HEX5;
 
+            output wire [9:0] LEDS:
+
+            // prepend 7 zeros, to the 3 lsb of state
+            assign LEDS = {{7{'b0}}, state[2:0]}
+
+            // Assign 7-seg encoded vals to correct hex
             assign HEX0 = SEG_B0;
             assign HEX1 = SEG_B1;
-            assign HEX2 = SEG_BSTATE;
-            assign HEX3 = SEG_ASTATE;
-            assign HEX4 = SEG_A0;
-            assign HEX5 = SEG_A1;
+            assign HEX2 = SEG_A0;
+            assign HEX3 = SEG_A1;
+            assign HEX4 = SEG_BINDEX0;
+            assign HEX5 = SEG_BINDEX1;
 
 
         // Locals: RAM and FSM Inputs / Outputs
@@ -66,7 +72,8 @@ module memory_test (
             wire [15:0] data_out_a, data_out_b;
             // FSM Out
             wire [15:0] display_a, display_b;
-            wire [3:0] state_a, state_b;
+            wire [3:0] state,
+            wire [7:0] block_index,
 
     // Display Logic: Show displays on 7-seg
         // Display A Value
@@ -78,14 +85,14 @@ module memory_test (
                 .bch(display_a[3:0]),
                 .seven_seg(SEG_A0)
             );
-        // Display A / B States
+        // Display block index to 7seg
             bch_to_sev_seg digit_4 (
-                .bch(state_a),
-                .seven_seg(SEG_ASTATE)
+                .bch(block_index[3:0]),
+                .seven_seg(SEG_BINDEX0)
             );
             bch_to_sev_seg digit_3 (
-                .bch(state_b),
-                .seven_seg(SEG_BSTATE)
+                .bch(block_index[7:4]),
+                .seven_seg(SEG_BINDEX1)
             );
         // Display B Value
             bch_to_sev_seg digit_2 (
@@ -122,10 +129,8 @@ module memory_test (
         .write_enable_b(write_enable_b),
         .display_a(display_a),
         .display_b(display_b),
-        .state_a(state_a), // no
-        .state_b(state_b) // no
-        // state [4]
-        // block index [7]
+        .state(state),
+        .block_index(block_index)
     );
 
 endmodule
