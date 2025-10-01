@@ -10,30 +10,29 @@ Please keep my silly indentation it's nice for collapsing things <3
 module memory_test (
     BTN_ADVANCE,
     BTN_RESET,
+    BTN_INCREMENT_BINDEX,
     HEX0,
     HEX1,
     HEX2,
     HEX3,
     HEX4,
-    HEX5
+    HEX5,
+    LEDS
 );
     // Declarations: Inputs, Outputs, Locals
         // Inputs: Clock from board, physical BTN_RESET button
             input wire BTN_ADVANCE;
             input wire BTN_RESET;
+            input wire BTN_INCREMENT_BINDEX;
             // Buttons are HIGH and pressed to go LOW, so invert them
             wire advance_inverted;
             wire reset_inverted;
+            wire inc_bindex;
             assign advance_inverted = ~BTN_ADVANCE;
             assign reset_inverted = ~BTN_RESET;
+            assign inc_bindex_invernted = ~BTN_INCREMENT_BINDEX;
 
         // Outputs: 7-seg display signals for each digit
-            /*
-            Digits on board:
-                65 | 43 | 21
-            Intended display:
-                SEG_A1 SEG_A0 | SEG_ASTATE SEG_BSTATE | SEG_B1 SEG_B0
-            */
             wire [6:0] SEG_A1;
             wire [6:0] SEG_A0;
             wire [6:0] SEG_ASTATE;
@@ -48,10 +47,10 @@ module memory_test (
             output wire [6:0] HEX4;
             output wire [6:0] HEX5;
 
-            output wire [9:0] LEDS:
+            output wire [9:0] LEDS;
 
             // prepend 7 zeros, to the 3 lsb of state
-            assign LEDS = {{7{'b0}}, state[2:0]}
+            assign LEDS = {state[2:0], {7{1'b0}}};
 
             // Assign 7-seg encoded vals to correct hex
             assign HEX0 = SEG_B0;
@@ -72,8 +71,8 @@ module memory_test (
             wire [15:0] data_out_a, data_out_b;
             // FSM Out
             wire [15:0] display_a, display_b;
-            wire [3:0] state,
-            wire [7:0] block_index,
+            wire [3:0] state;
+            wire [7:0] block_index;
 
     // Display Logic: Show displays on 7-seg
         // Display A Value
@@ -119,6 +118,7 @@ module memory_test (
     memory_fsm fsm (
         .clock(advance_inverted),
         .reset(reset_inverted),
+        .increment_block_index(inc_bindex_invernted),
         .data_out_a(data_out_a),
         .data_out_b(data_out_b),
         .data_in_a(data_in_a),

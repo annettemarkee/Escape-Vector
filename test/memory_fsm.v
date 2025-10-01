@@ -6,6 +6,7 @@ Write-Read-Modify-Write-Read-Verify
 module memory_fsm (
     clock,
     reset,
+    increment_block_index,
     data_out_a,
     data_out_b,
     data_in_a,
@@ -34,12 +35,13 @@ module memory_fsm (
             parameter S6_UPPER_MODIFY    = 4'b0110;
             parameter S7_UPPER_READ      = 4'b0111;
 
-        // Inputs: Buttons, RAM Data Outputs
+        // Inputs: Buttons, RAM Data Outputs input wire clock;
             input wire clock;
             input wire reset;
+            input wire increment_block_index;
             input wire [15:0]data_out_a;
             input wire [15:0]data_out_b;
-            
+
         // Outputs: RAM Inputs, 7Seg Displays, Current State and Block
             // RAM Inputs
             output reg [15:0] data_in_a, data_in_b;
@@ -47,7 +49,6 @@ module memory_fsm (
             output reg write_enable_a, write_enable_b;
             // 7Seg Displays
             output wire [15:0] display_a, display_b;
-            output reg [3:0] state_a, state_b;
             // Current State and Block
             output reg [3:0] state;
             output reg [6:0] block_index;
@@ -57,9 +58,14 @@ module memory_fsm (
         assign block_start = 512 * block_index;
 
     // State Cycling
-    always @(posedge clock or posedge reset) begin
+    always @(posedge clock or posedge reset or posedge increment_block_index) begin
         if (reset) begin
             state = 0;
+
+        end else if (increment_block_index) begin
+            state = 0;
+            block_index = block_index + 1;
+
         end else begin
             case (state)
                 S0_LOWER_WRITE:  state <= S1_LOWER_READ;
@@ -87,24 +93,20 @@ module memory_fsm (
             output reg write_enable_a, write_enable_b;
             // 7Seg Displays
             output reg [15:0] display_a, display_b;
-            output reg [4:0] state_a, state_b;
         */
     always @(state) begin
-        // Display our state
-        state_a = state;
-        state_b = state;
         case (state)
             S0_LOWER_WRITE: begin
                 // Expected: [bindex] [random] [random]
 
                 // Write 01 to block(0) via A
                 write_enable_a = 1;
-                addr_a = block_index;
+                addr_a = block_start;
                 data_in_a = 'd1;
 
                 // Write 02 to block(1) via B
                 write_enable_b = 1;
-                addr_b = block_index + 1;
+                addr_b = block_start + 1;
                 data_in_b = 'd2;
             end
 
@@ -113,11 +115,11 @@ module memory_fsm (
 
                 // Read from block(0) via A
                 write_enable_a = 0;
-                addr_a = block_index;
+                addr_a = block_start;
 
                 // Read from block(1) via B
                 write_enable_b = 0;
-                addr_b = block_index + 1;
+                addr_b = block_start + 1;
 
                 // dont care
                 data_in_a = 0;
@@ -129,12 +131,12 @@ module memory_fsm (
 
                 // Write 03 to block(1) via A
                 write_enable_a = 1;
-                addr_a = block_index + 1;
+                addr_a = block_start + 1;
                 data_in_a = 'd3;
 
                 // Write 04 to block(0) via B
                 write_enable_b = 1;
-                addr_b = block_index;
+                addr_b = block_start;
                 data_in_b = 'd4;
             end
 
@@ -143,11 +145,11 @@ module memory_fsm (
 
                 // Read from block(1) via A
                 write_enable_a = 0;
-                addr_a = block_index + 1;
+                addr_a = block_start + 1;
 
                 // Read from block(0) via B
                 write_enable_b = 0;
-                addr_b = block_index;
+                addr_b = block_start;
 
                 // dont care
                 data_in_a = 0;
@@ -159,12 +161,12 @@ module memory_fsm (
 
                 // Write 05 to block(510) via A
                 write_enable_a = 1;
-                addr_a = block_index + 510;
+                addr_a = block_start + 510;
                 data_in_a = 'd5;
 
                 // Write 06 to block(511) via B
                 write_enable_b = 1;
-                addr_b = block_index + 511;
+                addr_b = block_start + 511;
                 data_in_b = 'd6;
             end
 
@@ -173,11 +175,11 @@ module memory_fsm (
 
                 // Read from block(510) via A
                 write_enable_a = 0;
-                addr_a = block_index + 510;
+                addr_a = block_start + 510;
 
                 // Read from block(511) via B
                 write_enable_b = 0;
-                addr_b = block_index + 511;
+                addr_b = block_start + 511;
 
                 // dont care
                 data_in_a = 0;
@@ -189,12 +191,12 @@ module memory_fsm (
 
                 // Write 07 to block(511) via A
                 write_enable_a = 1;
-                addr_a = block_index + 511;
+                addr_a = block_start + 511;
                 data_in_a = 'd7;
 
                 // Write 08 to block(510) via B
                 write_enable_b = 1;
-                addr_b = block_index + 510;
+                addr_b = block_start + 510;
                 data_in_b = 'd8;
             end
 
@@ -203,11 +205,11 @@ module memory_fsm (
 
                 // Read from block(511) via A
                 write_enable_a = 0;
-                addr_a = block_index + 1;
+                addr_a = block_start + 1;
 
                 // Read from block(510) via B
                 write_enable_b = 0;
-                addr_b = block_index;
+                addr_b = block_start;
 
                 // dont care
                 data_in_a = 0;
