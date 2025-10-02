@@ -90,7 +90,7 @@ module memory_test (
                 .seven_seg(SEG_BINDEX0)
             );
             bch_to_sev_seg digit_3 (
-                .bch({1'b0, BLOCK_INDEX[6:4]}), // there is no 8th bit
+                .bch({1'b0, block_index[6:4]}), // there is no 8th bit
                 .seven_seg(SEG_BINDEX1)
             );
         // Display B Value
