@@ -35,8 +35,8 @@ module memory_test (
         // Outputs: 7-seg display signals for each digit
             wire [6:0] SEG_A1;
             wire [6:0] SEG_A0;
-
-				
+				wire [6:0] SEG_BINDEX0;
+            wire [6:0] SEG_BINDEX1;
             wire [6:0] SEG_B1;
             wire [6:0] SEG_B0;
 
@@ -90,7 +90,7 @@ module memory_test (
                 .seven_seg(SEG_BINDEX0)
             );
             bch_to_sev_seg digit_3 (
-                .bch(4'b0000), // there is no 8th bit
+                .bch({1'b0, BLOCK_INDEX[6:4]}), // there is no 8th bit
                 .seven_seg(SEG_BINDEX1)
             );
         // Display B Value
