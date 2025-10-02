@@ -28,6 +28,7 @@ module memory_test (
             wire advance_inverted;
             wire reset_inverted;
             wire inc_bindex;
+				wire inc_bindex_inverted;
             assign advance_inverted = ~BTN_ADVANCE;
             assign reset_inverted = ~BTN_RESET;
             assign inc_bindex_invernted = ~BTN_INCREMENT_BINDEX;
