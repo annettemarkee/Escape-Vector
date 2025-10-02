@@ -60,10 +60,11 @@ module memory_fsm (
     // State Cycling
     always @(posedge clock or posedge reset or posedge increment_block_index) begin
         if (reset) begin
-            state = 0;
+            state <= 0;
+				block_index = 0;
 
         end else if (increment_block_index) begin
-            state = 0;
+            state <= 0;
             block_index = block_index + 1;
 
         end else begin

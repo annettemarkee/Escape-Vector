@@ -35,8 +35,8 @@ module memory_test (
         // Outputs: 7-seg display signals for each digit
             wire [6:0] SEG_A1;
             wire [6:0] SEG_A0;
-            wire [6:0] SEG_ASTATE;
-            wire [6:0] SEG_BSTATE;
+
+				
             wire [6:0] SEG_B1;
             wire [6:0] SEG_B0;
 
@@ -72,7 +72,7 @@ module memory_test (
             // FSM Out
             wire [15:0] display_a, display_b;
             wire [3:0] state;
-            wire [7:0] block_index;
+            wire [6:0] block_index;
 
     // Display Logic: Show displays on 7-seg
         // Display A Value
@@ -90,7 +90,7 @@ module memory_test (
                 .seven_seg(SEG_BINDEX0)
             );
             bch_to_sev_seg digit_3 (
-                .bch({'b0, block_index[6:4]}), // there is no 8th bit
+                .bch({1'b0, block_index[6:4]}), // there is no 8th bit
                 .seven_seg(SEG_BINDEX1)
             );
         // Display B Value
