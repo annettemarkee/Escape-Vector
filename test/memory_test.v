@@ -50,7 +50,7 @@ module memory_test (
             output wire [9:0] LEDS;
 
             // prepend 7 zeros, to the 3 lsb of state
-            assign LEDS = {state[2:0], {7{1'b0}}};
+            assign LEDS = {state[2:0], block_index};
 
             // Assign 7-seg encoded vals to correct hex
             assign HEX0 = SEG_B0;
@@ -90,7 +90,7 @@ module memory_test (
                 .seven_seg(SEG_BINDEX0)
             );
             bch_to_sev_seg digit_3 (
-                .bch({1'b0, block_index[6:4]}), // there is no 8th bit
+                .bch(4'b0000), // there is no 8th bit
                 .seven_seg(SEG_BINDEX1)
             );
         // Display B Value

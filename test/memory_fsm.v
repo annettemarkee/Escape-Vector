@@ -55,17 +55,17 @@ module memory_fsm (
 
         // Calculate index
         wire [15:0] block_start;
-        assign block_start = 512 * block_index;
+        assign block_start = (512 * block_index);
 
     // State Cycling
     always @(posedge clock or posedge reset or posedge increment_block_index) begin
         if (reset) begin
             state <= 0;
-				block_index = 0;
+				block_index <= 0;
 
         end else if (increment_block_index) begin
             state <= 0;
-            block_index = block_index + 1;
+            block_index <= block_index + 1;
 
         end else begin
             case (state)
