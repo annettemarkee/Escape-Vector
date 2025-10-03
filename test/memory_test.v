@@ -19,6 +19,10 @@ module memory_test (
     HEX5,
     LEDS
 );
+
+            wire [3:0] state;
+            wire [6:0] block_index;
+
     // Declarations: Inputs, Outputs, Locals
         // Inputs: Clock from board, physical BTN_RESET button
             input wire BTN_ADVANCE;
@@ -72,8 +76,6 @@ module memory_test (
             wire [15:0] data_out_a, data_out_b;
             // FSM Out
             wire [15:0] display_a, display_b;
-            wire [3:0] state;
-            wire [6:0] block_index;
 
     // Display Logic: Show displays on 7-seg
         // Display A Value
