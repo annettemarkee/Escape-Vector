@@ -61,12 +61,12 @@ module memory_fsm (
     always @(posedge clock or posedge reset) begin
         if (reset) begin
             state <= 0;
-				block_index <= 0;
+            block_index <= 0;
 
         end else if (increment_block_index) begin
             state <= 0;
             block_index <= (block_index + 1);
-				
+
 
         end else begin
             case (state)
@@ -96,7 +96,7 @@ module memory_fsm (
             // 7Seg Displays
             output reg [15:0] display_a, display_b;
         */
-    always @(state) begin
+    always @(state, block_start) begin
         case (state)
             S0_LOWER_WRITE: begin
                 // Expected: [bindex] [random] [random]

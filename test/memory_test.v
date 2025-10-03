@@ -20,8 +20,8 @@ module memory_test (
     LEDS
 );
 
-            wire [3:0] state;
-            wire [6:0] block_index;
+    wire [3:0] state;
+    wire [6:0] block_index;
 
     // Declarations: Inputs, Outputs, Locals
         // Inputs: Clock from board, physical BTN_RESET button
@@ -32,7 +32,7 @@ module memory_test (
             wire advance_inverted;
             wire reset_inverted;
             wire inc_bindex;
-				wire inc_bindex_inverted;
+            wire inc_bindex_inverted;
             assign advance_inverted = ~BTN_ADVANCE;
             assign reset_inverted = ~BTN_RESET;
             assign inc_bindex_invernted = ~BTN_INCREMENT_BINDEX;
@@ -40,7 +40,7 @@ module memory_test (
         // Outputs: 7-seg display signals for each digit
             wire [6:0] SEG_A1;
             wire [6:0] SEG_A0;
-				wire [6:0] SEG_BINDEX0;
+            wire [6:0] SEG_BINDEX0;
             wire [6:0] SEG_BINDEX1;
             wire [6:0] SEG_B1;
             wire [6:0] SEG_B0;
