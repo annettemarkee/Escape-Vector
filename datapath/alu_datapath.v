@@ -6,7 +6,7 @@ module alu_datapath (
     input [11:0] opcode,  // 12b opcode
     input [3:0] muxAsel, // selector bits for what registers to pass to the alu
     input [3:0] muxBsel,
-	 input pc_enable;
+    input pc_enable;
 );
 
     wire [15:0] alu_bus_a;  // Connects output of muxA to alu.A
@@ -16,49 +16,50 @@ module alu_datapath (
     wire [15:0] current_flags;  // current state of the flags register
     // v Connects register outputs to muxA and muxB
     wire [15:0] r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15;
-	 
-	 // memory wires
-	 wire memory_port_a_enable, memory_port_a_out;
-	 
-	 // pc wires
-	 wire [15:0] pc_out, pc_adder_to_mux, pc_plus_k_to_mux, pc_mux_out;
-	 wire pc_enable, 
-	 // wire pc_mux_sel;
-	 
-	 // adder for pc
-	 adder16 pc_plus_one (
+
+    // memory wires
+    wire memory_port_a_enable, memory_port_a_out;
+
+    // pc wires
+    wire [15:0] pc_out, pc_adder_to_mux, pc_plus_k_to_mux, pc_mux_out;
+    wire pc_enable,
+
+    // TODO: wire pc_mux_sel;
+
+    // adder for pc
+    adder16 pc_plus_one (
         .a(pc_out),
         .b(16'd1),
         .sum(pc_adder_to_mux),
     );
-	 
-	 /*
-	  adder16 pc_plus_k (
+
+    /*
+    adder16 pc_plus_k (
         .a(pc_adder),
         .b(),
         .sum(pc_plus_k_to_mux),
     );
-	 */
-	 
-	 /*
-	 mux2_1 pc_mux_one(
-	     .a(pc_adder_to_mux),
+    */
+
+    /*
+    mux2_1 pc_mux_one(
+        .a(pc_adder_to_mux),
         .b(pc_plus_k_to_mux),
         .sel(pc_mux_sel),
         .out(pc_mux_out)
-	 );
-	 */
-	 
-	 program_counter pc_reg (
-	 .clk(clk),
-	 .reset(reset),
-	 .next_pc(pc_adder_to_mux),
-	 .enable(pc_enable),
-	 .pc(pc_out)
-	 );
-	 
-	 
-	 dual_port_ram ram_instructions (
+    );
+    */
+
+    program_counter pc_reg (
+        .clk(clk),
+        .reset(reset),
+        .next_pc(pc_adder_to_mux),
+        .enable(pc_enable),
+        .pc(pc_out)
+    );
+
+
+    dual_port_ram ram_instructions (
         .data_in_a(),
         .data_in_b(16'd0),
         .addr_a(pc_out),
@@ -69,8 +70,8 @@ module alu_datapath (
         .data_out_a(memory_port_a_out),
         .data_out_b(16'd0)
     );
-	 
-	 
+
+
 
     // Instantiate regbank
     regbank regbank0 (
@@ -94,7 +95,7 @@ module alu_datapath (
         .r13(r13),
         .r14(r14),
         .r15(r15)
-    ); 
+    );
 
     // Selects register from regbank0, for ALU.A
     mux16_16 muxA (
