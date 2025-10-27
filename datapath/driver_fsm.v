@@ -6,9 +6,13 @@ module driver_fsm (
     input reset,
     input [15:0] instruction,
 
+    // Controll to tell the pc_enable it should increment this clock edge
     output pc_enable,
     output [15:0] reg_enable,
     output flags_enable
+
+    // output to tell the instruction register it should caputre this clock edge
+    output ir_enable,
     );
 
     reg [3:0] state;
