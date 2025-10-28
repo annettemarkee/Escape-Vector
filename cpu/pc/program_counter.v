@@ -1,14 +1,48 @@
+// Module which holds the program counter, and contains all the arithmetic and muxes for pc math
+
 module program_counter (
-    input  wire clk,
-    input  wire reset,
-    input  wire [15:0] next_pc,
-    input  wire enable,
-    output reg  [15:0] pc
+    input clock,
+    input reset,
+    input increment_enable,
+    input [15:0] next_pc_offset, // for jumps/branches
+    output reg [15:0] current_pc
 );
-    always @(posedge clk or posedge reset) begin
-        if (reset)
-            pc <= 16'b0;
-        else if (enable)
-            pc <= next_pc;
-    end
+
+    // TODO: Change this to handle more than single increments (We're ignoring
+    // next_pc_offset for now)
+
+    // instantiate a regular register
+    generic_register_with_enable #(
+        .DATA_WIDTH = 16
+    ) pc_register (
+        .load(clock),
+        .reset(reset),
+        .enable(increment_enable),
+        .data_in()
+    )
+
+    reg [15:0] next_pc;
+    assign next_pc = current_pc + 1;
+
+    // TODO: instantiate real adder
+
+    // Adder for pc
+    // adder16 pc_plus_one (
+    //     .a(pc_out),
+    //     .b(16'd1),
+    //     .sum(pc_adder_to_mux),
+    // );
+
+    // adder16 pc_plus_k (
+    //     .a(pc_adder),
+    //     .b(),
+    //     .sum(pc_plus_k_to_mux),
+    // );
+
+    // mux2_1 pc_mux_one(
+    //     .a(pc_adder_to_mux),
+    //     .b(pc_plus_k_to_mux),
+    //     .sel(pc_mux_sel),
+    //     .out(pc_mux_out)
+    // );
 endmodule
