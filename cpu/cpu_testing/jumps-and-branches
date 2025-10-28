@@ -1,0 +1,20 @@
+/*
+Lab 4
+Week 3 of 3
+Due Thurs Nov 13
+
+Objective:
+    Augment FSM to account for Jumps and Branches
+
+Test Objective:
+    Use flags from previous steps to perform branches.
+
+Lab Test Steps:
+    1. Load data from memory into the regfile
+    2. Perform a series of arithmetic and logical operations (set flags)
+    3. Store the result in memory
+    4. Reload the result from memory into the regfile
+    5. Perform arithmetic to set flags
+    6. Use flags to do branches (BEQ, BLT, etc)
+    7. Write result into memory and display at the output
+*/

@@ -1,0 +1,21 @@
+/*
+Lab 4
+Week 1 of 3
+Due Thurs Oct 30
+
+Objective:
+    Integrate Memory, PC, FSM for reg-to-reg instructions
+
+Test Objective:
+    Perform arithmetic and logical operations to set flags from assembly.
+
+Lab Test Steps:
+    1. [WEEK 2]
+    2. Perform a series of arithmetic and logical operations (set flags)
+    3. [WEEK 2]
+    4. [WEEK 2]
+    5. Perform arithmetic to set flags again
+    6. [WEEK 3]
+    7. [WEEK 2]
+*/
+
