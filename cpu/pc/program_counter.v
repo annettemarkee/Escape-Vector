@@ -12,10 +12,10 @@ module program_counter (
     // next_pc_offset for now)
 
     // instantiate a regular register
-    generic_register_with_enable #(
+    generic_register #(
         .DATA_WIDTH = 16
     ) pc_register (
-        .load(clock),
+        .clock(clock),
         .reset(reset),
         .enable(increment_enable),
         .data_in()
