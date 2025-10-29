@@ -3,6 +3,8 @@ use std::path::PathBuf;
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 
+use crate::asm::parser::parse_language;
+
 mod asm;
 mod instructions;
 
@@ -22,7 +24,10 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Assemble { from, to } => {}
+        Commands::Assemble { from, to } => {
+            let src = std::fs::read_to_string(&from)?;
+            parse_language(src)?;
+        }
     }
 
     Ok(())
