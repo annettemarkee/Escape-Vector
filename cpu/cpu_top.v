@@ -30,7 +30,7 @@ module cpu_top (
         .regbank_enable(regbank_enable),
 
         .flags_enable(flags_write_enable),
-        .ir_enable(ir_caputre_enable)
+        .ir_enable(ir_capture_enable)
     )
 
 
@@ -68,7 +68,7 @@ module cpu_top (
         //input flags_write_enable,  // controls if the alu's flags output is written to flags register
         //input [15:0] regenable,  // selector bits for what register(s) to write to
         //input pc_enable,
-        //input ir_caputre_enable,
+        //input ir_capture_enable,
     );
 
 
