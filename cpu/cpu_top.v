@@ -12,6 +12,7 @@ module cpu_top (
 
     output [23:0] register_debug_data, // lsbs of 6 registers for debugging
     output [15:0] current_pc // for debugging
+	 
 );
 
     /* TOC:
@@ -23,6 +24,11 @@ module cpu_top (
     */
 
     // FSM =====================================================================
+	 
+	 wire pc_increment_enable;
+    wire flags_write_enable;
+	 wire ir_capture_enable;
+	 wire regbank_enable;
 
     driver_fsm driver_instance (
         .clock(clock),
@@ -42,8 +48,11 @@ module cpu_top (
     wire program_counter_increment_enable;
     wire [15:0] program_counter_next_pc_offset;
     //wire [15:0] current_pc;
+<<<<<<< Updated upstream
     //wire pc_increment_enable;
     //wire flags_write_enable;
+=======
+>>>>>>> Stashed changes
 
     // TODO: Repalce this with a mux so we can do load/store operations
     assign memory_port_a_address = current_pc;

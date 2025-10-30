@@ -32,10 +32,10 @@ module InvisibleSalamandersProject (
     wire [15:0] mem_port_a_out;
     wire [15:0] mem_port_a_address;
     wire        mem_port_a_enable;
-    reg  [15:0] mem_port_b_in;   // TODO: Have peripherals and use this
+    wire [15:0] mem_port_b_in;   // TODO: Have peripherals and use this
     wire [15:0] mem_port_b_out;
-    reg  [15:0] mem_port_b_address;
-    reg         mem_port_b_enable;
+    wire  [15:0] mem_port_b_address;
+    wire         mem_port_b_enable;
 
     // TODO: have peripherals
     assign mem_port_b_in = 16'h0000;   // TODO: Have peripherals and use this

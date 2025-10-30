@@ -24,7 +24,11 @@ module dual_port_ram #(
     initial begin
         $readmemb("reg_to_reg_asm.bin", ram);
     end
+<<<<<<< Updated upstream
 
+=======
+    
+>>>>>>> Stashed changes
     // Port A
     always @(posedge clk) begin
         if (we_a) begin

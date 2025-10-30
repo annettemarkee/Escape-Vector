@@ -46,6 +46,9 @@ module reg_to_reg_demo (
     // FSM Out
     wire [23:0] register_debug_data;
 
+    //PC Out
+    wire [15:0] pc_debug_data;
+
     // Instantiate memory
 
     dual_port_ram ram_internal (

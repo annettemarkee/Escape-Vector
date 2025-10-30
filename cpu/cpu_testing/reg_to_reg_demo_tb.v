@@ -25,20 +25,21 @@ module reg_to_reg_demo_tb ();
     .HEX5(hex5)
     );
 
+    integer i;
+
     initial begin
 
-        assign btn_reset = 1;
-        assign btn_advance = 0;
+        btn_reset = 1;
+        btn_advance = 0;
         #1;
-        assign btn_advance = 1;
-        #1;
-
-        assign btn_reset = 0;
-        assign btn_advance = 0;
+        btn_advance = 1;
         #1;
 
+        btn_reset = 0;
+        btn_advance = 0;
+        #1;
 
-        while (1) begin
+        for (i = 0; i < 1000; i = i +1)begin
             btn_advance = 1; #1;
             btn_advance = 0; #1;
         end
