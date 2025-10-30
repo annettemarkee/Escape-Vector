@@ -1,0 +1,61 @@
+/*
+ * Frank is a frank language. 
+ *
+ * It is extremely low level, designed to help program assembly, while increasing readability.
+ */
+
+// Constants are top-level definitions that act as simple definitions.
+// Anything with "let" must be known at compile time. 
+// No normal instructions can be run in this block.
+//
+// Why is this distinction made? The reason is that this language
+// shouldn't make any decisions on what instructions are run on the
+// machine.
+//
+// This keeps the compiler simple, even with some more complicated features.
+const tmp: reg = $r15;
+
+// Macros are functions for the compiler to evaluate an expression.
+// The results must be able to be determined at compile time.
+macro double(num1: int) -> out {
+    let out = 2 * num1;
+}
+
+// Inline macros expand into multiple instructions. 
+// These are typically not large enough to be made into their own function.
+inline mov16(val: int) -> out {
+    movi r0 ((val >> 8) as u8);
+    lsh r0 8;
+    ori r0 (val as u8);
+}
+
+// A function actually exists somewhere in memory. This handles stack expressions.
+fn add_two(sum1: reg, sum2: reg) -> (out1, out2) {
+    add out1 sum1;
+    add out2 sum2;
+}
+
+// Main function is the entry point to the language.
+fn main () {
+    mov $0 15;
+    // You can have inline expressions (5 * 5 will evaluate to 25)
+    add $0 (5 * 5);
+    add $0 5;
+    // Run the compiler macro
+    let max: int = #double(150);
+
+    // $0 is set to the "out" variable in the inline macro.
+    set $0 = #mov16(15150);
+
+    // Similar thing with $0 -> out1, $1 -> out2, but does a full on call
+    set ($0, $1) = @add_two($0, $1);
+
+    // (lt would be an inline macro) $5 would be output here, and this would
+    // compile into a check if $5 is 0 or not
+    if #lt($0, max) => $5 {
+        nop
+    } else {
+        nop
+        nop
+    }
+}
