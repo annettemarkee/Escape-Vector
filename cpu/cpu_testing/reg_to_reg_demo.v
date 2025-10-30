@@ -71,7 +71,8 @@ cpu_top cpu_internal (
     .memory_port_a_enable(write_enable_a),
 
     // First 6 registers passed up for debugging
-    .register_debug_data(register_debug_data)
+    .register_debug_data(register_debug_data),
+    .current_pc(pc_debug_data)
 );
 
     // TODO: Read file and place in ram
@@ -81,28 +82,28 @@ cpu_top cpu_internal (
 
     // This is just decoding the concatenated register 4lsb data of the first 6
     // registers. -- for debugging so we can readout on hardware
-    bch_to_sev_seg register_0 (
-        .bch(register_debug_data[3:0]),
+    bch_to_sev_seg register_5 (
+        .bch(pc_debug_data[7:4]),
         .seven_seg(HEX5)
     );
-    bch_to_sev_seg register_1 (
-        .bch(register_debug_data[7:4]),
+    bch_to_sev_seg register_4 (
+        .bch(pc_debug_data[3:0]),
         .seven_seg(HEX4)
     );
-    bch_to_sev_seg register_2 (
-        .bch(register_debug_data[11:8]),
+    bch_to_sev_seg register_3 (
+        .bch(register_debug_data[3:0]),
         .seven_seg(HEX3)
     );
-    bch_to_sev_seg register_3 (
-        .bch(register_debug_data[15:12]),
+    bch_to_sev_seg register_2 (
+        .bch(register_debug_data[7:4]),
         .seven_seg(HEX2)
     );
-    bch_to_sev_seg register_4 (
-        .bch(register_debug_data[19:16]),
+    bch_to_sev_seg register_1 (
+        .bch(register_debug_data[11:8]),
         .seven_seg(HEX1)
     );
-    bch_to_sev_seg register_5 (
-        .bch(register_debug_data[23:20]),
+    bch_to_sev_seg register_0 (
+        .bch(register_debug_data[15:12]),
         .seven_seg(HEX0)
     );
 

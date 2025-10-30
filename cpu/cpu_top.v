@@ -10,7 +10,8 @@ module cpu_top (
     output [15:0] memory_port_a_address,
     output        memory_port_a_enable,
 
-    output [23:0] register_debug_data
+    output [23:0] register_debug_data, // lsbs of 6 registers for debugging
+    output [15:0] current_pc // for debugging
 );
 
     /* TOC:
@@ -56,8 +57,6 @@ module cpu_top (
     );
 
     // ALU_DATAPATH ============================================================
-
-    //wire [23:0] register_debug_data;
 
     alu_datapath alu_instance (
         .clk(clock),
