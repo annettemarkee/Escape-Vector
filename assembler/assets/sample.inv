@@ -1,3 +1,4 @@
 add $1 $2;
 sub $1 $2;
 subi $1 2; // Cool comment
+/* Multiline */

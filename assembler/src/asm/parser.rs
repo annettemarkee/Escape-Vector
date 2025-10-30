@@ -36,7 +36,13 @@ enum Instr<'src> {
 
 #[allow(clippy::let_and_return)]
 fn parser<'src>() -> impl Parser<'src, &'src str, Vec<Instr<'src>>, extra::Err<Rich<'src, char>>> {
-    let comment = just("//")
+    let multiline_comment = just("/*")
+        .ignore_then(any().and_is(just("*/").not()).repeated())
+        .then_ignore(just("*/"))
+        .map(|_| Instr::Comment)
+        .padded();
+
+    let inline_comment = just("//")
         .ignore_then(any().and_is(just("\n").not()).repeated())
         .map(|_| Instr::Comment)
         .padded();
@@ -76,7 +82,11 @@ fn parser<'src>() -> impl Parser<'src, &'src str, Vec<Instr<'src>>, extra::Err<R
         .then_ignore(just(";").padded())
         .map(|((name, dest), imm)| Instr::OpI { name, dest, imm });
 
-        rtype.or(itype).or(comment).padded()
+        rtype
+            .or(itype)
+            .or(inline_comment)
+            .or(multiline_comment)
+            .padded()
     };
     instr.repeated().collect()
 }
@@ -151,6 +161,52 @@ mod tests {
             src: Reg(2),
         };
         assert_eq!(*instr, expected);
+    }
+
+    #[test]
+    fn singleline_comment() {
+        let src = r"
+        // Here is a comment
+            add $1 $2; // Hello this is a comment
+        // Here is also comment
+        ";
+        let result = parser().parse(src).into_output().unwrap();
+
+        let code = evaluate_language(result);
+
+        assert_eq!(code, vec![MachineCode(0b0000000000100001u16)]);
+    }
+
+    #[test]
+    fn multiline_comment() {
+        let src = r"
+        /* Here is a comment */
+            add $1 $2; /* Hello 
+            this is a comment
+            */
+        // Here is also comment
+        ";
+        let result = parser().parse(src).into_output().unwrap();
+
+        let code = evaluate_language(result);
+
+        assert_eq!(code, vec![MachineCode(0b0000000000100001u16)]);
+    }
+
+    #[test]
+    fn comment_all() {
+        let src = r"
+        /* Here is a comment
+            add $1 $2; Hello 
+            this is (in) a comment
+
+            */
+        ";
+        let result = parser().parse(src).into_output().unwrap();
+
+        let code = evaluate_language(result);
+
+        assert!(code.is_empty());
     }
 
     #[test]
