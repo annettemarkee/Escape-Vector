@@ -48,6 +48,7 @@ impl TryFrom<String> for RInstruction {
     fn try_from(value: String) -> Result<Self, Self::Error> {
         match value.as_str() {
             "add" => Ok(RInstruction::Add),
+            "addu" => Ok(RInstruction::Addu),
             "sub" => Ok(RInstruction::Sub),
             _ => Err(anyhow::anyhow!("No instruction named: '{}'", value)),
         }
@@ -60,6 +61,9 @@ impl TryFrom<String> for IInstruction {
     fn try_from(value: String) -> Result<Self, Self::Error> {
         match value.as_str() {
             "addi" => Ok(IInstruction::Addi),
+            "addui" => Ok(IInstruction::Addui),
+            "addci" => Ok(IInstruction::Addci),
+            "addcui" => Ok(IInstruction::Addcui),
             "subi" => Ok(IInstruction::Subi),
             _ => Err(anyhow::anyhow!("No instruction name: '{}'", value)),
         }
