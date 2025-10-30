@@ -7,26 +7,34 @@ Objective:
     Integrate Memory, PC, FSM for reg-to-reg instructions
 
 Test Objective:
-    Perform arithmetic and logical operations to set flags from assembly.
+    Perform arithmetic and logical operations between registers.
 
 Lab Test Steps:
     1. [WEEK 2]
-    2. Perform a series of arithmetic and logical operations (set flags)
+    2. Perform a series of arithmetic and logical operations between registers
     3. [WEEK 2]
     4. [WEEK 2]
-    5. Perform arithmetic to set flags again
+    5. [WEEK 3]
     6. [WEEK 3]
     7. [WEEK 2]
 */
 
-// Note to self
-// add dst, src
-// addi dst, imm
+// Syntax reference:
+//      add  dst, src
+//      addi dst, imm
 
-// Add data to registers via immediates
-addui $0 1;  // r0 = r0 + 1      = 0 + 1     = 1
-addi $1 -2;  // r1 = r1 + -2     = 0 + -2    = -2
-subi $2 3;   // r2 = r2 - 3      = 0 - 3     = -3
+// Add data to registers via immediates         | Reg | Dec | Hex (Display)
+//                                              ---------------------------
+//                                              | r0  | 0   | 0
+addui $1 2;     // r1 = r1 + 1      = 0 + 1     | r1  | 2   | 2
+addi $2 4;      // r2 = r2 + 4      = 0 + 4     | r2  | 4   | 4
+subi $3 -10;    // r3 = r3 - -10    = 0 - -10   | r3  | 10  | A
+addi $4 1;      // r4 = r4 + 1      = 0 + 1     | r4  | 1   | 1
+addi $5 15;     // r5 = r5 + 15     = 0 + 15    | r5  | 15  | F
 
 // Perform reg-to-reg operations
-addi $1 $2;  // r1 = r1 + r2     = 1 - 2     = -1
+addu $1 $2;     // r1 = r1 + r2     = 2 + 4     | r1  | 6   | 6
+sub $5 $3;      // r5 = r5 - r3     = 15 - 10   | r5  | 5   | 5
+add $1 $5;      // r1 = r1 + r5     = 6 + 5     | r1  | 11  | B
+sub $2 $4;      // r2 = r2 - r4     = 4 - 1     | r2  | 3   | 3
+add $3 $2;      // r3 = r3 + r2     = 10 + 3    | r3  | 13  | D
