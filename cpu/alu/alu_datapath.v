@@ -21,7 +21,7 @@ module alu_datapath (
 );
 
     // Debug readout, first four bits of the first 6 registers
-    wire register_debug_data;
+    //wire register_debug_data;
     assign register_debug_data = {r5[3:0], r4[3:0], r3[3:0], r2[3:0], r1[3:0], r0[3:0]};
 
     // ALU AND ALU DATAPATH ========================================================================

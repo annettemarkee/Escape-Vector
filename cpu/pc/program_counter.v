@@ -13,15 +13,15 @@ module program_counter (
 
     // instantiate a regular register
     generic_register #(
-        .DATA_WIDTH = 16
+        .DATA_WIDTH (16)
     ) pc_register (
         .clock(clock),
         .reset(reset),
         .enable(increment_enable),
-        .data_in()
-    )
+        .data_in(current_pc)
+    );
 
-    reg [15:0] next_pc;
+    wire [15:0] next_pc;
     assign next_pc = current_pc + 1;
 
     // TODO: instantiate real adder

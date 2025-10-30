@@ -23,7 +23,7 @@ module cpu_top (
 
     // FSM =====================================================================
 
-    driver_fsm (
+    driver_fsm driver_instance (
         .clock(clock),
         .reset(reset),
         .instruction(memory_port_a_out), // TODO: get from instruction register
@@ -33,7 +33,7 @@ module cpu_top (
 
         .flags_enable(flags_write_enable),
         .ir_enable(ir_capture_enable)
-    )
+    );
 
 
     // PC ======================================================================
@@ -47,7 +47,7 @@ module cpu_top (
     // TODO: Repalce this with a mux so we can do load/store operations
     assign memory_port_a_address = current_pc;
 
-    module program_counter (
+    program_counter pc_instance (
         .clock(clock),
         .reset(reset),
         .increment_enable(pc_increment_enable),
@@ -57,14 +57,14 @@ module cpu_top (
 
     // ALU_DATAPATH ============================================================
 
-    wire [23:0] register_debug_data;
+    //wire [23:0] register_debug_data;
 
-    module alu_datapath (
+    alu_datapath alu_instance (
         .clk(clock),
         .reset(reset),
         .twelve_bit_opcode(memory_port_a_out[15:4]),  // 12b opcode (our format for the alu)
         .mux_a_selector(memory_port_a_out[3:0]), // selector bits for what registers to pass to the alu
-        .mux_a_selector(memory_port_a_out[7:4]),
+        .mux_b_selector(memory_port_a_out[7:4]),
         .regbank_enable(regbank_enable),
         .flags_write_enable(flags_write_enable),
 

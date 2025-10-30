@@ -7,12 +7,12 @@ module driver_fsm (
     input [15:0] instruction,
 
     // Controll to tell the pc_enable it should increment this clock edge
-    output pc_enable,
-    output [15:0] reg_enable,
-    output flags_enable
+    output reg pc_enable,
+    output reg [15:0] regbank_enable,
+    output reg flags_enable,
 
     // output to tell the instruction register it should caputre this clock edge
-    output ir_enable,
+    output ir_enable
     );
 
     reg [3:0] state;
@@ -39,13 +39,13 @@ module driver_fsm (
             S2_RTYPE_EXEC_WB: state <= S0_FETCH;
 
             default:  state <= S0_FETCH;
-        end
+        endcase
     end
 
     // Define a combinational situation to have the decoded reg enable signals
     // for reg B
     wire [15:0] reg_array_to_r_type_wb_enable;
-    module decoder_4_16 (
+    decoder_4_16 decoder_instance (
         .input_encoded(instruction[7:4]),
         .output_decoded(reg_array_to_r_type_wb_enable)
     );
@@ -55,26 +55,26 @@ module driver_fsm (
         case (state)
             S0_FETCH: begin
                 pc_enable <= 1'b0;
-                reg_enable <= 16'h00;
+                regbank_enable <= 16'h00;
                 flags_enable <= 0;
 
             end
             S1_DECODE: begin
                 pc_enable <= 1'b0;
-                reg_enable <= 16'h00;
+                regbank_enable <= 16'h00;
                 flags_enable <= 0;
 
             end
             S2_RTYPE_EXEC_WB: begin
                 pc_enable <= 1'b1;
-                reg_enable <= reg_array_to_r_type_wb_enable;
+                regbank_enable <= reg_array_to_r_type_wb_enable;
                 flags_enable <= 1;
 
             end
 
 
 
-        end
+        endcase
     end
 
 endmodule
