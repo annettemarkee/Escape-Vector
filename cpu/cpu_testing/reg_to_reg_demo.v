@@ -71,15 +71,14 @@ cpu_top cpu_internal (
     .memory_port_a_enable(write_enable_a),
 );
 
-    // Read file
-    
-    // Place it in ram
+    // TODO: Read file and place in ram
+        // reg [7:0] my_memory [0:255];
+        // $readmemh("reg_to_reg_asm.bin", my_memory);
 
-    // Read register values
+    // TODO: Read register values
 
-    // Display register values
-
-    // Display Logic: Show registers 0-5 on 7-seg. Display on board:
+    // Display register values on 7-seg
+    // FPGA Digit Layout:
     // R0   R1      |   R2   R3     |   R4   R5
     // HEX5 HEX4    |   HEX3 HEX2   |   HEX1 HEX0
     bch_to_sev_seg register_0 (
