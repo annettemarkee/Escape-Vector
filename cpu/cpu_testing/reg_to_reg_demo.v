@@ -12,7 +12,7 @@ module reg_to_reg_demo (
     HEX2,
     HEX3,
     HEX4,
-    HEX5,
+    HEX5
 );
 
     // Inputs: Advance button, reset button
@@ -58,22 +58,23 @@ module reg_to_reg_demo (
     .clk(advance_inverted),
     .data_out_a(data_out_a),
     .data_out_b(data_out_b)
-);
+    );
 
     // Instantiate CPU
+    wire [15:0] pc_debug_data;
 
-cpu_top cpu_internal (
-    .clock(advance_inverted),
-    .reset(reset_inverted),
-    .memory_port_a_in(data_in_a),
-    .memory_port_a_out(data_out_a),
-    .memory_port_a_address(addr_a),
-    .memory_port_a_enable(write_enable_a),
+    cpu_top cpu_internal (
+        .clock(advance_inverted),
+        .reset(reset_inverted),
+        .memory_port_a_in(data_in_a),
+        .memory_port_a_out(data_out_a),
+        .memory_port_a_address(addr_a),
+        .memory_port_a_enable(write_enable_a),
 
-    // First 6 registers passed up for debugging
-    .register_debug_data(register_debug_data),
-    .current_pc(pc_debug_data)
-);
+        // First 6 registers passed up for debugging
+        .register_debug_data(register_debug_data),
+        .current_pc(pc_debug_data)
+    );
 
     // TODO: Read file and place in ram
         // reg [7:0] my_memory [0:255];

@@ -41,9 +41,9 @@ module cpu_top (
 
     wire program_counter_increment_enable;
     wire [15:0] program_counter_next_pc_offset;
-    wire [15:0] current_pc;
-    wire pc_increment_enable;
-    wire flags_write_enable;
+    //wire [15:0] current_pc;
+    //wire pc_increment_enable;
+    //wire flags_write_enable;
 
     // TODO: Repalce this with a mux so we can do load/store operations
     assign memory_port_a_address = current_pc;

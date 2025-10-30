@@ -17,7 +17,7 @@ module InvisibleSalamandersProject (
     // INSTANTIATE CPU_TOP
     cpu_top (
         .clock(clock),
-        .reset(reset)
+        .reset(reset),
 
         // Send mem port a to cpu to filter down
         .mem_port_a_in(mem_port_a_in),
@@ -55,7 +55,7 @@ module InvisibleSalamandersProject (
         .data_in_b(mem_port_b_in),
         .addr_b(mem_port_b_address),
         .data_out_b(memory_port_b_out),
-        .we_b(memory_port_b_enable),
+        .we_b(memory_port_b_enable)
     );
 
 

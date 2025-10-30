@@ -6,12 +6,12 @@ module reg_to_reg_demo_tb ();
 
     reg btn_advance;
     reg btn_reset;
-    reg [6:0] hex0;
-    reg [6:0] hex1;
-    reg [6:0] hex2;
-    reg [6:0] hex3;
-    reg [6:0] hex4;
-    reg [6:0] hex5;
+    wire [6:0] hex0;
+    wire [6:0] hex1;
+    wire [6:0] hex2;
+    wire [6:0] hex3;
+    wire [6:0] hex4;
+    wire [6:0] hex5;
 
 
     reg_to_reg_demo uut (
@@ -22,7 +22,7 @@ module reg_to_reg_demo_tb ();
     .HEX2(hex2),
     .HEX3(hex3),
     .HEX4(hex4),
-    .HEX5(hex5),
+    .HEX5(hex5)
     );
 
     initial begin

@@ -20,10 +20,6 @@ module alu_datapath (
 
 );
 
-    // Debug readout, first four bits of the first 6 registers
-    //wire register_debug_data;
-    assign register_debug_data = {r5[3:0], r4[3:0], r3[3:0], r2[3:0], r1[3:0], r0[3:0]};
-
     // ALU AND ALU DATAPATH ========================================================================
 
     wire [15:0] alu_bus_a;  // Connects output of muxA to alu.A
@@ -32,6 +28,10 @@ module alu_datapath (
     wire [15:0] new_flags;  // alu's flags output
     wire [15:0] current_flags;  // current state of the flags register
     wire [15:0] r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15; // one per reg
+
+    // Debug readout, first four bits of the first 6 registers
+    //wire register_debug_data;
+    assign register_debug_data = {r5[3:0], r4[3:0], r3[3:0], r2[3:0], r1[3:0], r0[3:0]};
 
     // Instantiate regbank
     regbank regbank0 (

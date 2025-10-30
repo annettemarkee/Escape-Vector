@@ -55,13 +55,13 @@ module driver_fsm (
         case (state)
             S0_FETCH: begin
                 pc_enable <= 1'b0;
-                regbank_enable <= 16'h00;
+                regbank_enable <= 16'h0000;
                 flags_enable <= 0;
 
             end
             S1_DECODE: begin
                 pc_enable <= 1'b0;
-                regbank_enable <= 16'h00;
+                regbank_enable <= 16'h0000;
                 flags_enable <= 0;
 
             end
