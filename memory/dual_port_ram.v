@@ -21,6 +21,8 @@ module dual_port_ram #(
     // 65536 total address lines WOW
     reg [DATA_WIDTH-1:0] ram[2**ADDR_WIDTH-1:0];
 
+    $readmemb("reg_to_reg_asm.bin", ram);
+
     // Port A
     always @(posedge clk) begin
         if (we_a) begin
