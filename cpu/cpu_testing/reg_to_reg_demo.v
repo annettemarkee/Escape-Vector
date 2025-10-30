@@ -44,7 +44,7 @@ module reg_to_reg_demo (
     wire [15:0] data_out_a, data_out_b;
 
     // FSM Out
-    wire [15:0] display_a, display_b;
+    wire [23:0] register_debug_data;
 
     // Instantiate memory
 
@@ -69,40 +69,40 @@ cpu_top cpu_internal (
     .memory_port_a_out(data_out_a),
     .memory_port_a_address(addr_a),
     .memory_port_a_enable(write_enable_a),
+
+    // First 6 registers passed up for debugging
+    .register_debug_data(register_debug_data)
 );
 
     // TODO: Read file and place in ram
         // reg [7:0] my_memory [0:255];
         // $readmemh("reg_to_reg_asm.bin", my_memory);
 
-    // TODO: Read register values
 
-    // Display register values on 7-seg
-    // FPGA Digit Layout:
-    // R0   R1      |   R2   R3     |   R4   R5
-    // HEX5 HEX4    |   HEX3 HEX2   |   HEX1 HEX0
+    // This is just decoding the concatenated register 4lsb data of the first 6
+    // registers. -- for debugging so we can readout on hardware
     bch_to_sev_seg register_0 (
-        .bch(display_a[7:4]), // TODO: Change to R0 contents
+        .bch(register_debug_data[3:0]),
         .seven_seg(HEX5)
     );
     bch_to_sev_seg register_1 (
-        .bch(display_a[3:0]), // TODO: Change to R1 contents
+        .bch(register_debug_data[7:4]),
         .seven_seg(HEX4)
     );
     bch_to_sev_seg register_2 (
-        .bch(block_index[3:0]), // TODO: Change to R2 contents
+        .bch(register_debug_data[11:8]),
         .seven_seg(HEX3)
     );
     bch_to_sev_seg register_3 (
-        .bch({1'b0, block_index[6:4]}), // TODO: Change to R3 contents
+        .bch(register_debug_data[15:12]),
         .seven_seg(HEX2)
     );
     bch_to_sev_seg register_4 (
-        .bch(display_b[7:4]), // TODO: Change to R4 contents
+        .bch(register_debug_data[19:16]),
         .seven_seg(HEX1)
     );
     bch_to_sev_seg register_5 (
-        .bch(display_b[3:0]), // TODO: Change to R5 contents
+        .bch(register_debug_data[23:20]),
         .seven_seg(HEX0)
     );
 

@@ -3,12 +3,14 @@
 
 module cpu_top (
     input clock,
-    input reset
+    input reset,
 
-    output [15:0] memory_port_a_in;
-    input  [15:0] memory_port_a_out;
-    output [15:0] memory_port_a_address;
-    output        memory_port_a_enable;
+    output [15:0] memory_port_a_in,
+    input  [15:0] memory_port_a_out,
+    output [15:0] memory_port_a_address,
+    output        memory_port_a_enable,
+
+    output [23:0] register_debug_data
 );
 
     /* TOC:
@@ -55,6 +57,8 @@ module cpu_top (
 
     // ALU_DATAPATH ============================================================
 
+    wire [23:0] register_debug_data;
+
     module alu_datapath (
         .clk(clock),
         .reset(reset),
@@ -64,11 +68,7 @@ module cpu_top (
         .regbank_enable(regbank_enable),
         .flags_write_enable(flags_write_enable),
 
-        // For when we break out alu_datapath
-        //input flags_write_enable,  // controls if the alu's flags output is written to flags register
-        //input [15:0] regenable,  // selector bits for what register(s) to write to
-        //input pc_enable,
-        //input ir_capture_enable,
+        .register_debug_data(register_debug_data)
     );
 
 
