@@ -1,4 +1,8 @@
-use std::path::PathBuf;
+use std::{
+    fs::{File, create_dir_all},
+    io::{BufWriter, Write},
+    path::PathBuf,
+};
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -26,7 +30,20 @@ fn main() -> Result<()> {
     match cli.command {
         Commands::Assemble { from, to } => {
             let src = std::fs::read_to_string(&from)?;
-            parse_language(src)?;
+
+            let machine = parse_language(src)?;
+            let parent = to
+                .parent()
+                .map(Ok)
+                .unwrap_or(Err(anyhow::anyhow!("No parent directory")))?;
+
+            create_dir_all(parent)?;
+            let file = File::create(to)?;
+            let mut writer = BufWriter::new(file);
+
+            for line in machine {
+                writeln!(writer, "{:016b}", u16::from(line))?
+            }
         }
     }
 

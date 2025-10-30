@@ -1,236 +1,79 @@
+use enum_discriminant::discriminant;
 use strum_macros::EnumCount;
 
-#[derive(Debug)]
-pub enum InstructionType {
-    RType { opcode: [u8; 8] },
-    IType { opcode: [u8; 4] },
+#[discriminant(u8)]
+pub enum RInstruction {
+    Add = 0b00000000u8,
+    Addu = 0b00000001u8,
+    Addc = 0b00000010u8,
+    Addcu = 0b00000011u8,
+    Sub = 0b00000101u8,
+    Cmp = 0b00000110u8,
+    And = 0b00001000u8,
+    Or = 0b00001001u8,
+    Xor = 0b00001010u8,
+    Not = 0b00001011u8,
+    Lsh = 0b00001100u8,
+    Ash = 0b00001101u8,
+    Nop = 0b00001110u8,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct Register(u8);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct Immediate(u8);
-
-#[allow(clippy::upper_case_acronyms)]
-#[derive(EnumCount)]
-pub enum Instruction {
-    ADD { src: Register, dest: Register },
-    ADDU { src: Register, dest: Register },
-    ADDC { src: Register, dest: Register },
-    ADDCU { src: Register, dest: Register },
-    SUB { src: Register, dest: Register },
-    CMP { src: Register, dest: Register },
-    AND { src: Register, dest: Register },
-    OR { src: Register, dest: Register },
-    XOR { src: Register, dest: Register },
-    NOT { src: Register, dest: Register },
-    LSH { src: Register, dest: Register },
-    ASH { src: Register, dest: Register },
-    NOP,
-
-    ADDI { src: Register, imm: Immediate },
-    ADDUI { src: Register, imm: Immediate },
-    ADDCI { src: Register, imm: Immediate },
-    ADDCUI { src: Register, imm: Immediate },
-    SUBI { src: Register, imm: Immediate },
-    CMPI { src: Register, imm: Immediate },
-    LSHI { src: Register, imm: Immediate },
-    ASHI { src: Register, imm: Immediate },
+#[discriminant(u8)]
+pub enum IInstruction {
+    Addi = 0b0001u8,
+    Addui = 0b0010u8,
+    Addci = 0b0011u8,
+    Addcui = 0b0100u8,
+    Subi = 0b0101u8,
+    Cmpi = 0b0110u8,
+    Lshi = 0b1000u8,
+    Ashi = 0b1001u8,
 }
 
-impl InstructionType {
-    pub fn opcode(&self) -> &[u8] {
-        match &self {
-            InstructionType::RType { opcode } => opcode,
-            InstructionType::IType { opcode } => opcode,
+impl RInstruction {
+    pub fn opcode(&self) -> u8 {
+        self.discriminant()
+    }
+}
+
+impl IInstruction {
+    pub fn opcode(&self) -> u8 {
+        self.discriminant()
+    }
+}
+
+impl TryFrom<String> for RInstruction {
+    type Error = anyhow::Error;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        match value.as_str() {
+            "add" => Ok(RInstruction::Add),
+            "sub" => Ok(RInstruction::Sub),
+            _ => Err(anyhow::anyhow!("No instruction named: '{}'", value)),
         }
     }
 }
 
-impl Instruction {
-    pub fn instruction_type(&self) -> InstructionType {
-        use Instruction::*;
+impl TryFrom<String> for IInstruction {
+    type Error = anyhow::Error;
 
-        let instruction = self;
-
-        match instruction {
-            ADD { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 0, 0, 0, 0],
-            },
-            ADDU { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 0, 0, 0, 1],
-            },
-            ADDC { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 0, 0, 1, 0],
-            },
-            ADDCU { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 0, 0, 1, 1],
-            },
-            SUB { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 0, 1, 0, 1],
-            },
-            CMP { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 0, 1, 1, 0],
-            },
-            AND { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 1, 0, 0, 0],
-            },
-            OR { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 1, 0, 0, 1],
-            },
-            XOR { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 1, 0, 1, 0],
-            },
-            NOT { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 1, 0, 1, 1],
-            },
-            LSH { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 1, 1, 0, 0],
-            },
-            ASH { .. } => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 1, 1, 0, 1],
-            },
-            NOP => InstructionType::RType {
-                opcode: [0, 0, 0, 0, 1, 1, 1, 0],
-            },
-            ADDI { .. } => InstructionType::IType {
-                opcode: [0, 0, 0, 1],
-            },
-            ADDUI { .. } => InstructionType::IType {
-                opcode: [0, 0, 1, 0],
-            },
-            ADDCI { .. } => InstructionType::IType {
-                opcode: [0, 0, 1, 1],
-            },
-            ADDCUI { .. } => InstructionType::IType {
-                opcode: [0, 1, 0, 0],
-            },
-            SUBI { .. } => InstructionType::IType {
-                opcode: [0, 1, 0, 1],
-            },
-            CMPI { .. } => InstructionType::IType {
-                opcode: [0, 1, 1, 0],
-            },
-            LSHI { .. } => InstructionType::IType {
-                opcode: [1, 0, 0, 0],
-            },
-            ASHI { .. } => InstructionType::IType {
-                opcode: [1, 0, 0, 1],
-            },
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        match value.as_str() {
+            "addi" => Ok(IInstruction::Addi),
+            "subi" => Ok(IInstruction::Subi),
+            _ => Err(anyhow::anyhow!("No instruction name: '{}'", value)),
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
-
-    use strum::EnumCount;
-
     use super::*;
 
     #[test]
-    fn unique_opcodes() {
-        let samples: &[Instruction] = &[
-            Instruction::ADD {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::ADDU {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::ADDC {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::ADDCU {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::SUB {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::CMP {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::AND {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::OR {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::XOR {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::NOT {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::LSH {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::ASH {
-                src: Register(0),
-                dest: Register(1),
-            },
-            Instruction::NOP,
-            Instruction::ADDI {
-                src: Register(0),
-                imm: Immediate(1),
-            },
-            Instruction::ADDUI {
-                src: Register(0),
-                imm: Immediate(1),
-            },
-            Instruction::ADDCI {
-                src: Register(0),
-                imm: Immediate(1),
-            },
-            Instruction::ADDCUI {
-                src: Register(0),
-                imm: Immediate(1),
-            },
-            Instruction::SUBI {
-                src: Register(0),
-                imm: Immediate(1),
-            },
-            Instruction::CMPI {
-                src: Register(0),
-                imm: Immediate(1),
-            },
-            Instruction::LSHI {
-                src: Register(0),
-                imm: Immediate(1),
-            },
-            Instruction::ASHI {
-                src: Register(0),
-                imm: Immediate(1),
-            },
-        ];
-
-        assert!(
-            Instruction::COUNT == samples.len(),
-            "Not all instructions tested"
-        );
-
-        let mut seen = HashSet::new();
-        for ins in samples {
-            let ty = ins.instruction_type();
-            let opcode = ty.opcode();
-
-            assert!(
-                seen.insert(opcode.to_vec()),
-                "duplicate opcode: {:?}",
-                opcode
-            );
-        }
+    fn few_opcode_check() {
+        assert_eq!(RInstruction::Add.opcode(), 0b00000000u8);
+        assert_eq!(RInstruction::Addu.opcode(), 0b00000001u8);
+        assert_eq!(RInstruction::Cmp.opcode(), 0b00000110u8);
     }
 }
