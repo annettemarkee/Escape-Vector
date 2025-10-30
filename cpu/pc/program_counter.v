@@ -12,20 +12,20 @@ module program_counter (
     // next_pc_offset for now)
 
     // instantiate a regular register
-	 
-	 wire [15:0] pc_out;
-	 
+
+    wire [15:0] current_pc_plus_one;
+
     generic_register #(
         .DATA_WIDTH (16)
     ) pc_register (
         .clock(clock),
         .reset(reset),
         .enable(increment_enable),
-        .data_in(current_pc),
-		  .data_out(pc_out)
+        .data_in(current_pc_plus_one),
+        .data_out(current_pc)
     );
 
-    assign current_pc = pc_out + 1;
+    assign current_pc_plus_one = current_pc + 1;
 
     // TODO: instantiate real adder
 
