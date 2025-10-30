@@ -26,27 +26,12 @@ module reg_to_reg_demo (
     assign reset_inverted = ~BTN_RESET;
 
     // Outputs: 7-seg display signals for each digit
-    wire [6:0] SEG_A1;
-    wire [6:0] SEG_A0;
-    wire [6:0] SEG_B1;
-    wire [6:0] SEG_B0;
-    wire [6:0] SEG_C1;
-    wire [6:0] SEG_C0;
-
     output wire [6:0] HEX0;
     output wire [6:0] HEX1;
     output wire [6:0] HEX2;
     output wire [6:0] HEX3;
     output wire [6:0] HEX4;
     output wire [6:0] HEX5;
-
-    // Assign 7-seg encoded vals to correct hex (reverse order)
-    assign HEX0 = SEG_C1;
-    assign HEX1 = SEG_C0;
-    assign HEX2 = SEG_B1;
-    assign HEX3 = SEG_B0;
-    assign HEX4 = SEG_A1;
-    assign HEX5 = SEG_A0;
 
     // Locals: CPU and RAM I/O
     // RAM In, CPU Out
@@ -61,9 +46,30 @@ module reg_to_reg_demo (
     // FSM Out
     wire [15:0] display_a, display_b;
 
-    // Instantiate cpu_top
+    // Instantiate memory
 
-    // Instantiate dual_port_ram
+    dual_port_ram ram_internal (
+    .data_in_a(data_in_a),
+    .data_in_b(data_in_b),
+    .addr_a(addr_a),
+    .addr_b(addr_b),
+    .we_a(write_enable_a),
+    .we_b(write_enable_b),
+    .clk(advance_inverted),
+    .data_out_a(data_out_a),
+    .data_out_b(data_out_b)
+);
+
+    // Instantiate CPU
+
+cpu_top cpu_internal (
+    .clock(advance_inverted),
+    .reset(reset_inverted),
+    .memory_port_a_in(data_in_a),
+    .memory_port_a_out(data_out_a),
+    .memory_port_a_address(addr_a),
+    .memory_port_a_enable(write_enable_a),
+);
 
     // Read file
     
@@ -73,55 +79,32 @@ module reg_to_reg_demo (
 
     // Display register values
 
-    // Display Logic: Show displays on 7-seg
-        // Display A Value
-            bch_to_sev_seg digit_6 (
-                .bch(display_a[7:4]),
-                .seven_seg(SEG_A1)
-            );
-            bch_to_sev_seg digit_5 (
-                .bch(display_a[3:0]),
-                .seven_seg(SEG_A0)
-            );
-        // Display block index to 7seg
-            bch_to_sev_seg digit_4 (
-                .bch(block_index[3:0]),
-                .seven_seg(SEG_B1)
-            );
-            bch_to_sev_seg digit_3 (
-                .bch({1'b0, block_index[6:4]}), // there is no 8th bit
-                .seven_seg(SEG_B0)
-            );
-        // Display B Value
-            bch_to_sev_seg digit_2 (
-                .bch(display_b[7:4]),
-                .seven_seg(SEG_C1)
-            );
-            bch_to_sev_seg digit_1 (
-                .bch(display_b[3:0]),
-                .seven_seg(SEG_C0)
-            );
-
-    dual_port_ram ram_internal (
-        .data_in_a(data_in_a),
-        .data_in_b(data_in_b),
-        .addr_a(addr_a),
-        .addr_b(addr_b),
-        .we_a(write_enable_a),
-        .we_b(write_enable_b),
-        .clk(advance_inverted),
-        .data_out_a(data_out_a),
-        .data_out_b(data_out_b)
+    // Display Logic: Show registers 0-5 on 7-seg. Display on board:
+    // R0   R1      |   R2   R3     |   R4   R5
+    // HEX5 HEX4    |   HEX3 HEX2   |   HEX1 HEX0
+    bch_to_sev_seg register_0 (
+        .bch(display_a[7:4]), // TODO: Change to R0 contents
+        .seven_seg(HEX5)
     );
-
-    cpu_top cpu_internal (
-        .clock(advance_inverted),
-        .reset(reset_inverted),
-        .memory_port_a_in(data_in_a),
-        .memory_port_a_out(data_out_a),
-        .memory_port_a_address(addr_a),
-        .memory_port_a_enable(write_enable_a),
+    bch_to_sev_seg register_1 (
+        .bch(display_a[3:0]), // TODO: Change to R1 contents
+        .seven_seg(HEX4)
     );
-
+    bch_to_sev_seg register_2 (
+        .bch(block_index[3:0]), // TODO: Change to R2 contents
+        .seven_seg(HEX3)
+    );
+    bch_to_sev_seg register_3 (
+        .bch({1'b0, block_index[6:4]}), // TODO: Change to R3 contents
+        .seven_seg(HEX2)
+    );
+    bch_to_sev_seg register_4 (
+        .bch(display_b[7:4]), // TODO: Change to R4 contents
+        .seven_seg(HEX1)
+    );
+    bch_to_sev_seg register_5 (
+        .bch(display_b[3:0]), // TODO: Change to R5 contents
+        .seven_seg(HEX0)
+    );
 
 endmodule
