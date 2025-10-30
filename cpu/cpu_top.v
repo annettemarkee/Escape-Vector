@@ -26,9 +26,12 @@ module cpu_top (
     // FSM =====================================================================
 	 
 	 wire pc_increment_enable;
-    wire flags_write_enable;
+     wire flags_write_enable;
 	 wire ir_capture_enable;
 	 wire regbank_enable;
+    
+     reg dummy_mem_port_in = 0;
+     assign memory_port_a_in = dummy_mem_port_in;
 
     driver_fsm driver_instance (
         .clock(clock),
@@ -48,11 +51,7 @@ module cpu_top (
     wire program_counter_increment_enable;
     wire [15:0] program_counter_next_pc_offset;
     //wire [15:0] current_pc;
-<<<<<<< Updated upstream
-    //wire pc_increment_enable;
-    //wire flags_write_enable;
-=======
->>>>>>> Stashed changes
+
 
     // TODO: Repalce this with a mux so we can do load/store operations
     assign memory_port_a_address = current_pc;
@@ -61,8 +60,8 @@ module cpu_top (
         .clock(clock),
         .reset(reset),
         .increment_enable(pc_increment_enable),
-        .next_pc_offset(),
-        .current_pc()
+        .next_pc_offset(0),
+        .current_pc(current_pc)
     );
 
     // ALU_DATAPATH ============================================================

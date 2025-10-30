@@ -6,8 +6,6 @@
 module alu_datapath (
     input clk,
     input reset,  // passed through to stateful components
-    input [11:0] opcode,  // 12b opcode
-    input [3:0] muxAsel, // selector bits for what registers to pass to the alu
 
     input [3:0] mux_a_selector,
     input [3:0] mux_b_selector,

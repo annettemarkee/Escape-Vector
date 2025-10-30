@@ -5,24 +5,27 @@ module program_counter (
     input reset,
     input increment_enable,
     input [15:0] next_pc_offset, // for jumps/branches
-    output reg [15:0] current_pc
+    output [15:0] current_pc
 );
 
     // TODO: Change this to handle more than single increments (We're ignoring
     // next_pc_offset for now)
 
     // instantiate a regular register
+	 
+	 wire [15:0] pc_out;
+	 
     generic_register #(
         .DATA_WIDTH (16)
     ) pc_register (
         .clock(clock),
         .reset(reset),
         .enable(increment_enable),
-        .data_in(current_pc)
+        .data_in(current_pc),
+		  .data_out(pc_out)
     );
 
-    wire [15:0] next_pc;
-    assign next_pc = current_pc + 1;
+    assign current_pc = pc_out + 1;
 
     // TODO: instantiate real adder
 

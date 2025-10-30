@@ -20,6 +20,8 @@ module driver_fsm (
     localparam S1_DECODE    = 4'h1;
     localparam S2_RTYPE_EXEC_WB = 4'h2;
 
+	 wire ir_enable = 0;
+	 
     // Next state logic
     always @(posedge clock) begin
         if (reset) begin
@@ -51,7 +53,7 @@ module driver_fsm (
     );
 
     // outputs based on state
-    always @(state) begin
+    always @(state, reg_array_to_r_type_wb_enable) begin
         case (state)
             S0_FETCH: begin
                 pc_enable <= 1'b0;

@@ -64,7 +64,7 @@ module reg_to_reg_demo (
     );
 
     // Instantiate CPU
-    wire [15:0] pc_debug_data;
+    //wire [15:0] pc_debug_data;
 
     cpu_top cpu_internal (
         .clock(advance_inverted),
