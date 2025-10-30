@@ -24,9 +24,9 @@ Lab Test Steps:
 // addi dst, imm
 
 // Add data to registers via immediates
-addui $0 1  // r0 = r0 + 1      = 0 + 1     = 1
-addi $1 -2  // r1 = r1 + -2     = 0 + -2    = -2
-subi $2 3   // r2 = r2 - 3      = 0 - 3     = -3
+addui $0 1;  // r0 = r0 + 1      = 0 + 1     = 1
+addi $1 -2;  // r1 = r1 + -2     = 0 + -2    = -2
+subi $2 3;   // r2 = r2 - 3      = 0 - 3     = -3
 
 // Perform reg-to-reg operations
-addi $1 $2  // r1 = r1 + r2     = 1 - 2     = -1
+addi $1 $2;  // r1 = r1 + r2     = 1 - 2     = -1
