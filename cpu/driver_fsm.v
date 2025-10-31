@@ -20,7 +20,7 @@ module driver_fsm (
     localparam S1_DECODE    = 4'h1;
     localparam S2_RTYPE_EXEC_WB = 4'h2;
 
-	 wire ir_enable = 0;
+	 assign ir_enable = 0;
 	 
     // Next state logic
     always @(posedge clock) begin
@@ -34,9 +34,7 @@ module driver_fsm (
             // This is a cursed magic number check to see if we're running
             // an r-type instruction. This should in theory be broken out to be
             // a parameterised list of which top-4 opcode bits mean r-type
-            S1_DECODE: if (instruction[15:12] == 4'b0000) begin
-                state <= S2_RTYPE_EXEC_WB;
-            end
+            S1_DECODE: state <= S2_RTYPE_EXEC_WB;
 
             S2_RTYPE_EXEC_WB: state <= S0_FETCH;
 

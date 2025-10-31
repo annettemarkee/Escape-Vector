@@ -28,7 +28,7 @@ module cpu_top (
 	 wire pc_increment_enable;
      wire flags_write_enable;
 	 wire ir_capture_enable;
-	 wire regbank_enable;
+	 wire [15:0] regbank_enable;
     
      reg dummy_mem_port_in = 0;
      assign memory_port_a_in = dummy_mem_port_in;
