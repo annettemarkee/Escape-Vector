@@ -1,6 +1,9 @@
+use core::fmt;
+use std::arch::x86_64;
+
 use anyhow::Result;
 use ariadne::{Color, Label, Report, ReportKind, Source};
-use chumsky::{prelude::*, text::Char};
+use chumsky::{input::ValueInput, prelude::*, text::Char};
 
 use crate::instructions::{IInstruction, RInstruction};
 
@@ -30,6 +33,27 @@ enum Token<'src> {
     Set,
     If,
     Else,
+}
+
+impl fmt::Display for Token<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Token::Op(x) => write!(f, "{x}"),
+            Token::Ctrl(x) => write!(f, "{x}"),
+            Token::Num(x) => write!(f, "{x}"),
+            Token::Ident(x) => write!(f, "{x}"),
+            Token::Instr(_, x) => write!(f, "{x}"),
+            Token::Type(x) => write!(f, "{x}"),
+            Token::Inline => write!(f, "inline"),
+            Token::Macro => write!(f, "macro"),
+            Token::Fn => write!(f, "fn"),
+            Token::Const => write!(f, "const"),
+            Token::Let => write!(f, "let"),
+            Token::Set => write!(f, "set"),
+            Token::If => write!(f, "if"),
+            Token::Else => write!(f, "else"),
+        }
+    }
 }
 
 fn num_lexer<'src>() -> impl Parser<'src, &'src str, Token<'src>, extra::Err<Rich<'src, char, Span>>>
@@ -90,8 +114,8 @@ fn lexer<'src>()
 
     // ["(", ")", "[", "]", "{", "}", ";", ",", "$", ":", "->"]
 
-    let ctrl =
-        choice(["(", ")", "[", "]", "{", "}", ";", ",", "$", ":", "->"].map(just)).map(Token::Ctrl);
+    let ctrl = choice(["(", ")", "[", "]", "{", "}", ";", ",", "$", ":", "->", "@"].map(just))
+        .map(Token::Ctrl);
 
     let token = num.or(ctrl).or(op).or(ident);
 
@@ -118,223 +142,65 @@ fn lexer<'src>()
         .collect()
 }
 
-#[derive(Debug, PartialEq, Clone, Copy, Hash)]
-pub struct MachineCode(u16);
+#[derive(Clone, Debug, PartialEq)]
+struct MachineCode(u16);
 
-impl From<MachineCode> for u16 {
-    fn from(mc: MachineCode) -> Self {
-        mc.0
-    }
+trait CodeExpander {
+    fn expand() -> Vec<MachineCode>;
 }
 
-#[derive(Debug, PartialEq)]
-struct Reg(u8);
+#[derive(Clone, Debug, PartialEq)]
+struct Argument<'src> {
+    name: &'src str,
+    arg_type: &'src str,
+}
 
-#[derive(Debug, PartialEq)]
-struct Imm(u8);
+#[derive(Clone, Debug, PartialEq)]
+struct Function<'src> {
+    args: Vec<Argument<'src>>,
+    span: Span,
+    out: Vec<&'src str>,
+    body: Vec<Spanned<Action<'src>>>,
+}
 
-#[derive(Debug, PartialEq)]
-enum Instr<'src> {
-    OpR {
-        name: &'src str,
-        dest: Reg,
-        src: Reg,
+#[derive(Clone, Debug, PartialEq)]
+enum Register {
+    Exact(u8),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum Action<'src> {
+    RInstr {
+        instr: &'src str,
+        reg1: Register,
+        reg2: Register,
     },
-    OpI {
-        name: &'src str,
-        dest: Reg,
-        imm: Imm,
-    },
-    Comment,
 }
 
-#[allow(clippy::let_and_return)]
-fn parser<'src>() -> impl Parser<'src, &'src str, Vec<Instr<'src>>, extra::Err<Rich<'src, char>>> {
-    let multiline_comment = just("/*")
-        .ignore_then(any().and_is(just("*/").not()).repeated())
-        .then_ignore(just("*/"))
-        .map(|_| Instr::Comment)
-        .padded();
-
-    let inline_comment = just("//")
-        .ignore_then(any().and_is(just("\n").not()).repeated())
-        .map(|_| Instr::Comment)
-        .padded();
-
-    let instr = {
-        let spaces = any().filter(|c: &char| *c == ' ').repeated().at_least(1);
-
-        let reg = just("$")
-            .ignore_then(text::int(10))
-            .map(|s: &str| Reg(s.parse().unwrap()));
-
-        let imm = text::int(10).map(|s: &str| Imm(s.parse().unwrap()));
-
-        let rtype = choice(
-            [
-                "add", "addu", "addcu", "sub", "cmp", "and", "or", "xor", "not", "lsh", "ash",
-            ]
-            .map(text::ascii::keyword),
-        )
-        .then_ignore(spaces)
-        .then(reg)
-        .then_ignore(spaces)
-        .then(reg)
-        .then_ignore(just(";").padded())
-        .map(|((name, dest), src)| Instr::OpR { name, dest, src });
-
-        let itype = choice(
-            [
-                "addi", "addui", "addci", "addcui", "subi", "cmpi", "lshi", "rshi",
-            ]
-            .map(text::ascii::keyword),
-        )
-        .then_ignore(spaces)
-        .then(reg)
-        .then_ignore(spaces)
-        .then(imm)
-        .then_ignore(just(";").padded())
-        .map(|((name, dest), imm)| Instr::OpI { name, dest, imm });
-
-        rtype
-            .or(itype)
-            .or(inline_comment)
-            .or(multiline_comment)
-            .padded()
-    };
-    instr.repeated().collect()
-}
-
-pub fn parse_language<'src>(src: String) -> Result<Vec<MachineCode>> {
-    let (instrs, errs) = parser().parse(&src).into_output_errors();
-
-    errs.into_iter().for_each(|e| {
-        Report::build(ReportKind::Error, ((), e.span().into_range()))
-            .with_config(ariadne::Config::new().with_index_type(ariadne::IndexType::Byte))
-            .with_message(e.to_string())
-            .with_label(
-                Label::new(((), e.span().into_range()))
-                    .with_message(e.reason().to_string())
-                    .with_color(Color::Red),
-            )
-            .finish()
-            .print(Source::from(&src))
-            .unwrap()
+fn action_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, Vec<Spanned<Action<'src>>>, extra::Err<Rich<'tokens, Token<'src>, Span>>>
++ Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+{
+    let rtype = select! { Token::Instr(InstrType::RType, x) => x }.map(|s| Action::RInstr {
+        instr: s,
+        reg1: Register::Exact(1),
+        reg2: Register::Exact(2),
     });
 
-    let instrs = instrs
-        .map(Ok)
-        .unwrap_or(Err(anyhow::anyhow!("Language failed to parse")))?;
+    let atom = rtype;
 
-    Ok(evaluate_language(instrs))
-}
-
-fn evaluate_instr<'src>(instr: &Instr<'src>) -> Option<MachineCode> {
-    match instr {
-        Instr::Comment => None,
-        Instr::OpR { name, dest, src } => {
-            let instr_type: RInstruction = name.to_string().try_into().unwrap();
-            // [opcode 8] [src 4] [dest 4]
-            let instruction: u16 =
-                ((instr_type.opcode() as u16) << 8) + ((src.0 as u16) << 4) + (dest.0 as u16);
-            Some(MachineCode(instruction))
-        }
-        Instr::OpI { name, dest, imm } => {
-            let instr_type: IInstruction = name.to_string().try_into().unwrap();
-
-            // [opcode 4] [imm 8] [dest]
-            let instruction: u16 =
-                ((instr_type.opcode() as u16) << 12) + ((imm.0 as u16) << 4) + (dest.0 as u16);
-            Some(MachineCode(instruction))
-        }
-    }
-}
-
-fn evaluate_language<'src>(instr: Vec<Instr<'src>>) -> Vec<MachineCode> {
-    instr.iter().filter_map(evaluate_instr).collect()
+    atom.map_with(|expr, e| (expr, e.span()))
+        .repeated()
+        .collect()
 }
 
 #[cfg(test)]
 mod tests {
+    use ariadne::sources;
+
     use super::*;
-
-    #[test]
-    fn src_dest_order() {
-        let src = r"
-            add $1 $2;
-        ";
-        let output = parser().parse(src).into_output();
-        assert!(output.is_some());
-        let result = output.unwrap();
-
-        assert_eq!(result.len(), 1);
-        let instr = result.first().unwrap();
-        let expected = Instr::OpR {
-            name: "add",
-            dest: Reg(1),
-            src: Reg(2),
-        };
-        assert_eq!(*instr, expected);
-    }
-
-    #[test]
-    fn singleline_comment() {
-        let src = r"
-        // Here is a comment
-            add $1 $2; // Hello this is a comment
-        // Here is also comment
-        ";
-        let result = parser().parse(src).into_output().unwrap();
-
-        let code = evaluate_language(result);
-
-        assert_eq!(code, vec![MachineCode(0b0000000000100001u16)]);
-    }
-
-    #[test]
-    fn multiline_comment() {
-        let src = r"
-        /* Here is a comment */
-            add $1 $2; /* Hello 
-            this is a comment
-            */
-        // Here is also comment
-        ";
-        let result = parser().parse(src).into_output().unwrap();
-
-        let code = evaluate_language(result);
-
-        assert_eq!(code, vec![MachineCode(0b0000000000100001u16)]);
-    }
-
-    #[test]
-    fn comment_all() {
-        let src = r"
-        /* Here is a comment
-            add $1 $2; Hello 
-            this is (in) a comment
-
-            */
-        ";
-        let result = parser().parse(src).into_output().unwrap();
-
-        let code = evaluate_language(result);
-
-        assert!(code.is_empty());
-    }
-
-    #[test]
-    fn simple_machinecode() {
-        let src = r"
-            add $1 $2;
-        ";
-        let output = parser().parse(src).into_output();
-        let result = output.unwrap();
-
-        let code = evaluate_language(result);
-
-        assert_eq!(code, vec![MachineCode(0b0000000000100001u16)]);
-    }
 
     #[test]
     fn test_num_hex() {
@@ -613,5 +479,68 @@ mod tests {
         ];
 
         assert_eq!(res, desired);
+    }
+
+    #[test]
+    fn test_rtype() {
+        let lex = lexer();
+
+        let filename = "test_rtype";
+        let src = "add 3 4";
+        let tokens = lex.parse(src).into_output().unwrap();
+
+        let act = action_parser();
+        let (spanned_actions, parse_errs) = act
+            .parse(
+                tokens
+                    .as_slice()
+                    .map((src.len()..src.len()).into(), |(t, s)| (t, s)),
+            )
+            .into_output_errors();
+
+        build_report(src, filename, parse_errs);
+
+        let actions: Vec<_> = spanned_actions
+            .unwrap()
+            .into_iter()
+            .map(|(a, _)| a)
+            .collect();
+
+        assert_eq!(
+            actions,
+            vec![Action::RInstr {
+                instr: "add",
+                reg1: Register::Exact(3),
+                reg2: Register::Exact(4),
+            }]
+        )
+    }
+
+    fn build_report(
+        src: &'static str,
+        filename: &'static str,
+        parse_errs: Vec<Rich<'_, Token<'_>>>,
+    ) {
+        parse_errs
+            .into_iter()
+            .map(|e| e.map_token(|tok| tok.to_string()))
+            .for_each(|e| {
+                Report::build(ReportKind::Error, (filename, e.span().into_range()))
+                    .with_config(ariadne::Config::new().with_index_type(ariadne::IndexType::Byte))
+                    .with_message(e.to_string())
+                    .with_label(
+                        Label::new((filename, e.span().into_range()))
+                            .with_message(e.reason().to_string())
+                            .with_color(Color::Red),
+                    )
+                    .with_labels(e.contexts().map(|(label, span)| {
+                        Label::new((filename, span.into_range()))
+                            .with_message(format!("while parsing this {label}"))
+                            .with_color(Color::Yellow)
+                    }))
+                    .finish()
+                    .print(sources([(filename, src)]))
+                    .unwrap()
+            });
     }
 }
