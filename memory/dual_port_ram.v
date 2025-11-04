@@ -5,8 +5,7 @@ module dual_port_ram #(
     parameter DATA_WIDTH = 16,
     parameter ADDR_WIDTH = 8,
     parameter FAKE_ADDR_WIDTH = 16
-
-	 ) (
+    ) (
     input [(DATA_WIDTH-1):0] data_in_a,
     input [(DATA_WIDTH-1):0] data_in_b,
     input [(FAKE_ADDR_WIDTH-1):0] addr_a,
@@ -22,18 +21,18 @@ module dual_port_ram #(
     // RAM body is 128 blocks of 512 16-bit-wide words
     // 65536 total address lines WOW
     reg [DATA_WIDTH-1:0] ram[2**ADDR_WIDTH-1:0];
-	 
-	 wire [ADDR_WIDTH-1:0] real_addr_a;
-	 assign real_addr_a = addr_a & 8'hFF;
-	 
-	 wire [ADDR_WIDTH-1:0] real_addr_b;
-	 assign real_addr_b = addr_b & 8'hFF;
+
+    wire [ADDR_WIDTH-1:0] real_addr_a;
+    assign real_addr_a = addr_a & 8'hFF;
+
+    wire [ADDR_WIDTH-1:0] real_addr_b;
+    assign real_addr_b = addr_b & 8'hFF;
 
     initial begin
         $readmemb("reg_to_reg_asm.bin", ram);
     end
 
-    
+
     // Port A
     always @(posedge clk) begin
         if (we_a) begin

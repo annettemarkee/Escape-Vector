@@ -12,7 +12,7 @@ module cpu_top (
 
     output [23:0] register_debug_data, // lsbs of 6 registers for debugging
     output [15:0] current_pc // for debugging
-	 
+
 );
 
     /* TOC:
@@ -23,15 +23,18 @@ module cpu_top (
     *  - probably other intermediate stuffs
     */
 
+    // TEMP untill we get the like, next bit
+    assign memory_port_a_enable = 1'b0; // no writes to mem
+
     // FSM =====================================================================
-	 
-	 wire pc_increment_enable;
-     wire flags_write_enable;
-	 wire ir_capture_enable;
-	 wire [15:0] regbank_enable;
-    
-     reg dummy_mem_port_in = 0;
-     assign memory_port_a_in = dummy_mem_port_in;
+
+    wire pc_increment_enable;
+    wire flags_write_enable;
+    wire ir_capture_enable;
+    wire [15:0] regbank_enable;
+
+    reg dummy_mem_port_in = 0;
+    assign memory_port_a_in = dummy_mem_port_in;
 
     driver_fsm driver_instance (
         .clock(clock),
@@ -48,7 +51,6 @@ module cpu_top (
 
     // PC ======================================================================
 
-    wire program_counter_increment_enable;
     wire [15:0] program_counter_next_pc_offset;
     //wire [15:0] current_pc;
 
