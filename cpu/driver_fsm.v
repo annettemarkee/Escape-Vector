@@ -46,7 +46,7 @@ module driver_fsm (
     // for reg B
     wire [15:0] reg_array_to_r_type_wb_enable;
     decoder_4_16 decoder_instance (
-        .input_encoded(instruction[7:4]),
+        .input_encoded(instruction[3:0]),
         .output_decoded(reg_array_to_r_type_wb_enable)
     );
 
