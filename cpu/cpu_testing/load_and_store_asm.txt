@@ -18,3 +18,51 @@ Lab Test Steps:
     6. [WEEK 3]
     7. Write result into memory and display at the output
 */
+
+// Syntax reference:
+//      add  dst, src
+//      addi dst, imm
+//      load dst, addr
+
+// Add data to registers via immediates            | Reg | Dec | Hex (Display)
+//                                                 ---------------------------
+//                                                 | r0  |  0  | 0
+load $1 $ADDR_TO_2;     // r1 = r1 + 2   = 0 + 2   | r1  |  2  | 2
+load $2 $ADDR_TO_4;     // r2 = r2 + 4   = 0 + 4   | r2  |  4  | 4
+load $3 $ADDR_TO_NEG10; // r3 = r3 - -10 = 0 - -10 | r3  | 10  | A
+
+// Perform reg-to-reg operations
+addu $1 $2;             // r1 = r1 + r2  = 2 + 4   | r1  |  6  | 6
+add $0 $1;              // r0 = r0 + r1  = 0 + 6   | r0  |  6  | 6
+add $3 $2;              // r3 = r3 + r2  = 10 + 4  | r3  | 14  | E
+add $2 $2;              // r2 = r2 + r2  = 4 + 4   | r2  |  8  | 8
+
+// Store results in memory
+store $0 $ADDR0;
+store $1 $ADDR1;
+store $2 $ADDR2;
+store $3 $ADDR3;
+
+// Clear the regfile
+sub $0 $0;              //                         | r0  |  0 | 0
+sub $1 $1;              //                         | r1  |  0 | 0
+sub $2 $2;              //                         | r2  |  0 | 0
+sub $3 $3;              //                         | r3  |  0 | 0
+
+// Load memory values
+load $0 $ADDR0;         //                         | r0  |  6 | 6
+load $1 $ADDR1;         //                         | r1  |  6 | 6
+load $2 $ADDR2;         //                         | r2  |  8 | 8
+load $3 $ADDR3;         //                         | r3  | 14 | E
+
+// Perform more reg-to-reg operations
+sub $2 $0;              // r2 = r2 - r0 = 8 - 6    | r2  |  2 | 2
+xor $1 $2;              // r1 = r1 ^ r2 = 6 ^ 2    | r1  |  4 | 4
+xor $3 $2;              // r3 = r3 ^ r2 = 14 ^ 2   | r3  | 12 | C
+add $0 $1;              // r0 = r0 + r1 = 6 + 4    | r0  | 10 | A
+
+// Write into memory one more time
+store $0 $ADDR0;
+store $1 $ADDR1;
+store $2 $ADDR2;
+store $3 $ADDR3;
