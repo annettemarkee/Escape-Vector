@@ -3,13 +3,19 @@ use std::arch::x86_64;
 
 use anyhow::Result;
 use ariadne::{Color, Label, Report, ReportKind, Source};
-use chumsky::{input::ValueInput, prelude::*, text::Char};
+use chumsky::{extra::Err, input::ValueInput, prelude::*, text::Char};
 
 use crate::instructions::{IInstruction, RInstruction};
 
 // A few type definitions to be used by our parsers below
 pub type Span = SimpleSpan;
 pub type Spanned<T> = (T, Span);
+
+#[derive(Debug)]
+struct Error {
+    span: Span,
+    msg: String,
+}
 
 #[derive(Clone, Debug, PartialEq)]
 enum InstrType {
@@ -87,7 +93,7 @@ fn lexer<'src>()
 -> impl Parser<'src, &'src str, Vec<Spanned<Token<'src>>>, extra::Err<Rich<'src, char, Span>>> {
     let num = num_lexer();
 
-    let op = one_of("+*-/!=<>^&|")
+    let op = one_of("+*-/!=<>^&|%")
         .repeated()
         .at_least(1)
         .to_slice()
@@ -111,8 +117,6 @@ fn lexer<'src>()
         "set" => Token::Set,
         _ => Token::Ident(ident),
     });
-
-    // ["(", ")", "[", "]", "{", "}", ";", ",", "$", ":", "->"]
 
     let ctrl = choice(["(", ")", "[", "]", "{", "}", ";", ",", "$", ":", "->", "@"].map(just))
         .map(Token::Ctrl);
@@ -175,6 +179,107 @@ enum Action<'src> {
         reg1: Register,
         reg2: Register,
     },
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum BinaryOp {
+    Add,
+    Sub,
+    Mul,
+    Div,
+    Mod,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum Value {
+    Num(i64),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum NumExpr {
+    Value(Value),
+    Binary(Box<Spanned<Self>>, BinaryOp, Box<Spanned<Self>>),
+}
+
+impl fmt::Display for Value {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Value::Num(val) => write!(f, "{val}"),
+        }
+    }
+}
+
+impl Value {
+    fn num(self, span: Span) -> Result<i64, Error> {
+        if let Value::Num(x) = self {
+            Ok(x)
+        } else {
+            Err(Error {
+                span,
+                msg: format!("'{self}' is not a number"),
+            })
+        }
+    }
+}
+
+fn num_expr_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, Spanned<NumExpr>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+{
+    recursive(|expr| {
+        let val = select! {
+            Token::Num(x) => NumExpr::Value(Value::Num(x))
+        }
+        .labelled("value");
+
+        let atom = val.map_with(|expr, e| (expr, e.span())).or(expr
+            .clone()
+            .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
+
+        let op = just(Token::Op("*"))
+            .to(BinaryOp::Mul)
+            .or(just(Token::Op("/")).to(BinaryOp::Div));
+
+        let product = atom
+            .clone()
+            .foldl_with(op.then(atom).repeated(), |a, (op, b), e| {
+                (NumExpr::Binary(Box::new(a), op, Box::new(b)), e.span())
+            });
+
+        let op = just(Token::Op("+"))
+            .to(BinaryOp::Add)
+            .or(just(Token::Op("-")).to(BinaryOp::Sub));
+
+        let sum = product
+            .clone()
+            .foldl_with(op.then(product).repeated(), |a, (op, b), e| {
+                (NumExpr::Binary(Box::new(a), op, Box::new(b)), e.span())
+            });
+
+        sum.labelled("number expression").as_context()
+    })
+}
+
+fn eval_num_expr(expr: &Spanned<NumExpr>) -> Result<Value, Error> {
+    Ok(match &expr.0 {
+        NumExpr::Value(val) => val.clone(),
+        NumExpr::Binary(x, BinaryOp::Add, y) => {
+            Value::Num(eval_num_expr(x)?.num(x.1)? + eval_num_expr(y)?.num(y.1)?)
+        }
+        NumExpr::Binary(x, BinaryOp::Sub, y) => {
+            Value::Num(eval_num_expr(x)?.num(x.1)? - eval_num_expr(y)?.num(y.1)?)
+        }
+        NumExpr::Binary(x, BinaryOp::Mul, y) => {
+            Value::Num(eval_num_expr(x)?.num(x.1)? * eval_num_expr(y)?.num(y.1)?)
+        }
+        NumExpr::Binary(x, BinaryOp::Div, y) => {
+            Value::Num(eval_num_expr(x)?.num(x.1)? / eval_num_expr(y)?.num(y.1)?)
+        }
+        NumExpr::Binary(x, BinaryOp::Mod, y) => {
+            Value::Num(eval_num_expr(x)?.num(x.1)? % eval_num_expr(y)?.num(y.1)?)
+        }
+    })
 }
 
 fn action_parser<'tokens, 'src: 'tokens, I>()
@@ -498,7 +603,7 @@ mod tests {
             )
             .into_output_errors();
 
-        build_report(src, filename, parse_errs);
+        // build_report(src, filename, parse_errs);
 
         let actions: Vec<_> = spanned_actions
             .unwrap()
@@ -514,6 +619,39 @@ mod tests {
                 reg2: Register::Exact(4),
             }]
         )
+    }
+
+    #[test]
+    fn simple_expression_parse() {
+        assert_eq!(eval_expr_simple("test expression", "1 + 2"), Value::Num(3))
+    }
+
+    #[test]
+    fn simple_expression_nested() {
+        assert_eq!(
+            eval_expr_simple("test expression", "2 * (2 + 3)"),
+            Value::Num(10)
+        )
+    }
+
+    fn eval_expr_simple(name: &'static str, src: &'static str) -> Value {
+        let lex = lexer();
+
+        let tokens = lex.parse(src).into_output().unwrap();
+
+        let numexp = num_expr_parser();
+        let (spanned_expr, parse_errs) = numexp
+            .parse(
+                tokens
+                    .as_slice()
+                    .map((src.len()..src.len()).into(), |(t, s)| (t, s)),
+            )
+            .into_output_errors();
+
+        build_report(src, name, parse_errs);
+
+        let expr = spanned_expr.unwrap();
+        eval_num_expr(&expr).unwrap()
     }
 
     fn build_report(
