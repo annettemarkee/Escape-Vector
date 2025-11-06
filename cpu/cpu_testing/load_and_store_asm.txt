@@ -4,15 +4,15 @@ Week 2 of 3
 Due Thurs Nov 6
 
 Objective:
-    Augment FSM to accommodate Loads and Stores
+    Augment FSM to accommodate Loads and stors
 
 Test Objective:
-    Use data from previous step for loads and stores.
+    Use data from previous step for loads and stors.
 
 Lab Test Steps:
     1. Load data from memory into the regfile
     2. Perform a series of arithmetic and logical operations (set flags)
-    3. Store the result in memory
+    3. stor the result in memory
     4. Reload the result from memory into the regfile
     5. Perform arithmetic to set flags again
     6. [WEEK 3]
@@ -25,8 +25,8 @@ Lab Test Steps:
 //      load dst, addr
 
 // Load data from memory into the regfile
-addi $4 0x100;  // Address to memory location of r0 is stored in r4
-addi $5 0x101;  // Address to memory location of r1 is stored in r5
+addi $4 0x100;  // Address to memory location of r0 is stord in r4
+addi $5 0x101;  // Address to memory location of r1 is stord in r5
 addi $5 0x102;  // Address to mem    loc      of r2 is        in r6
 addi $6 0x103;  // Address to mem    loc      of r3 is        in r7
 
@@ -43,11 +43,11 @@ add $0 $1;              // r0 = r0 + r1  = 0 + 6   | r0  |  6  | 6
 add $3 $2;              // r3 = r3 + r2  = 10 + 4  | r3  | 14  | E
 add $2 $2;              // r2 = r2 + r2  = 4 + 4   | r2  |  8  | 8
 
-// Store results in memory
-store $0 $4;
-store $1 $5;
-store $2 $6;
-store $3 $7;
+// store results in memory
+stor $0 $4;
+stor $1 $5;
+stor $2 $6;
+stor $3 $7;
 
 // Clear the regfile
 sub $0 $0;              //                         | r0  |  0 | 0
@@ -68,7 +68,7 @@ xor $3 $2;              // r3 = r3 ^ r2 = 14 ^ 2   | r3  | 12 | C
 add $0 $1;              // r0 = r0 + r1 = 6 + 4    | r0  | 10 | A
 
 // Write into memory one more time
-store $0 $4;
-store $1 $5;
-store $2 $6;
-store $3 $7;
+stor $0 $4;
+stor $1 $5;
+stor $2 $6;
+stor $3 $7;
