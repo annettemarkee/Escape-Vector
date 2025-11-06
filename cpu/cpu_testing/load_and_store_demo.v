@@ -90,7 +90,12 @@ module load_and_store_demo (
         .bch(pc_debug_data[3:0]),
         .seven_seg(HEX4)
     );
-    // TODO: Change these to be the 4 memory locations (specified in dual_port_ram.v)
+    // TODO: Change these to be the 4 memory locations
+    // r0: 0xC8;
+    // r1: 0xC9;
+    // r2: 0xCA;
+    // r3: 0xCB;  
+    // make sure to convert to verilog hex format! h'C8 etc
     bch_to_sev_seg seg_decoder_register_0 (
         .bch(register_debug_data[3:0]),
         .seven_seg(HEX3)
