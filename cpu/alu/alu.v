@@ -7,45 +7,7 @@ module alu (
     Cin
 );
 
-    localparam FLAG_CARRY_INDEX = 0;
-    localparam FLAG_LOW_INDEX = 2;
-    localparam FLAG_OVERFLOW_INDEX = 5;
-    localparam FLAG_ZERO_INDEX = 6;
-    localparam FLAG_NEGATIVE_INDEX = 7;
-
-    localparam FLAG_NONE = 0;
-    localparam FLAG_CARRY = (1 << FLAG_CARRY_INDEX);
-    localparam FLAG_LOW = (1 << FLAG_LOW_INDEX);
-    localparam FLAG_OVERFLOW = (1 << FLAG_OVERFLOW_INDEX);
-    localparam FLAG_ZERO = (1 << FLAG_ZERO_INDEX);
-    localparam FLAG_NEGATIVE = (1 << FLAG_NEGATIVE_INDEX);
-
-    // Base Instructions
-    localparam OP_ADD      = 12'b0000_0000_0000;
-    localparam OP_ADDU     = 12'b0000_0001_0000;
-    localparam OP_ADDC     = 12'b0000_0010_0000;
-    localparam OP_ADDCU    = 12'b0000_0011_0000;
-    localparam OP_SUB      = 12'b0000_0101_0000;
-    localparam OP_CMP      = 12'b0000_0110_0000;
-    localparam OP_CMPU     = 12'b0000_0111_0000;
-    localparam OP_AND      = 12'b0000_1000_0000;
-    localparam OP_OR       = 12'b0000_1001_0000;
-    localparam OP_XOR      = 12'b0000_1010_0000;
-    localparam OP_NOT      = 12'b0000_1011_0000;
-    localparam OP_LSH      = 12'b0000_1100_0000;
-    localparam OP_ASH      = 12'b0000_1101_0000;
-    localparam OP_NOP      = 12'b0000_1110_0000; // No case, goes to default -> Zeroes out C and flags
-
-    // Immediate Instructions
-    localparam OP_ADDI     = 12'b0001_xxxx_xxxx;
-    localparam OP_ADDUI    = 12'b0010_xxxx_xxxx;
-    localparam OP_ADDCI    = 12'b0011_xxxx_xxxx;
-    localparam OP_ADDCUI   = 12'b0100_xxxx_xxxx;
-    localparam OP_SUBI     = 12'b0101_xxxx_xxxx;
-    localparam OP_CMPI     = 12'b0110_xxxx_xxxx;
-    localparam OP_CMPUI    = 12'b0111_xxxx_xxxx;
-    localparam OP_LSHI     = 12'b1000_xxxx_xxxx;
-    localparam OP_ASHI     = 12'b1001_xxxx_xxxx;
+    `include "../constants.vinc"
 
     input [15:0] A, B;
     input [0:0] Cin;

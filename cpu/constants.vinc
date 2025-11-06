@@ -1,0 +1,41 @@
+parameter FLAG_CARRY_INDEX = 0;
+parameter FLAG_LOW_INDEX = 2;
+parameter FLAG_OVERFLOW_INDEX = 5;
+parameter FLAG_ZERO_INDEX = 6;
+parameter FLAG_NEGATIVE_INDEX = 7;
+
+parameter FLAG_NONE = 0;
+parameter FLAG_CARRY = (1 << FLAG_CARRY_INDEX);
+parameter FLAG_LOW = (1 << FLAG_LOW_INDEX);
+parameter FLAG_OVERFLOW = (1 << FLAG_OVERFLOW_INDEX);
+parameter FLAG_ZERO = (1 << FLAG_ZERO_INDEX);
+parameter FLAG_NEGATIVE = (1 << FLAG_NEGATIVE_INDEX);
+
+    // Base Instructions
+parameter OP_ADD      = 12'b0000_0000_0000;
+parameter OP_ADDU     = 12'b0000_0001_0000;
+parameter OP_ADDC     = 12'b0000_0010_0000;
+parameter OP_ADDCU    = 12'b0000_0011_0000;
+parameter OP_SUB      = 12'b0000_0101_0000;
+parameter OP_CMP      = 12'b0000_0110_0000;
+parameter OP_CMPU     = 12'b0000_0111_0000;
+parameter OP_AND      = 12'b0000_1000_0000;
+parameter OP_OR       = 12'b0000_1001_0000;
+parameter OP_XOR      = 12'b0000_1010_0000;
+parameter OP_NOT      = 12'b0000_1011_0000;
+parameter OP_LSH      = 12'b0000_1100_0000;
+parameter OP_ASH      = 12'b0000_1101_0000;
+parameter OP_NOP      = 12'b0000_1110_0000; // No case, goes to default -> Zeroes out C and flags
+parameter OP_STOR     = 12'b0000_0111_0000;
+parameter OP_LOAD     = 12'b0000_1111_0000;
+
+    // Immediate Instructions
+parameter OP_ADDI     = 12'b0001_xxxx_xxxx;
+parameter OP_ADDUI    = 12'b0010_xxxx_xxxx;
+parameter OP_ADDCI    = 12'b0011_xxxx_xxxx;
+parameter OP_ADDCUI   = 12'b0100_xxxx_xxxx;
+parameter OP_SUBI     = 12'b0101_xxxx_xxxx;
+parameter OP_CMPI     = 12'b0110_xxxx_xxxx;
+parameter OP_CMPUI    = 12'b0111_xxxx_xxxx;
+parameter OP_LSHI     = 12'b1000_xxxx_xxxx;
+parameter OP_ASHI     = 12'b1001_xxxx_xxxx;

@@ -47,7 +47,7 @@ module cpu_top (
     driver_fsm driver_instance (
         .clock(clock),
         .reset(reset),
-        .instruction(instruction_register_output), // TODO: get from instruction register
+        .instruction(memory_port_a_out), // TODO: get from instruction register
 
         .pc_enable(pc_increment_enable),
         .regbank_enable(regbank_enable),
