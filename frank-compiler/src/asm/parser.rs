@@ -118,8 +118,8 @@ fn lexer<'src>()
         _ => Token::Ident(ident),
     });
 
-    let ctrl = choice(["(", ")", "[", "]", "{", "}", ";", ",", "$", ":", "->", "@"].map(just))
-        .map(Token::Ctrl);
+    let ctrl =
+        choice(["(", ")", "[", "]", "{", "}", ";", ",", "$", "->", "@"].map(just)).map(Token::Ctrl);
 
     let token = num.or(ctrl).or(op).or(ident);
 
@@ -167,8 +167,13 @@ struct Function<'src> {
 enum Action<'src> {
     RInstr {
         instr: &'src str,
-        reg1: Spanned<NumExpr>,
-        reg2: Spanned<NumExpr>,
+        dest: Spanned<NumExpr>,
+        src: Spanned<NumExpr>,
+    },
+    IInstr {
+        instr: &'src str,
+        dest: Spanned<NumExpr>,
+        imm: Spanned<NumExpr>,
     },
 }
 
@@ -190,6 +195,7 @@ enum Value {
 enum NumExpr {
     Value(Value),
     Binary(Box<Spanned<Self>>, BinaryOp, Box<Spanned<Self>>),
+    Neg(Box<Spanned<Self>>),
 }
 
 impl fmt::Display for Value {
@@ -213,16 +219,32 @@ impl Value {
     }
 }
 
+fn unary_wrap_parser<'tokens, 'src: 'tokens, I, P>(
+    inner: P,
+) -> impl Parser<'tokens, I, Spanned<NumExpr>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+    P: Parser<'tokens, I, Spanned<NumExpr>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone,
+{
+    let pos = just(Token::Op("+")).ignore_then(inner.clone());
+    let neg = just(Token::Op("-"))
+        .ignore_then(inner.clone())
+        .map_with(|exp, e| (NumExpr::Neg(Box::new(exp)), e.span()));
+    inner.or(pos).or(neg)
+}
+
 fn single_val_parser<'tokens, 'src: 'tokens, I>()
--> impl Parser<'tokens, I, Spanned<Value>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+-> impl Parser<'tokens, I, Spanned<NumExpr>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
-    select! {
-        Token::Num(x) => Value::Num(x)
+    let num = select! {
+        Token::Num(x) => NumExpr::Value(Value::Num(x))
     }
     .labelled("value")
-    .map_with(|expr, e| (expr, e.span()))
+    .map_with(|expr, e| (expr, e.span()));
+
+    unary_wrap_parser(num)
 }
 
 fn num_expr_parser<'tokens, 'src: 'tokens, I>()
@@ -231,18 +253,20 @@ where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
     recursive(|expr| {
-        let val = single_val_parser().map(|(v, s)| (NumExpr::Value(v), s));
+        let val = single_val_parser();
         let atom = val.or(expr
             .clone()
             .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
+
+        let unary = unary_wrap_parser(atom.clone());
 
         let op = just(Token::Op("*"))
             .to(BinaryOp::Mul)
             .or(just(Token::Op("/")).to(BinaryOp::Div));
 
-        let product = atom
+        let product = unary
             .clone()
-            .foldl_with(op.then(atom).repeated(), |a, (op, b), e| {
+            .foldl_with(op.then(unary).repeated(), |a, (op, b), e| {
                 (NumExpr::Binary(Box::new(a), op, Box::new(b)), e.span())
             });
 
@@ -278,39 +302,73 @@ fn eval_num_expr(expr: &Spanned<NumExpr>) -> Result<Value, Error> {
         NumExpr::Binary(x, BinaryOp::Mod, y) => {
             Value::Num(eval_num_expr(x)?.num(x.1)? % eval_num_expr(y)?.num(y.1)?)
         }
+        NumExpr::Neg(x) => Value::Num(-eval_num_expr(x)?.num(x.1)?),
     })
 }
 
 fn eval_action(action: &Spanned<Action<'_>>) -> Result<Vec<MachineCode>, Error> {
     let mut instrs: Vec<MachineCode> = vec![];
     match &action.0 {
-        Action::RInstr { instr, reg1, reg2 } => {
-            let num1 = eval_num_expr(reg1)?.num(reg1.1)?;
-            let num2 = eval_num_expr(reg2)?.num(reg2.1)?;
+        Action::RInstr { instr, dest, src } => {
+            let num_dest = eval_num_expr(dest)?.num(dest.1)?;
+            let num_src = eval_num_expr(src)?.num(src.1)?;
 
-            if !(0..=15).contains(&num1) {
+            if !(0..=15).contains(&num_dest) {
                 return Err(Error {
                     msg: format!(
-                        "Register must be between 0 and 15, but got '{num1}'. Hint: `'{num1}' % 16`"
+                        "Register must be between 0 and 15, but got '{num_dest}'. Hint: `'{num_dest}' % 16`"
                     ),
-                    span: reg1.1,
+                    span: dest.1,
                 });
             }
 
-            if !(0..=15).contains(&num2) {
+            if !(0..=15).contains(&num_src) {
                 return Err(Error {
                     msg: format!(
-                        "Register must be between 0 and 15, but got '{num2}'. Hint: `'{num2}' % 16`"
+                        "Register must be between 0 and 15, but got '{num_src}'. Hint: `'{num_src}' % 16`"
                     ),
-                    span: reg2.1,
+                    span: src.1,
                 });
             }
 
+            // [opcode 8] [src 4] [dest 4]
             // TODO: add message that this should never panic
             let instruction = RInstruction::try_from(*instr).unwrap();
             let opcode = instruction.opcode() as u16;
 
-            let binary_instruction = (opcode << 8) | ((num1 as u16) << 4) | (num2 as u16);
+            let binary_instruction =
+                (opcode << 8) | (((num_src as u16) & 0xF) << 4) | ((num_dest & 0xF) as u16);
+            instrs.push(MachineCode(binary_instruction));
+        }
+        Action::IInstr { instr, dest, imm } => {
+            let num_dest = eval_num_expr(dest)?.num(dest.1)?;
+            let num_imm = eval_num_expr(imm)?.num(imm.1)?;
+
+            // [opcode 4] [imm 8] [dest]
+            if !(0..=15).contains(&num_dest) {
+                return Err(Error {
+                    msg: format!(
+                        "Register must be between 0 and 15, but got '{num_dest}'. Hint: `'{num_dest}' % 16`"
+                    ),
+                    span: dest.1,
+                });
+            }
+
+            if !(-2i64.pow(15)..=(2i64.pow(15) - 1)).contains(&num_imm) {
+                return Err(Error {
+                    msg: format!(
+                        "Immediate must be between -2^15 and (2^15 - 1), but got '{num_imm}'."
+                    ),
+                    span: imm.1,
+                });
+            }
+
+            // TODO: add message that this should never panic
+            let instruction = IInstruction::try_from(*instr).unwrap();
+            let opcode = instruction.opcode() as u16;
+
+            let binary_instruction =
+                (opcode << 12) | (((num_imm as u16) & 0xFF) << 4) | ((num_dest as u16) & 0xF);
             instrs.push(MachineCode(binary_instruction));
         }
     }
@@ -324,21 +382,30 @@ where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
     let expr = single_val_parser()
-        .map(|(v, s)| (NumExpr::Value(v), s))
         .or(num_expr_parser().delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
 
     let rtype = select! { Token::Instr(InstrType::RType, x) => x }
         .then_ignore(just(Token::Ctrl("$")))
         .then(expr.clone())
         .then_ignore(just(Token::Ctrl("$")))
-        .then(expr)
+        .then(expr.clone())
         .map(|((s, v1), v2)| Action::RInstr {
             instr: s,
-            reg1: v1,
-            reg2: v2,
+            dest: v1,
+            src: v2,
         });
 
-    let atom = rtype;
+    let itype = select! { Token::Instr(InstrType::IType, x) => x }
+        .then_ignore(just(Token::Ctrl("$")))
+        .then(expr.clone())
+        .then(expr)
+        .map(|((s, v1), v2)| Action::IInstr {
+            instr: s,
+            dest: v1,
+            imm: v2,
+        });
+
+    let atom = rtype.or(itype);
 
     atom.map_with(|expr, e| (expr, e.span()))
         .then_ignore(just(Token::Ctrl(";")))
@@ -542,7 +609,7 @@ mod tests {
         let lex = lexer();
 
         let input = r#"
-            fn test_function(var1: reg, var2: reg) -> out {}
+            fn test_function(var1, var2) -> out {}
         "#;
 
         let res: Vec<_> = lex
@@ -558,12 +625,8 @@ mod tests {
             Token::Ident("test_function"),
             Token::Ctrl("("),
             Token::Ident("var1"),
-            Token::Ctrl(":"),
-            Token::Type("reg"),
             Token::Ctrl(","),
             Token::Ident("var2"),
-            Token::Ctrl(":"),
-            Token::Type("reg"),
             Token::Ctrl(")"),
             Token::Ctrl("->"),
             Token::Ident("out"),
@@ -638,7 +701,7 @@ mod tests {
 
         let machine = eval_action_simple(filename, src);
 
-        assert_eq!(machine, vec![MachineCode(0b0000000000110100u16)])
+        assert_eq!(machine, vec![MachineCode(0b0000000001000011u16)])
     }
 
     #[test]
@@ -648,7 +711,7 @@ mod tests {
 
         let machine = eval_action_simple(filename, src);
 
-        assert_eq!(machine, vec![MachineCode(0b0000000000110100u16)])
+        assert_eq!(machine, vec![MachineCode(0b0000000001000011u16)])
     }
 
     #[test]
@@ -658,7 +721,27 @@ mod tests {
 
         let machine = eval_action_simple(filename, src);
 
-        assert_eq!(machine, vec![MachineCode(0b0000000000110110u16)])
+        assert_eq!(machine, vec![MachineCode(0b0000000001100011u16)])
+    }
+
+    #[test]
+    fn test_itype() {
+        let filename = "test_itype";
+        let src = "addi $3 4;";
+
+        let machine = eval_action_simple(filename, src);
+
+        assert_eq!(machine, vec![MachineCode(0b0001000001000011u16)])
+    }
+
+    #[test]
+    fn test_itype_negative() {
+        let filename = "test_itype";
+        let src = "addi $3 -1;";
+
+        let machine = eval_action_simple(filename, src);
+
+        assert_eq!(machine, vec![MachineCode(0b0001111111110011u16)])
     }
 
     #[test]
@@ -671,6 +754,19 @@ mod tests {
         assert_eq!(
             eval_expr_simple("test expression", "2 * (2 + 3)"),
             Value::Num(10)
+        )
+    }
+
+    #[test]
+    fn simple_expression_negative() {
+        assert_eq!(eval_expr_simple("test expression", "-2"), Value::Num(-2))
+    }
+
+    #[test]
+    fn simple_expression_negative_expr() {
+        assert_eq!(
+            eval_expr_simple("test expression", "-(2 + 1)"),
+            Value::Num(-3)
         )
     }
 

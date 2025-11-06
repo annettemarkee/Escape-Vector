@@ -13,24 +13,24 @@
 // machine.
 //
 // This keeps the compiler simple, even with some more complicated features.
-const tmp: reg = $r15;
+const tmp = $r15;
 
 // Macros are functions for the compiler to evaluate an expression.
 // The results must be able to be determined at compile time.
-macro double(num1: int) -> out {
+macro double(num1) -> out {
     let out = 2 * num1;
 }
 
 // Inline macros expand into multiple instructions. 
 // These are typically not large enough to be made into their own function.
-inline mov16(val: int) -> out {
+inline mov16(val) -> out {
     movi r0 ((val >> 8) as u8);
     lsh r0 8;
     ori r0 (val as u8);
 }
 
 // A function actually exists somewhere in memory. This handles stack expressions.
-fn add_two(sum1: reg, sum2: reg) -> (out1, out2) {
+fn add_two(sum1, sum2) -> (out1, out2) {
     add out1 sum1;
     add out2 sum2;
 }
@@ -42,7 +42,7 @@ fn main () {
     add $0 (5 * 5);
     add $0 5;
     // Run the compiler macro
-    let max: int = #double(150);
+    let max = #double(150);
 
     // $0 is set to the "out" variable in the inline macro.
     set $0 = #mov16(15150);
