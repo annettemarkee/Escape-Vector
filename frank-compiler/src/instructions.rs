@@ -2,6 +2,7 @@ use enum_discriminant::discriminant;
 use strum_macros::EnumCount;
 
 #[discriminant(u8)]
+#[derive(Debug)]
 pub enum RInstruction {
     Add = 0b00000000u8,
     Addu = 0b00000001u8,
@@ -15,10 +16,10 @@ pub enum RInstruction {
     Not = 0b00001011u8,
     Lsh = 0b00001100u8,
     Ash = 0b00001101u8,
-    Nop = 0b00001110u8,
 }
 
 #[discriminant(u8)]
+#[derive(Debug)]
 pub enum IInstruction {
     Addi = 0b0001u8,
     Addui = 0b0010u8,
@@ -28,6 +29,11 @@ pub enum IInstruction {
     Cmpi = 0b0110u8,
     Lshi = 0b1000u8,
     Ashi = 0b1001u8,
+}
+
+#[discriminant(u16)]
+pub enum NInstruction {
+    Nop = 0b0000111000000000u16,
 }
 
 impl RInstruction {
@@ -42,24 +48,33 @@ impl IInstruction {
     }
 }
 
-impl TryFrom<String> for RInstruction {
+impl TryFrom<&str> for RInstruction {
     type Error = anyhow::Error;
 
-    fn try_from(value: String) -> Result<Self, Self::Error> {
-        match value.as_str() {
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        match value {
             "add" => Ok(RInstruction::Add),
             "addu" => Ok(RInstruction::Addu),
+            "addc" => Ok(RInstruction::Addc),
+            "addcu" => Ok(RInstruction::Addcu),
             "sub" => Ok(RInstruction::Sub),
+            "cmp" => Ok(RInstruction::Cmp),
+            "and" => Ok(RInstruction::And),
+            "or" => Ok(RInstruction::Or),
+            "xor" => Ok(RInstruction::Xor),
+            "not" => Ok(RInstruction::Not),
+            "lsh" => Ok(RInstruction::Lsh),
+            "ash" => Ok(RInstruction::Ash),
             _ => Err(anyhow::anyhow!("No instruction named: '{}'", value)),
         }
     }
 }
 
-impl TryFrom<String> for IInstruction {
+impl TryFrom<&str> for IInstruction {
     type Error = anyhow::Error;
 
-    fn try_from(value: String) -> Result<Self, Self::Error> {
-        match value.as_str() {
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        match value {
             "addi" => Ok(IInstruction::Addi),
             "addui" => Ok(IInstruction::Addui),
             "addci" => Ok(IInstruction::Addci),

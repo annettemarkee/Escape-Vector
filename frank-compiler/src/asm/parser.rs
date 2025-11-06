@@ -149,10 +149,6 @@ fn lexer<'src>()
 #[derive(Clone, Debug, PartialEq)]
 struct MachineCode(u16);
 
-trait CodeExpander {
-    fn expand() -> Vec<MachineCode>;
-}
-
 #[derive(Clone, Debug, PartialEq)]
 struct Argument<'src> {
     name: &'src str,
@@ -168,16 +164,11 @@ struct Function<'src> {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-enum Register {
-    Exact(u8),
-}
-
-#[derive(Clone, Debug, PartialEq)]
 enum Action<'src> {
     RInstr {
         instr: &'src str,
-        reg1: Register,
-        reg2: Register,
+        reg1: Spanned<NumExpr>,
+        reg2: Spanned<NumExpr>,
     },
 }
 
@@ -222,18 +213,26 @@ impl Value {
     }
 }
 
+fn single_val_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, Spanned<Value>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+{
+    select! {
+        Token::Num(x) => Value::Num(x)
+    }
+    .labelled("value")
+    .map_with(|expr, e| (expr, e.span()))
+}
+
 fn num_expr_parser<'tokens, 'src: 'tokens, I>()
 -> impl Parser<'tokens, I, Spanned<NumExpr>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
     recursive(|expr| {
-        let val = select! {
-            Token::Num(x) => NumExpr::Value(Value::Num(x))
-        }
-        .labelled("value");
-
-        let atom = val.map_with(|expr, e| (expr, e.span())).or(expr
+        let val = single_val_parser().map(|(v, s)| (NumExpr::Value(v), s));
+        let atom = val.or(expr
             .clone()
             .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
 
@@ -282,21 +281,67 @@ fn eval_num_expr(expr: &Spanned<NumExpr>) -> Result<Value, Error> {
     })
 }
 
+fn eval_action(action: &Spanned<Action<'_>>) -> Result<Vec<MachineCode>, Error> {
+    let mut instrs: Vec<MachineCode> = vec![];
+    match &action.0 {
+        Action::RInstr { instr, reg1, reg2 } => {
+            let num1 = eval_num_expr(reg1)?.num(reg1.1)?;
+            let num2 = eval_num_expr(reg2)?.num(reg2.1)?;
+
+            if !(0..=15).contains(&num1) {
+                return Err(Error {
+                    msg: format!(
+                        "Register must be between 0 and 15, but got '{num1}'. Hint: `'{num1}' % 16`"
+                    ),
+                    span: reg1.1,
+                });
+            }
+
+            if !(0..=15).contains(&num2) {
+                return Err(Error {
+                    msg: format!(
+                        "Register must be between 0 and 15, but got '{num2}'. Hint: `'{num2}' % 16`"
+                    ),
+                    span: reg2.1,
+                });
+            }
+
+            // TODO: add message that this should never panic
+            let instruction = RInstruction::try_from(*instr).unwrap();
+            let opcode = instruction.opcode() as u16;
+
+            let binary_instruction = (opcode << 8) | ((num1 as u16) << 4) | (num2 as u16);
+            instrs.push(MachineCode(binary_instruction));
+        }
+    }
+    Ok(instrs)
+}
+
 fn action_parser<'tokens, 'src: 'tokens, I>()
 -> impl Parser<'tokens, I, Vec<Spanned<Action<'src>>>, extra::Err<Rich<'tokens, Token<'src>, Span>>>
 + Clone
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
-    let rtype = select! { Token::Instr(InstrType::RType, x) => x }.map(|s| Action::RInstr {
-        instr: s,
-        reg1: Register::Exact(1),
-        reg2: Register::Exact(2),
-    });
+    let expr = single_val_parser()
+        .map(|(v, s)| (NumExpr::Value(v), s))
+        .or(num_expr_parser().delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
+
+    let rtype = select! { Token::Instr(InstrType::RType, x) => x }
+        .then_ignore(just(Token::Ctrl("$")))
+        .then(expr.clone())
+        .then_ignore(just(Token::Ctrl("$")))
+        .then(expr)
+        .map(|((s, v1), v2)| Action::RInstr {
+            instr: s,
+            reg1: v1,
+            reg2: v2,
+        });
 
     let atom = rtype;
 
     atom.map_with(|expr, e| (expr, e.span()))
+        .then_ignore(just(Token::Ctrl(";")))
         .repeated()
         .collect()
 }
@@ -588,37 +633,32 @@ mod tests {
 
     #[test]
     fn test_rtype() {
-        let lex = lexer();
-
         let filename = "test_rtype";
-        let src = "add 3 4";
-        let tokens = lex.parse(src).into_output().unwrap();
+        let src = "add $3 $4;";
 
-        let act = action_parser();
-        let (spanned_actions, parse_errs) = act
-            .parse(
-                tokens
-                    .as_slice()
-                    .map((src.len()..src.len()).into(), |(t, s)| (t, s)),
-            )
-            .into_output_errors();
+        let machine = eval_action_simple(filename, src);
 
-        // build_report(src, filename, parse_errs);
+        assert_eq!(machine, vec![MachineCode(0b0000000000110100u16)])
+    }
 
-        let actions: Vec<_> = spanned_actions
-            .unwrap()
-            .into_iter()
-            .map(|(a, _)| a)
-            .collect();
+    #[test]
+    fn test_rtype_expr() {
+        let filename = "test_rtype";
+        let src = "add $(2 + 1) $4;";
 
-        assert_eq!(
-            actions,
-            vec![Action::RInstr {
-                instr: "add",
-                reg1: Register::Exact(3),
-                reg2: Register::Exact(4),
-            }]
-        )
+        let machine = eval_action_simple(filename, src);
+
+        assert_eq!(machine, vec![MachineCode(0b0000000000110100u16)])
+    }
+
+    #[test]
+    fn test_rtype_expr2() {
+        let filename = "test_rtype";
+        let src = "add $(2 + 1) $(2 * (1 + 2));";
+
+        let machine = eval_action_simple(filename, src);
+
+        assert_eq!(machine, vec![MachineCode(0b0000000000110110u16)])
     }
 
     #[test]
@@ -632,6 +672,32 @@ mod tests {
             eval_expr_simple("test expression", "2 * (2 + 3)"),
             Value::Num(10)
         )
+    }
+
+    fn eval_action_simple(name: &'static str, src: &'static str) -> Vec<MachineCode> {
+        let lex = lexer();
+
+        let tokens = lex.parse(src).into_output().unwrap();
+
+        let act = action_parser();
+        let (spanned_expr, parse_errs) = act
+            .parse(
+                tokens
+                    .as_slice()
+                    .map((src.len()..src.len()).into(), |(t, s)| (t, s)),
+            )
+            .into_output_errors();
+
+        build_report(src, name, parse_errs);
+
+        let expr = spanned_expr.unwrap();
+        expr.iter()
+            .map(|a| eval_action(a))
+            .collect::<Result<Vec<_>, Error>>()
+            .unwrap()
+            .into_iter()
+            .flatten()
+            .collect::<Vec<MachineCode>>()
     }
 
     fn eval_expr_simple(name: &'static str, src: &'static str) -> Value {
