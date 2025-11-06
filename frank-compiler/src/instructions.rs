@@ -1,5 +1,4 @@
 use enum_discriminant::discriminant;
-use strum_macros::EnumCount;
 
 #[discriminant(u8)]
 #[derive(Debug)]
@@ -36,6 +35,7 @@ pub enum IInstruction {
 #[discriminant(u16)]
 pub enum NInstruction {
     Nop = 0b0000111000000000u16,
+    Halt = 0b1111111100000000u16,
 }
 
 impl RInstruction {

@@ -1,9 +1,14 @@
 use core::fmt;
-use std::arch::x86_64;
+use std::{arch::x86_64, collections::HashMap};
 
 use anyhow::Result;
 use ariadne::{Color, Label, Report, ReportKind, Source, sources};
-use chumsky::{extra::Err, input::ValueInput, prelude::*, text::Char};
+use chumsky::{
+    extra::Err,
+    input::{Emitter, ValueInput},
+    prelude::*,
+    text::Char,
+};
 
 use crate::instructions::{IInstruction, RInstruction};
 
@@ -155,14 +160,13 @@ impl From<MachineCode> for u16 {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-struct Argument<'src> {
-    name: &'src str,
-    arg_type: &'src str,
+struct Top<'src> {
+    functions: HashMap<&'src str, Function<'src>>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 struct Function<'src> {
-    args: Vec<Argument<'src>>,
+    args: Vec<&'src str>,
     span: Span,
     out: Vec<&'src str>,
     body: Vec<Spanned<Action<'src>>>,
@@ -198,6 +202,7 @@ enum Value {
 
 #[derive(Clone, Debug, PartialEq)]
 enum NumExpr {
+    Error,
     Value(Value),
     Binary(Box<Spanned<Self>>, BinaryOp, Box<Spanned<Self>>),
     Neg(Box<Spanned<Self>>),
@@ -416,6 +421,60 @@ where
         .then_ignore(just(Token::Ctrl(";")))
         .repeated()
         .collect()
+}
+
+fn top_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, Top<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+{
+    // Token::Ident
+    let ident = select! { Token::Ident(ident) => ident };
+
+    // List of Token::Ident
+    let args = ident
+        .separated_by(just(Token::Ctrl(",")))
+        .allow_trailing()
+        .collect()
+        .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))
+        .labelled("function args");
+
+    let func = just(Token::Fn)
+        .ignore_then(
+            ident
+                .map_with(|name, e| (name, e.span()))
+                .labelled("function name"),
+        )
+        .then(args)
+        .map_with(|start, e| (start, e.span()))
+        .then(action_parser().delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))))
+        .map(|(((name, args), span), body)| {
+            (
+                name,
+                Function {
+                    args,
+                    span,
+                    out: vec![],
+                    body,
+                },
+            )
+        })
+        .labelled("function");
+
+    func.repeated()
+        .collect::<Vec<_>>()
+        .validate(|fs, _, emitter| {
+            let mut funcs = HashMap::new();
+            for ((name, name_span), f) in fs {
+                if funcs.insert(name, f).is_some() {
+                    emitter.emit(Rich::custom(
+                        name_span,
+                        format!("Function {name} already exists"),
+                    ));
+                }
+            }
+            Top { functions: funcs }
+        })
 }
 
 pub fn assemble(filename: String, src: String) -> Option<Vec<MachineCode>> {
