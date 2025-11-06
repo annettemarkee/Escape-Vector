@@ -25,10 +25,10 @@ Lab Test Steps:
 //      load dst, addr
 
 // Load data from memory into the regfile
-addi $4 0x100;  // Address to memory location of r0 is stord in r4
-addi $5 0x101;  // Address to memory location of r1 is stord in r5
-addi $5 0x102;  // Address to mem    loc      of r2 is        in r6
-addi $6 0x103;  // Address to mem    loc      of r3 is        in r7
+addi $4 0xC8;  // Address to memory location of r0 is stord in r4
+addi $5 0xC9;  // Address to memory location of r1 is stord in r5
+addi $5 0xCA;  // Address to mem    loc      of r2 is        in r6
+addi $6 0xCB;  // Address to mem    loc      of r3 is        in r7
 
 //                                                  | Reg | Dec | Hex (Disp)
 //                                                  ------------------------
