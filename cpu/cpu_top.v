@@ -10,7 +10,6 @@ module cpu_top (
     output [15:0] memory_port_a_address,
     output        memory_port_a_enable,
 
-
     output [23:0] register_debug_data, // lsbs of 6 registers for debugging
     output [15:0] current_pc // for debugging (erm actually we need this for memory addressing now)
 
@@ -41,13 +40,12 @@ module cpu_top (
     wire[15:0] instruction_register_output;
 
 
-    //reg dummy_mem_port_in = 0;
     assign memory_port_a_in = r_source_data; // write data to memory from cpu
 
     driver_fsm driver_instance (
         .clock(clock),
         .reset(reset),
-        .instruction(memory_port_a_out), // TODO: get from instruction register
+        .instruction(memory_port_a_out), // not from instruction reg, very important
 
         .pc_enable(pc_increment_enable),
         .regbank_enable(regbank_enable),
@@ -58,7 +56,6 @@ module cpu_top (
     );
 
     // Instruction Register ======================================================================
-
     register instruction_register(
         .D_in(memory_port_a_out),
         .wEnable(ir_capture_enable),
@@ -69,9 +66,8 @@ module cpu_top (
 
     // PC ======================================================================
 
-    wire [15:0] program_counter_next_pc_offset;
-    //wire [15:0] current_pc;
-
+    // Todo, jumps
+    // wire [15:0] program_counter_next_pc_offset;
 
     // TODO: Repalce this with a mux so we can do load/store operations
     //assign memory_port_a_address = current_pc;
@@ -106,8 +102,8 @@ module cpu_top (
     // mux for store instructions to write to memory vs cpu writes
     mux2_1 store_mux(
         .sel(store_selector), // TODO: wire from cpu fsm
-        .a(r_dest_data), // from cpu
-        .b(the_current_pc), // from reg for store instructions
+        .a(the_current_pc), // from cpu
+        .b(r_dest_data), // from reg for store instructions
         .out(memory_port_a_address)
     );
 

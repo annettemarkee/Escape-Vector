@@ -23,7 +23,7 @@ module driver_fsm (
     localparam S1_DECODE    = 4'h1;
     localparam S2_RTYPE_EXEC_WB = 4'h2;
     localparam S3_STORE_EXEX = 4'h3;
-	 
+
     // Next state logic
     always @(posedge clock) begin
         if (reset) begin
@@ -38,15 +38,14 @@ module driver_fsm (
             // an r-type instruction. This should in theory be broken out to be
             // a parameterised list of which top-4 opcode bits mean r-type
             S1_DECODE: begin
-            if(instruction == OP_STOR) begin
-                state <= S3_STORE_EXEX;
-            end else if (instruction == OP_LOAD) begin
-                state <= S2_RTYPE_EXEC_WB;
-            end else begin
-                state <= S2_RTYPE_EXEC_WB;
+                if(instruction == OP_STOR) begin
+                    state <= S3_STORE_EXEX;
+                end else if (instruction == OP_LOAD) begin
+                    state <= S2_RTYPE_EXEC_WB; // TODO: not real yet
+                end else begin
+                    state <= S2_RTYPE_EXEC_WB;
+                end
             end
-            end
-            
 
             S2_RTYPE_EXEC_WB: state <= S0_FETCH;
 
@@ -71,16 +70,16 @@ module driver_fsm (
                 store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
-
             end
+
             S1_DECODE: begin
                 pc_enable <= 1'b0;
                 ir_enable <= 1'b1;
                 store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
-
             end
+
             S2_RTYPE_EXEC_WB: begin
                 pc_enable <= 1'b1;
                 ir_enable <= 1'b0;

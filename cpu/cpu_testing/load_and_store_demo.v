@@ -50,17 +50,16 @@ module load_and_store_demo (
     wire [15:0] pc_debug_data;
 
     // Instantiate memory
-
     dual_port_ram ram_internal (
-    .data_in_a(data_in_a),
-    .data_in_b(data_in_b),
-    .addr_a(addr_a),
-    .addr_b(addr_b),
-    .we_a(write_enable_a),
-    .we_b(write_enable_b),
-    .clk(advance_inverted),
-    .data_out_a(data_out_a),
-    .data_out_b(data_out_b)
+        .data_in_a(data_in_a),
+        .data_in_b(data_in_b),
+        .addr_a(addr_a),
+        .addr_b(addr_b),
+        .we_a(write_enable_a),
+        .we_b(write_enable_b),
+        .clk(advance_inverted),
+        .data_out_a(data_out_a),
+        .data_out_b(data_out_b)
     );
 
     // Instantiate CPU
@@ -94,7 +93,7 @@ module load_and_store_demo (
     // r0: 0xC8;
     // r1: 0xC9;
     // r2: 0xCA;
-    // r3: 0xCB;  
+    // r3: 0xCB;
     // make sure to convert to verilog hex format! h'C8 etc
     bch_to_sev_seg seg_decoder_register_0 (
         .bch(register_debug_data[3:0]),
