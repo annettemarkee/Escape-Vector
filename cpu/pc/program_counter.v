@@ -30,18 +30,23 @@ module program_counter (
     // TODO: instantiate real adder
 
     // Adder for pc
+    // // THIGNS HAVE CHANGED DONT TRUST THIS
     // adder16 pc_plus_one (
     //     .a(pc_out),
     //     .b(16'd1),
+    // // THIGNS HAVE CHANGED DONT TRUST THIS
     //     .sum(pc_adder_to_mux),
     // );
 
     // adder16 pc_plus_k (
+    // // THIGNS HAVE CHANGED DONT TRUST THIS
     //     .a(pc_adder),
     //     .b(),
     //     .sum(pc_plus_k_to_mux),
+    // // THIGNS HAVE CHANGED DONT TRUST THIS
     // );
 
+    // // THIGNS HAVE CHANGED DONT TRUST THIS
     // mux2_1 pc_mux_one(
     //     .a(pc_adder_to_mux),
     //     .b(pc_plus_k_to_mux),

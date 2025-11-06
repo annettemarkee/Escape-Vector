@@ -50,17 +50,16 @@ module reg_to_reg_demo (
     wire [15:0] pc_debug_data;
 
     // Instantiate memory
-
     dual_port_ram ram_internal (
-    .data_in_a(data_in_a),
-    .data_in_b(data_in_b),
-    .addr_a(addr_a),
-    .addr_b(addr_b),
-    .we_a(write_enable_a),
-    .we_b(write_enable_b),
-    .clk(advance_inverted),
-    .data_out_a(data_out_a),
-    .data_out_b(data_out_b)
+        .data_in_a(data_in_a),
+        .data_in_b(data_in_b),
+        .addr_a(addr_a),
+        .addr_b(addr_b),
+        .we_a(write_enable_a),
+        .we_b(write_enable_b),
+        .clk(advance_inverted),
+        .data_out_a(data_out_a),
+        .data_out_b(data_out_b)
     );
 
     // Instantiate CPU

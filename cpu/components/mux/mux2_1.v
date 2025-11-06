@@ -1,6 +1,6 @@
 module mux2_1 (
-    input wire a,
-    input wire b,
+    input wire in0,
+    input wire in1,
     input wire sel,
     output reg out
 );

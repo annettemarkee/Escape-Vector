@@ -38,9 +38,10 @@ module driver_fsm (
             // an r-type instruction. This should in theory be broken out to be
             // a parameterised list of which top-4 opcode bits mean r-type
             S1_DECODE: begin
-                if(instruction == OP_STOR) begin
+                // compare the 12b opcode with the parameter
+                if (instruction[15:4] == OP_STOR) begin
                     state <= S3_STORE_EXEX;
-                end else if (instruction == OP_LOAD) begin
+                end else if (instruction[15:4] == OP_LOAD) begin
                     state <= S2_RTYPE_EXEC_WB; // TODO: not real yet
                 end else begin
                     state <= S2_RTYPE_EXEC_WB;
@@ -62,7 +63,7 @@ module driver_fsm (
     );
 
     // outputs based on state
-    always @(state, reg_array_to_r_type_wb_enable) begin
+    always @(state) begin
         case (state)
             S0_FETCH: begin
                 pc_enable <= 1'b0;

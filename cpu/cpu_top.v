@@ -35,7 +35,6 @@ module cpu_top (
     wire [15:0] regbank_enable;
     wire [15:0] r_dest_data;
     wire [15:0] r_source_data;
-    wire [15:0] the_current_pc;
 
     wire[15:0] instruction_register_output;
 
@@ -70,7 +69,6 @@ module cpu_top (
     // wire [15:0] program_counter_next_pc_offset;
 
     // TODO: Repalce this with a mux so we can do load/store operations
-    //assign memory_port_a_address = current_pc;
 
     program_counter pc_instance (
         .clock(clock),
@@ -100,10 +98,10 @@ module cpu_top (
     // MEMORY INTERFACE ========================================================
 
     // mux for store instructions to write to memory vs cpu writes
-    mux2_1 store_mux(
+    mux2_16 store_mux(
         .sel(store_selector), // TODO: wire from cpu fsm
-        .a(the_current_pc), // from cpu
-        .b(r_dest_data), // from reg for store instructions
+        .in0(current_pc), // from cpu
+        .in1(r_dest_data), // from reg for store instructions
         .out(memory_port_a_address)
     );
 

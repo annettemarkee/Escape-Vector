@@ -1,6 +1,6 @@
 module mux2_16 (
     input [15:0] in0,
-    in1,
+    input [15:0] in1,
     input sel,
     output reg [15:0] out
 );
