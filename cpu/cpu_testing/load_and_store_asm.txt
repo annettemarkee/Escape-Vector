@@ -12,7 +12,7 @@ Test Objective:
 Lab Test Steps:
     1. Load data from memory into the regfile
     2. Perform a series of arithmetic and logical operations (set flags)
-    3. stor the result in memory
+    3. Store the result in memory
     4. Reload the result from memory into the regfile
     5. Perform arithmetic to set flags again
     6. [WEEK 3]
@@ -24,29 +24,29 @@ Lab Test Steps:
 //      addi dst, imm
 //      load dst, addr
 
-// Store the data we want into memory
 
+// 1. Load data from memory into the regfile
 
-// Load data from memory into the regfile
-addi $4 0xC8;  // Address to memory location of r0 is stored in r4
-addi $5 0xC9;  // Address to memory location of r1 is stored in r5
-addi $6 0xCA;  // Address to mem    loc      of r2 is        in r6
-addi $7 0xCB;  // Address to mem    loc      of r3 is        in r7
+// Initialize memory addresses
+addi $4 0xC8;           // R4 holds memory address R0 data goes into
+addi $5 0xC9;           // R5 holds memory address R1 data goes into
+addi $6 0xCA;           // R6 holds memory address R2 data goes into
+addi $7 0xCB;           // R7 holds memory address R3 data goes into
 
-//                                                  | Reg | Dec | Hex (Disp)
-//                                                  ------------------------
-load $0 $4;     //                                  | r0  |  0  | 0
-load $1 $5;     //                                  | r1  |  2  | 2
-load $2 $6;     //                                  | r2  |  4  | 4
-load $3 $7;     //                                  | r3  | 10  | A
+//                                                 | Reg | Dec | Hex (Disp)
+// Load data from those addresses                  ------------------------
+load $0 $4;     //                                 | r0  |  0  | 0
+load $1 $5;     //                                 | r1  |  2  | 2
+load $2 $6;     //                                 | r2  |  4  | 4
+load $3 $7;     //                                 | r3  | 10  | A
 
-// Perform reg-to-reg operations
+// 2. Perform reg-to-reg operations
 addu $1 $2;             // r1 = r1 + r2  = 2 + 4   | r1  |  6  | 6
 add $0 $1;              // r0 = r0 + r1  = 0 + 6   | r0  |  6  | 6
 add $3 $2;              // r3 = r3 + r2  = 10 + 4  | r3  | 14  | E
 add $2 $2;              // r2 = r2 + r2  = 4 + 4   | r2  |  8  | 8
 
-// store results in memory
+// 3. Store results in memory
 stor $0 $4;
 stor $1 $5;
 stor $2 $6;
@@ -58,19 +58,19 @@ sub $1 $1;              //                         | r1  |  0 | 0
 sub $2 $2;              //                         | r2  |  0 | 0
 sub $3 $3;              //                         | r3  |  0 | 0
 
-// Load memory values
+// 4. Load memory values back into regfile
 load $0 $4;             //                         | r0  |  6 | 6
 load $1 $5;             //                         | r1  |  6 | 6
 load $2 $6;             //                         | r2  |  8 | 8
 load $3 $7;             //                         | r3  | 14 | E
 
-// Perform more reg-to-reg operations
+// 5. Perform more reg-to-reg operations
 sub $2 $0;              // r2 = r2 - r0 = 8 - 6    | r2  |  2 | 2
 xor $1 $2;              // r1 = r1 ^ r2 = 6 ^ 2    | r1  |  4 | 4
 xor $3 $2;              // r3 = r3 ^ r2 = 14 ^ 2   | r3  | 12 | C
 add $0 $1;              // r0 = r0 + r1 = 6 + 4    | r0  | 10 | A
 
-// Write into memory one more time
+// 7. Write into memory one more time
 stor $0 $4;
 stor $1 $5;
 stor $2 $6;
