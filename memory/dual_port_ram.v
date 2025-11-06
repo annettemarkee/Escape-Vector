@@ -29,7 +29,7 @@ module dual_port_ram #(
     assign real_addr_b = addr_b & 8'hFF;
 
     initial begin
-        $readmemb("reg_to_reg_asm.bin", ram);
+        $readmemb("load_and_store_asm.bin", ram);
     end
 
 
