@@ -16,6 +16,8 @@ pub enum RInstruction {
     Not = 0b00001011u8,
     Lsh = 0b00001100u8,
     Ash = 0b00001101u8,
+    Load = 0b00000111u8,
+    Store = 0b00001111u8,
 }
 
 #[discriminant(u8)]
@@ -65,6 +67,8 @@ impl TryFrom<&str> for RInstruction {
             "not" => Ok(RInstruction::Not),
             "lsh" => Ok(RInstruction::Lsh),
             "ash" => Ok(RInstruction::Ash),
+            "load" => Ok(RInstruction::Load),
+            "stor" => Ok(RInstruction::Store),
             _ => Err(anyhow::anyhow!("No instruction named: '{}'", value)),
         }
     }
@@ -80,6 +84,9 @@ impl TryFrom<&str> for IInstruction {
             "addci" => Ok(IInstruction::Addci),
             "addcui" => Ok(IInstruction::Addcui),
             "subi" => Ok(IInstruction::Subi),
+            "cmpi" => Ok(IInstruction::Cmpi),
+            "lshi" => Ok(IInstruction::Lshi),
+            "ashi" => Ok(IInstruction::Ashi),
             _ => Err(anyhow::anyhow!("No instruction name: '{}'", value)),
         }
     }

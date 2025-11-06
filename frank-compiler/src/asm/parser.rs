@@ -2,7 +2,7 @@ use core::fmt;
 use std::arch::x86_64;
 
 use anyhow::Result;
-use ariadne::{Color, Label, Report, ReportKind, Source};
+use ariadne::{Color, Label, Report, ReportKind, Source, sources};
 use chumsky::{extra::Err, input::ValueInput, prelude::*, text::Char};
 
 use crate::instructions::{IInstruction, RInstruction};
@@ -100,9 +100,8 @@ fn lexer<'src>()
         .map(Token::Op);
 
     let ident = text::ascii::ident().map(|ident: &str| match ident {
-        "add" | "addu" | "addcu" | "sub" | "cmp" | "and" | "or" | "xor" | "not" | "lsh" | "ash" => {
-            Token::Instr(InstrType::RType, ident)
-        }
+        "add" | "addu" | "addcu" | "sub" | "cmp" | "and" | "or" | "xor" | "not" | "lsh" | "ash"
+        | "load" | "stor" => Token::Instr(InstrType::RType, ident),
         "addi" | "addui" | "addci" | "addcui" | "subi" | "cmpi" | "lshi" | "rshi" => {
             Token::Instr(InstrType::IType, ident)
         }
@@ -147,7 +146,13 @@ fn lexer<'src>()
 }
 
 #[derive(Clone, Debug, PartialEq)]
-struct MachineCode(u16);
+pub struct MachineCode(u16);
+
+impl From<MachineCode> for u16 {
+    fn from(value: MachineCode) -> Self {
+        value.0
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 struct Argument<'src> {
@@ -411,6 +416,63 @@ where
         .then_ignore(just(Token::Ctrl(";")))
         .repeated()
         .collect()
+}
+
+pub fn assemble(filename: String, src: String) -> Option<Vec<MachineCode>> {
+    let lex = lexer();
+
+    let (tokens, mut errs) = lex.parse(&src).into_output_errors();
+
+    let (parse_errs, code) = if let Some(tokens) = &tokens {
+        let (ast, parse_errs) = action_parser()
+            .parse(
+                tokens
+                    .as_slice()
+                    .map((src.len()..src.len()).into(), |(t, s)| (t, s)),
+            )
+            .into_output_errors();
+        if let Some(res) = ast.filter(|_| parse_errs.len() + errs.len() == 0) {
+            let code: Vec<_> = res
+                .iter()
+                .map(|a| eval_action(a))
+                .collect::<Result<Vec<_>, Error>>()
+                .unwrap()
+                .into_iter()
+                .flatten()
+                .collect::<Vec<MachineCode>>();
+            (parse_errs, Some(code))
+        } else {
+            (parse_errs, None)
+        }
+    } else {
+        (vec![], None)
+    };
+    errs.into_iter()
+        .map(|e| e.map_token(|c| c.to_string()))
+        .chain(
+            parse_errs
+                .into_iter()
+                .map(|e| e.map_token(|tok| tok.to_string())),
+        )
+        .for_each(|e| {
+            Report::build(ReportKind::Error, (filename.clone(), e.span().into_range()))
+                .with_config(ariadne::Config::new().with_index_type(ariadne::IndexType::Byte))
+                .with_message(e.to_string())
+                .with_label(
+                    Label::new((filename.clone(), e.span().into_range()))
+                        .with_message(e.reason().to_string())
+                        .with_color(Color::Red),
+                )
+                .with_labels(e.contexts().map(|(label, span)| {
+                    Label::new((filename.clone(), span.into_range()))
+                        .with_message(format!("while parsing this {label}"))
+                        .with_color(Color::Yellow)
+                }))
+                .finish()
+                .print(sources([(filename.clone(), src.clone())]))
+                .unwrap()
+        });
+    code
 }
 
 #[cfg(test)]
