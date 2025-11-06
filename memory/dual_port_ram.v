@@ -31,7 +31,7 @@ module dual_port_ram #(
     initial begin
         // Load program into memory
         // $readmemb("reg_to_reg_asm.bin", ram);
-        $readmemb("load_and_store_asm.bin", ram);
+        $readmemb("./load_and_store_asm.bin", ram);
 
         // Store initial data into memory
         ram['hC8] = 'h0;
