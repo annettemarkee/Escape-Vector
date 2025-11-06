@@ -12,7 +12,10 @@ module alu_datapath (
     input [11:0] twelve_bit_opcode,
 
     input [15:0] regbank_enable,  // selector bits for what register(s) to write to
-    input flags_write_enable,  // controls if the alu's flags output is written to flags register
+    input flags_write_enable,  // controls if the alu's flags output is written to flags registe
+
+    output [15:0] r_dest_data,
+    output [15:0] r_source_data,
 
     output [23:0] register_debug_data
 
@@ -30,6 +33,10 @@ module alu_datapath (
     // Debug readout, first four bits of the first 6 registers
     //wire register_debug_data;
     assign register_debug_data = {r5[3:0], r4[3:0], r3[3:0], r2[3:0], r1[3:0], r0[3:0]};
+
+    // assign the output from our mux's to send to memory
+    assign r_dest_data = alu_bus_b;
+    assign r_source_data = alu_bus_a;
 
     // Instantiate regbank
     regbank regbank0 (

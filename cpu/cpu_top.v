@@ -10,8 +10,9 @@ module cpu_top (
     output [15:0] memory_port_a_address,
     output        memory_port_a_enable,
 
-    output [23:0] register_debug_data, // lsbs of 6 registers for debugging
-    output [15:0] current_pc // for debugging
+
+    //output [23:0] register_debug_data, // lsbs of 6 registers for debugging
+    output [15:0] current_pc // for debugging (erm actually we need this for memory addressing now)
 
 );
 
@@ -31,23 +32,40 @@ module cpu_top (
     wire pc_increment_enable;
     wire flags_write_enable;
     wire ir_capture_enable;
+    wire store_selector;
     wire [15:0] regbank_enable;
+    wire [15:0] r_dest_data;
+    wire [15:0] r_source_data;
+    wire [15:0] the_current_pc;
 
-    reg dummy_mem_port_in = 0;
-    assign memory_port_a_in = dummy_mem_port_in;
+    wire[15:0] instruction_register_output;
+
+
+    //reg dummy_mem_port_in = 0;
+    assign memory_port_a_in = r_source_data; // write data to memory from cpu
 
     driver_fsm driver_instance (
         .clock(clock),
         .reset(reset),
-        .instruction(memory_port_a_out), // TODO: get from instruction register
+        .instruction(instruction_register_output), // TODO: get from instruction register
 
         .pc_enable(pc_increment_enable),
         .regbank_enable(regbank_enable),
 
         .flags_enable(flags_write_enable),
-        .ir_enable(ir_capture_enable)
+        .ir_enable(ir_capture_enable),
+        .store_selector_control(store_selector)
     );
 
+    // Instruction Register ======================================================================
+
+    register instruction_register(
+        .D_in(memory_port_a_out),
+        .wEnable(ir_capture_enable),
+        .reset(reset),
+        .clk(clock),
+        .r(instruction_register_output)
+    );
 
     // PC ======================================================================
 
@@ -56,7 +74,7 @@ module cpu_top (
 
 
     // TODO: Repalce this with a mux so we can do load/store operations
-    assign memory_port_a_address = current_pc;
+    //assign memory_port_a_address = current_pc;
 
     program_counter pc_instance (
         .clock(clock),
@@ -71,13 +89,26 @@ module cpu_top (
     alu_datapath alu_instance (
         .clk(clock),
         .reset(reset),
-        .twelve_bit_opcode(memory_port_a_out[15:4]),  // 12b opcode (our format for the alu)
-        .mux_a_selector(memory_port_a_out[3:0]), // selector bits for what registers to pass to the alu
-        .mux_b_selector(memory_port_a_out[7:4]),
+        .twelve_bit_opcode(instruction_register_output[15:4]),  // 12b opcode (our format for the alu)
+        .mux_a_selector(instruction_register_output[3:0]), // selector bits for what registers to pass to the alu
+        .mux_b_selector(instruction_register_output[7:4]),
         .regbank_enable(regbank_enable),
         .flags_write_enable(flags_write_enable),
 
+        .r_dest_data(r_dest_data),
+        .r_source_data(r_source_data),
+
         .register_debug_data(register_debug_data)
+    );
+
+    // MEMORY INTERFACE ========================================================
+
+    // mux for store instructions to write to memory vs cpu writes
+    mux2_1 store_mux(
+        .sel(store_selector), // TODO: wire from cpu fsm
+        .a(r_dest_data), // from cpu
+        .b(the_current_pc), // from reg for store instructions
+        .out(memory_port_a_address)
     );
 
 

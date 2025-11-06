@@ -9,6 +9,7 @@ module driver_fsm (
     // Controll to tell the pc_enable it should increment this clock edge
     output reg pc_enable,
     output reg [15:0] regbank_enable,
+    output reg store_selector_control,
     output reg flags_enable,
 
     // output to tell the instruction register it should caputre this clock edge
@@ -19,6 +20,7 @@ module driver_fsm (
     localparam S0_FETCH     = 4'h0;
     localparam S1_DECODE    = 4'h1;
     localparam S2_RTYPE_EXEC_WB = 4'h2;
+    localparam S3_STORE_EXEX = 4'h3;
 
 	 assign ir_enable = 0;
 	 
@@ -55,20 +57,31 @@ module driver_fsm (
         case (state)
             S0_FETCH: begin
                 pc_enable <= 1'b0;
+                store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
 
             end
             S1_DECODE: begin
                 pc_enable <= 1'b0;
+                store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
 
             end
             S2_RTYPE_EXEC_WB: begin
                 pc_enable <= 1'b1;
+                store_selector_control <= 1'b0;
                 regbank_enable <= reg_array_to_r_type_wb_enable;
                 flags_enable <= 1;
+
+            end
+
+            S3_STORE_EXEX: begin
+                pc_enable <= 1'b1;
+                store_selector_control <= 1'b1;
+                regbank_enable <= reg_array_to_r_type_wb_enable;
+                flags_enable <= 0;
 
             end
 
