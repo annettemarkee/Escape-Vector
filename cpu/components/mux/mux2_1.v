@@ -6,8 +6,8 @@ module mux2_1 (
 );
     always @(*) begin
         case (sel)
-            1'b0: out = a;
-            1'b1: out = b;
+            1'b0: out = in0;
+            1'b1: out = in1;
         endcase
     end
 endmodule

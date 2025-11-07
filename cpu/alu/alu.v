@@ -1,6 +1,6 @@
 module alu (
-    A,
-    B,
+    A_in,
+    B_in,
     C,
     Opcode,
     Flags,
@@ -9,11 +9,15 @@ module alu (
 
     `include "../constants.vinc"
 
-    input [15:0] A, B;
+    input [15:0] A_in, B_in;
+    wire [15:0] A, B;
     input [0:0] Cin;
     input [11:0] Opcode;
     output reg [15:0] C;
     output reg [15:0] Flags;
+
+    assign A = B_in;
+    assign B = A_in;
 
     // temp variable for arithmetic
     reg [11:0] instruction;

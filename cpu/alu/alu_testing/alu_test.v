@@ -16,8 +16,8 @@ module alu_test ();
 
     // Instantiate ALU for testing
     alu uut0 (
-        .A(A),
-        .B(B),
+        .A_in(A),
+        .B_in(B),
         .C(C),
         .Opcode(Opcode),
         .Flags(Flags),

@@ -75,8 +75,8 @@ module alu_datapath (
 
     // Alu, actually does calculations
     alu alu_0 (
-        .A(alu_bus_a),  // get A from muxA
-        .B(alu_bus_b),  // get B from muxB
+        .A_in(alu_bus_a),  // get A from muxA
+        .B_in(alu_bus_b),  // get B from muxB
         .Cin(current_flags[0]),  // extract carry bit from flags reg
         .Opcode(twelve_bit_opcode),  // bit extract opcode from the 12b opcode format
         .C(write_bus),  // output of alu goes on the bus back to reg
