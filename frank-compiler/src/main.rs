@@ -7,7 +7,7 @@ use std::{
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 
-use crate::asm::parser::assemble;
+use crate::asm::assemble;
 
 mod asm;
 mod instructions;
