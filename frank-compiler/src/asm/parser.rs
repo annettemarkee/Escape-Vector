@@ -9,9 +9,31 @@ use crate::asm::{
     lexer::{InstrType, Token},
 };
 
+enum TopExpr<'src> {
+    Func(Spanned<&'src str>, Function<'src>),
+    ManualStore(ManualStore),
+    AutomaticStore(AutomaticStore<'src>),
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Top<'src> {
     functions: HashMap<&'src str, Function<'src>>,
+    manual_stores: Vec<ManualStore>,
+    automatic_stores: Vec<AutomaticStore<'src>>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct ManualStore {
+    pub(super) name: Spanned<NumExpr>,
+    pub(super) contents: Vec<Spanned<NumExpr>>,
+    pub(super) span: Span,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct AutomaticStore<'src> {
+    pub(super) name: Spanned<&'src str>,
+    pub(super) contents: Vec<Spanned<NumExpr>>,
+    pub(super) span: Span,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -181,8 +203,8 @@ where
         .collect()
 }
 
-fn top_parser<'tokens, 'src: 'tokens, I>()
--> impl Parser<'tokens, I, Top<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+fn function_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, TopExpr<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
@@ -197,7 +219,7 @@ where
         .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))
         .labelled("function args");
 
-    let func = just(Token::Fn)
+    just(Token::Fn)
         .ignore_then(
             ident
                 .map_with(|name, e| (name, e.span()))
@@ -207,7 +229,7 @@ where
         .map_with(|start, e| (start, e.span()))
         .then(action_parser().delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))))
         .map(|(((name, args), span), body)| {
-            (
+            TopExpr::Func(
                 name,
                 Function {
                     args,
@@ -217,20 +239,110 @@ where
                 },
             )
         })
-        .labelled("function");
+        .labelled("function")
+}
 
-    func.repeated()
+fn manual_store_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, TopExpr<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+{
+    let num = num_expr_parser();
+
+    let list = num
+        .clone()
+        .separated_by(just(Token::Ctrl(",")))
+        .allow_trailing()
+        .collect()
+        .delimited_by(just(Token::Ctrl("[")), just(Token::Ctrl("]")))
+        .labelled("memory contents");
+
+    just(Token::Store)
+        .ignore_then(num)
+        .then(list)
+        .map_with(|start, e| (start, e.span()))
+        .map(|((name, contents), span)| {
+            TopExpr::ManualStore(ManualStore {
+                name,
+                contents,
+                span,
+            })
+        })
+        .labelled("memory store")
+}
+
+fn automatic_store_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, TopExpr<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+{
+    let ident = select! { Token::Ident(ident) => ident };
+
+    let num = num_expr_parser();
+
+    let list = num
+        .separated_by(just(Token::Ctrl(",")))
+        .allow_trailing()
+        .collect()
+        .delimited_by(just(Token::Ctrl("[")), just(Token::Ctrl("]")))
+        .labelled("memory contents");
+
+    just(Token::Store)
+        .ignore_then(ident)
+        .map_with(|n, e| (n, e.span()))
+        .then(list)
+        .map_with(|start, e| (start, e.span()))
+        .map(|((name, contents), span)| {
+            TopExpr::AutomaticStore(AutomaticStore {
+                name,
+                contents,
+                span,
+            })
+        })
+        .labelled("memory store")
+}
+
+fn top_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, Top<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+{
+    choice((function_parser(), manual_store_parser()))
+        .repeated()
         .collect::<Vec<_>>()
         .validate(|fs, _, emitter| {
-            let mut funcs = HashMap::new();
-            for ((name, name_span), f) in fs {
-                if funcs.insert(name, f).is_some() {
-                    emitter.emit(Rich::custom(
-                        name_span,
-                        format!("Function {name} already exists"),
-                    ));
+            let mut functions = HashMap::new();
+            let mut manual_stores = Vec::new();
+            let mut automatic_stores = HashMap::new();
+
+            for expr in fs {
+                match expr {
+                    TopExpr::Func(name, func) => {
+                        if functions.insert(name.0, func).is_some() {
+                            emitter.emit(Rich::custom(
+                                name.1,
+                                format!("Function '{}' already exists", name.0),
+                            ));
+                        }
+                    }
+                    TopExpr::ManualStore(s) => {
+                        manual_stores.push(s);
+                    }
+                    TopExpr::AutomaticStore(s) => {
+                        let name = s.name;
+                        if automatic_stores.insert(s.name.0, s).is_some() {
+                            emitter.emit(Rich::custom(
+                                name.1,
+                                format!("Store with identifier '{}' already exists", name.0),
+                            ));
+                        }
+                    }
                 }
             }
-            Top { functions: funcs }
+            Top {
+                functions,
+                manual_stores,
+                automatic_stores: automatic_stores.into_values().collect(),
+            }
         })
 }

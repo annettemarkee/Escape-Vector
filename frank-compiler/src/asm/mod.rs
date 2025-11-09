@@ -1,5 +1,6 @@
 mod eval;
 mod lexer;
+mod linker;
 mod parser;
 
 mod _export {

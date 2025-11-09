@@ -16,7 +16,6 @@ pub(super) enum Token<'src> {
     Ctrl(&'src str),
     Num(i64),
     Ident(&'src str),
-    Type(&'src str),
     Instr(InstrType, &'src str),
     Inline,
     Macro,
@@ -26,6 +25,7 @@ pub(super) enum Token<'src> {
     Set,
     If,
     Else,
+    Store,
 }
 
 impl fmt::Display for Token<'_> {
@@ -36,7 +36,6 @@ impl fmt::Display for Token<'_> {
             Token::Num(x) => write!(f, "{x}"),
             Token::Ident(x) => write!(f, "{x}"),
             Token::Instr(_, x) => write!(f, "{x}"),
-            Token::Type(x) => write!(f, "{x}"),
             Token::Inline => write!(f, "inline"),
             Token::Macro => write!(f, "macro"),
             Token::Fn => write!(f, "fn"),
@@ -45,6 +44,7 @@ impl fmt::Display for Token<'_> {
             Token::Set => write!(f, "set"),
             Token::If => write!(f, "if"),
             Token::Else => write!(f, "else"),
+            Token::Store => write!(f, "store"),
         }
     }
 }
@@ -92,7 +92,6 @@ pub(super) fn lexer<'src>()
         "addi" | "addui" | "addci" | "addcui" | "subi" | "cmpi" | "lshi" | "rshi" => {
             Token::Instr(InstrType::IType, ident)
         }
-        "reg" | "int" => Token::Type(ident),
         "if" => Token::If,
         "else" => Token::Else,
         "macro" => Token::Macro,
@@ -101,6 +100,7 @@ pub(super) fn lexer<'src>()
         "const" => Token::Const,
         "let" => Token::Let,
         "set" => Token::Set,
+        "store" => Token::Store,
         _ => Token::Ident(ident),
     });
 

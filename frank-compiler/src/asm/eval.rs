@@ -14,7 +14,7 @@ use crate::{
     asm::{
         Error, Spanned,
         lexer::{InstrType, Token, lexer},
-        parser::{Action, BinaryOp, NumExpr, Value, action_parser},
+        parser::{Action, BinaryOp, NumExpr, Top, Value, action_parser},
     },
     instructions::{IInstruction, RInstruction},
 };
@@ -118,6 +118,8 @@ fn eval_action(action: &Spanned<Action<'_>>) -> Result<Vec<MachineCode>, Error> 
     }
     Ok(instrs)
 }
+
+fn eval_top(top: Top<'_>) {}
 
 pub fn assemble(filename: String, src: String) -> Option<Vec<MachineCode>> {
     let lex = lexer();
