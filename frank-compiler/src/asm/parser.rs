@@ -11,28 +11,19 @@ use crate::asm::{
 
 enum TopExpr<'src> {
     Func(Spanned<&'src str>, Function<'src>),
-    ManualStore(ManualStore),
-    AutomaticStore(AutomaticStore<'src>),
+    Store(AutomaticStore<'src>),
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Top<'src> {
-    functions: HashMap<&'src str, Function<'src>>,
-    manual_stores: Vec<ManualStore>,
-    automatic_stores: Vec<AutomaticStore<'src>>,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub(super) struct ManualStore {
-    pub(super) name: Spanned<NumExpr>,
-    pub(super) contents: Vec<Spanned<NumExpr>>,
-    pub(super) span: Span,
+    pub(super) functions: HashMap<&'src str, Function<'src>>,
+    pub(super) stores: Vec<AutomaticStore<'src>>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct AutomaticStore<'src> {
     pub(super) name: Spanned<&'src str>,
-    pub(super) contents: Vec<Spanned<NumExpr>>,
+    pub(super) contents: Vec<Spanned<NumExpr<'src>>>,
     pub(super) span: Span,
 }
 
@@ -48,13 +39,13 @@ pub(super) struct Function<'src> {
 pub(super) enum Action<'src> {
     RInstr {
         instr: &'src str,
-        dest: Spanned<NumExpr>,
-        src: Spanned<NumExpr>,
+        dest: Spanned<NumExpr<'src>>,
+        src: Spanned<NumExpr<'src>>,
     },
     IInstr {
         instr: &'src str,
-        dest: Spanned<NumExpr>,
-        imm: Spanned<NumExpr>,
+        dest: Spanned<NumExpr<'src>>,
+        imm: Spanned<NumExpr<'src>>,
     },
 }
 
@@ -67,27 +58,66 @@ pub(super) enum BinaryOp {
     Mod,
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub(super) enum Value {
-    Num(i64),
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub(super) enum NumExpr {
-    Value(Value),
-    Binary(Box<Spanned<Self>>, BinaryOp, Box<Spanned<Self>>),
-    Neg(Box<Spanned<Self>>),
-}
-
-impl fmt::Display for Value {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+impl<'src> Action<'src> {
+    pub fn get_identifiers(&self) -> (Vec<Spanned<&'src str>>, Vec<&'src str>) {
+        let defined = Vec::new();
+        let mut identifiers = Vec::new();
         match self {
-            Value::Num(val) => write!(f, "{val}"),
+            Action::RInstr { dest, src, .. } => {
+                dest.0.push_identifiers(&mut identifiers);
+                src.0.push_identifiers(&mut identifiers);
+            }
+            Action::IInstr { dest, imm, .. } => {
+                dest.0.push_identifiers(&mut identifiers);
+                imm.0.push_identifiers(&mut identifiers);
+            }
+        }
+        (defined, identifiers)
+    }
+}
+
+impl<'src> NumExpr<'src> {
+    pub fn push_identifiers(&self, builder: &mut Vec<&'src str>) {
+        match self {
+            NumExpr::Value(v) => {
+                if let Value::Variable(var) = v {
+                    builder.push(var);
+                }
+            }
+            NumExpr::Binary(one, _, two) => {
+                one.0.push_identifiers(builder);
+                two.0.push_identifiers(builder);
+            }
+            NumExpr::Neg(one) => {
+                one.0.push_identifiers(builder);
+            }
         }
     }
 }
 
-impl Value {
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum Value<'src> {
+    Num(i64),
+    Variable(&'src str),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum NumExpr<'src> {
+    Value(Value<'src>),
+    Binary(Box<Spanned<Self>>, BinaryOp, Box<Spanned<Self>>),
+    Neg(Box<Spanned<Self>>),
+}
+
+impl fmt::Display for Value<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Value::Num(val) => write!(f, "{val}"),
+            Value::Variable(val) => write!(f, "{val}"),
+        }
+    }
+}
+
+impl Value<'_> {
     pub fn num(self, span: Span) -> Result<i64, Error> {
         if let Value::Num(x) = self {
             Ok(x)
@@ -102,10 +132,11 @@ impl Value {
 
 fn unary_wrap_parser<'tokens, 'src: 'tokens, I, P>(
     inner: P,
-) -> impl Parser<'tokens, I, Spanned<NumExpr>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+) -> impl Parser<'tokens, I, Spanned<NumExpr<'src>>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
-    P: Parser<'tokens, I, Spanned<NumExpr>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone,
+    P: Parser<'tokens, I, Spanned<NumExpr<'src>>, extra::Err<Rich<'tokens, Token<'src>, Span>>>
+        + Clone,
 {
     let pos = just(Token::Op("+")).ignore_then(inner.clone());
     let neg = just(Token::Op("-"))
@@ -115,7 +146,7 @@ where
 }
 
 fn single_val_parser<'tokens, 'src: 'tokens, I>()
--> impl Parser<'tokens, I, Spanned<NumExpr>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+-> impl Parser<'tokens, I, Spanned<NumExpr<'src>>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
@@ -129,7 +160,7 @@ where
 }
 
 pub(super) fn num_expr_parser<'tokens, 'src: 'tokens, I>()
--> impl Parser<'tokens, I, Spanned<NumExpr>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+-> impl Parser<'tokens, I, Spanned<NumExpr<'src>>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
@@ -242,35 +273,6 @@ where
         .labelled("function")
 }
 
-fn manual_store_parser<'tokens, 'src: 'tokens, I>()
--> impl Parser<'tokens, I, TopExpr<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
-where
-    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
-{
-    let num = num_expr_parser();
-
-    let list = num
-        .clone()
-        .separated_by(just(Token::Ctrl(",")))
-        .allow_trailing()
-        .collect()
-        .delimited_by(just(Token::Ctrl("[")), just(Token::Ctrl("]")))
-        .labelled("memory contents");
-
-    just(Token::Store)
-        .ignore_then(num)
-        .then(list)
-        .map_with(|start, e| (start, e.span()))
-        .map(|((name, contents), span)| {
-            TopExpr::ManualStore(ManualStore {
-                name,
-                contents,
-                span,
-            })
-        })
-        .labelled("memory store")
-}
-
 fn automatic_store_parser<'tokens, 'src: 'tokens, I>()
 -> impl Parser<'tokens, I, TopExpr<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
@@ -290,29 +292,30 @@ where
     just(Token::Store)
         .ignore_then(ident)
         .map_with(|n, e| (n, e.span()))
+        .then_ignore(just(Token::Op("=")))
         .then(list)
         .map_with(|start, e| (start, e.span()))
         .map(|((name, contents), span)| {
-            TopExpr::AutomaticStore(AutomaticStore {
+            TopExpr::Store(AutomaticStore {
                 name,
                 contents,
                 span,
             })
         })
+        .then_ignore(just(Token::Ctrl(";")))
         .labelled("memory store")
 }
 
-fn top_parser<'tokens, 'src: 'tokens, I>()
+pub(super) fn top_parser<'tokens, 'src: 'tokens, I>()
 -> impl Parser<'tokens, I, Top<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
-    choice((function_parser(), manual_store_parser()))
+    choice((function_parser(), automatic_store_parser()))
         .repeated()
         .collect::<Vec<_>>()
         .validate(|fs, _, emitter| {
             let mut functions = HashMap::new();
-            let mut manual_stores = Vec::new();
             let mut automatic_stores = HashMap::new();
 
             for expr in fs {
@@ -325,10 +328,7 @@ where
                             ));
                         }
                     }
-                    TopExpr::ManualStore(s) => {
-                        manual_stores.push(s);
-                    }
-                    TopExpr::AutomaticStore(s) => {
+                    TopExpr::Store(s) => {
                         let name = s.name;
                         if automatic_stores.insert(s.name.0, s).is_some() {
                             emitter.emit(Rich::custom(
@@ -341,8 +341,7 @@ where
             }
             Top {
                 functions,
-                manual_stores,
-                automatic_stores: automatic_stores.into_values().collect(),
+                stores: automatic_stores.into_values().collect(),
             }
         })
 }

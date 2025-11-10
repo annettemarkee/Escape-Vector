@@ -42,7 +42,7 @@ fn main() -> Result<()> {
                 let mut writer = BufWriter::new(file);
 
                 for line in code {
-                    writeln!(writer, "{:016b}", u16::from(line))?
+                    writeln!(writer, "{:016b}", line)?
                 }
 
                 println!("Compiled")

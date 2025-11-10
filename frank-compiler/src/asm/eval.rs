@@ -1,34 +1,20 @@
-use core::fmt;
-use std::collections::HashMap;
-
 use anyhow::Result;
-use ariadne::{Color, Label, Report, ReportKind, Source, sources};
-use chumsky::{
-    extra::Err,
-    input::{Emitter, ValueInput},
-    prelude::*,
-    text::Char,
-};
 
 use crate::{
     asm::{
         Error, Spanned,
-        lexer::{InstrType, Token, lexer},
-        parser::{Action, BinaryOp, NumExpr, Top, Value, action_parser},
+        parser::{Action, BinaryOp, NumExpr, Value},
+        symbols::{MachineCode, SymbolTable},
     },
     instructions::{IInstruction, RInstruction},
 };
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct MachineCode(u16);
-
-impl From<MachineCode> for u16 {
-    fn from(value: MachineCode) -> Self {
-        value.0
-    }
+pub(super) enum EvalContext {
+    Final,
+    Sizing,
 }
 
-fn eval_num_expr(expr: &Spanned<NumExpr>) -> Result<Value, Error> {
+fn eval_num_expr<'src>(expr: &Spanned<NumExpr<'src>>) -> Result<Value<'src>, Error> {
     Ok(match &expr.0 {
         NumExpr::Value(val) => val.clone(),
         NumExpr::Binary(x, BinaryOp::Add, y) => {
@@ -50,7 +36,11 @@ fn eval_num_expr(expr: &Spanned<NumExpr>) -> Result<Value, Error> {
     })
 }
 
-fn eval_action(action: &Spanned<Action<'_>>) -> Result<Vec<MachineCode>, Error> {
+pub(super) fn eval_action<'src>(
+    action: &Spanned<Action<'src>>,
+    symbols: &SymbolTable,
+    context: EvalContext,
+) -> Result<Vec<MachineCode>, Error> {
     let mut instrs: Vec<MachineCode> = vec![];
     match &action.0 {
         Action::RInstr { instr, dest, src } => {
@@ -119,70 +109,15 @@ fn eval_action(action: &Spanned<Action<'_>>) -> Result<Vec<MachineCode>, Error> 
     Ok(instrs)
 }
 
-fn eval_top(top: Top<'_>) {}
-
-pub fn assemble(filename: String, src: String) -> Option<Vec<MachineCode>> {
-    let lex = lexer();
-
-    let (tokens, mut errs) = lex.parse(&src).into_output_errors();
-
-    let (parse_errs, code) = if let Some(tokens) = &tokens {
-        let (ast, parse_errs) = action_parser()
-            .parse(
-                tokens
-                    .as_slice()
-                    .map((src.len()..src.len()).into(), |(t, s)| (t, s)),
-            )
-            .into_output_errors();
-        if let Some(res) = ast.filter(|_| parse_errs.len() + errs.len() == 0) {
-            let code: Vec<_> = res
-                .iter()
-                .map(|a| eval_action(a))
-                .collect::<Result<Vec<_>, Error>>()
-                .unwrap()
-                .into_iter()
-                .flatten()
-                .collect::<Vec<MachineCode>>();
-            (parse_errs, Some(code))
-        } else {
-            (parse_errs, None)
-        }
-    } else {
-        (vec![], None)
-    };
-    errs.into_iter()
-        .map(|e| e.map_token(|c| c.to_string()))
-        .chain(
-            parse_errs
-                .into_iter()
-                .map(|e| e.map_token(|tok| tok.to_string())),
-        )
-        .for_each(|e| {
-            Report::build(ReportKind::Error, (filename.clone(), e.span().into_range()))
-                .with_config(ariadne::Config::new().with_index_type(ariadne::IndexType::Byte))
-                .with_message(e.to_string())
-                .with_label(
-                    Label::new((filename.clone(), e.span().into_range()))
-                        .with_message(e.reason().to_string())
-                        .with_color(Color::Red),
-                )
-                .with_labels(e.contexts().map(|(label, span)| {
-                    Label::new((filename.clone(), span.into_range()))
-                        .with_message(format!("while parsing this {label}"))
-                        .with_color(Color::Yellow)
-                }))
-                .finish()
-                .print(sources([(filename.clone(), src.clone())]))
-                .unwrap()
-        });
-    code
-}
-
 #[cfg(test)]
 mod tests {
-    use ariadne::sources;
+    use ariadne::{Color, Label, Report, ReportKind, sources};
+    use chumsky::{Parser, error::Rich, input::Input};
 
-    use crate::asm::parser::num_expr_parser;
+    use crate::asm::{
+        lexer::{Token, lexer},
+        parser::{action_parser, num_expr_parser},
+    };
 
     use super::*;
 
@@ -280,7 +215,7 @@ mod tests {
 
         let expr = spanned_expr.unwrap();
         expr.iter()
-            .map(|a| eval_action(a))
+            .map(|a| eval_action(a, &SymbolTable::empty(), EvalContext::Final))
             .collect::<Result<Vec<_>, Error>>()
             .unwrap()
             .into_iter()
@@ -288,7 +223,7 @@ mod tests {
             .collect::<Vec<MachineCode>>()
     }
 
-    fn eval_expr_simple(name: &'static str, src: &'static str) -> Value {
+    fn eval_expr_simple<'src>(name: &'static str, src: &'static str) -> Value<'src> {
         let lex = lexer();
 
         let tokens = lex.parse(src).into_output().unwrap();

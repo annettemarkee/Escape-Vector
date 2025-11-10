@@ -1,11 +1,12 @@
+mod assemble;
 mod eval;
 mod lexer;
-mod linker;
 mod parser;
+mod symbols;
 
 mod _export {
     #![allow(unused_imports)]
-    pub use super::eval::assemble;
+    pub use super::assemble::assemble;
 }
 
 use chumsky::span::SimpleSpan;

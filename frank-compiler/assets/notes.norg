@@ -1,0 +1,18 @@
+* Phases
+
+  To do this in a not horrible way, there are a few phases to the compilation step. It isn't anything insane with weird pipelines and super cool optimizations, it's a pretty naive way to compile, but it should function well enough for the small scope of this language.
+
+** 1: Lexing
+
+   This is a simple step that turns strings into specific types that can be ingested. Maps to types such as: identifier, if, number, etc.
+
+** 2: First Phase
+
+   The layout of memory isn't known beforehand. A function could be of size 10, or could be 100. We need to be able to keep track of symbols (variables) and how they are being used.
+
+   This pass focuses on building a table of information known about symbols. Everything should have a known size as this step. So we essentially compile but keep track of everything.
+
+** 3: Full Compile
+
+   The stuff in memory gets placed, then everything is compiled for real and uses true memory addresses.
+
