@@ -6,6 +6,8 @@ module driver_fsm (
     input reset,
     input [15:0] instruction,
 
+    input [15:0] flags,
+
     // Controll to tell the pc_enable it should increment this clock edge
     output reg pc_enable,
     output reg [15:0] regbank_enable,
@@ -24,6 +26,8 @@ module driver_fsm (
     localparam S1_DECODE    = 4'h1;
     localparam S2_RTYPE_EXEC_WB = 4'h2;
     localparam S3_STORE_EXEX = 4'h3;
+    localparam S4_LOAD = 4'h4;
+    localparam S5_D_OUT_TO_REG = 4'h5;
 	 
     // Next state logic
     always @(posedge clock) begin
@@ -42,13 +46,17 @@ module driver_fsm (
             if(instruction == OP_STOR) begin
                 state <= S3_STORE_EXEX;
             end else if (instruction == OP_LOAD) begin
-                state <= S2_RTYPE_EXEC_WB;
+                state <= S4_LOAD;
             end else begin
                 state <= S2_RTYPE_EXEC_WB;
             end
             end
-            
+
             S2_RTYPE_EXEC_WB: state <= S0_FETCH;
+
+            S4_LOAD: state <= S5_D_OUT_TO_REG;
+
+            S5_D_OUT_TO_REG: state <= S0_FETCH;
 
             default:  state <= S0_FETCH;
         endcase
@@ -57,17 +65,25 @@ module driver_fsm (
     // Define a combinational situation to have the decoded reg enable signals
     // for reg B
     wire [15:0] reg_array_to_r_type_wb_enable;
-    decoder_4_16 decoder_instance (
+    decoder_4_16 decoder_instance_reg_to_reg (
         .input_encoded(instruction[3:0]),
         .output_decoded(reg_array_to_r_type_wb_enable)
     );
 
+    // Same decoded logic but here reg enable is based on store instruction (reg A)
+     wire [15:0] reg_to_load_memory_value_wb_enable;
+     decoder_4_16 decoder_instance_store (
+        .input_encoded(instruction[7:4]),
+        .output_decoded(reg_to_load_memory_value_wb_enable)
+    );
+
     // outputs based on state
-    always @(state, reg_array_to_r_type_wb_enable) begin
+    always @(state, reg_array_to_r_type_wb_enable, reg_to_load_memory_value_wb_enable) begin
         case (state)
             S0_FETCH: begin
                 pc_enable <= 1'b0;
                 ir_enable <= 1'b0;
+                alu_mux_selector <= 1'b0;
                 store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
@@ -76,6 +92,7 @@ module driver_fsm (
             S1_DECODE: begin
                 pc_enable <= 1'b0;
                 ir_enable <= 1'b1;
+                alu_mux_selector <= 1'b0;
                 store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
@@ -84,6 +101,7 @@ module driver_fsm (
             S2_RTYPE_EXEC_WB: begin
                 pc_enable <= 1'b1;
                 ir_enable <= 1'b0;
+                alu_mux_selector <= 1'b1;
                 store_selector_control <= 1'b0;
                 regbank_enable <= reg_array_to_r_type_wb_enable;
                 flags_enable <= 1;
@@ -93,17 +111,34 @@ module driver_fsm (
             S3_STORE_EXEX: begin
                 pc_enable <= 1'b1;
                 ir_enable <= 1'b0;
+                alu_mux_selector <= 1'b0;
                 store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
 
             end
 
-            // need to add states for store and set signals correctly i.e. alu_mux_selector.
+            S4_LOAD: begin
+                pc_enable <= 1'b0; // check with will
+                ir_enable <= 1'b0;
+                alu_mux_selector <= 1'b0;
+                store_selector_control <= 1'b1;
+                regbank_enable <= 16'h0000;
+                flags_enable <= 0;
 
+            end
 
+            S5_D_OUT_TO_REG: begin
+                pc_enable <= 1'b1;
+                ir_enable <= 1'b1;
+                alu_mux_selector <= 1'b1;
+                store_selector_control <= 1'b0;
+                regbank_enable <= reg_to_load_memory_value_wb_enable;
+                flags_enable <= 0;
 
+            end
         endcase
     end
 
+    // Logic for jumps based on flags -- to be added later
 endmodule

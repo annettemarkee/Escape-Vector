@@ -15,7 +15,7 @@ module InvisibleSalamandersProject (
     */
 
     // INSTANTIATE CPU_TOP
-    cpu_top (
+    cpu_top top (
         .clock(clock),
         .reset(reset),
 

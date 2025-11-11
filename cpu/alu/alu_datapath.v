@@ -21,6 +21,7 @@ module alu_datapath (
     output [15:0] r_dest_data,
     output [15:0] r_source_data,
 
+    output [15:0] flags_out,
 
     output [23:0] register_debug_data
 
@@ -39,6 +40,9 @@ module alu_datapath (
     // Debug readout, first four bits of the first 6 registers
     //wire register_debug_data;
     assign register_debug_data = {r5[3:0], r4[3:0], r3[3:0], r2[3:0], r1[3:0], r0[3:0]};
+
+    // assign the flags to output
+    assign flags_out = current_flags;
 
     // assign the output from our mux's to send to memory
     assign r_dest_data = alu_bus_b;
@@ -71,7 +75,7 @@ module alu_datapath (
     );
 
     // Selects between the ALU ouput or the Output of memeory
-    mux16_16 alu_memory_mux (
+    mux2_16 alu_memory_mux (
         .sel(alu_mux_selector),
         .in0(alu_output),
         .in1(data_from_memory),

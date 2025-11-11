@@ -41,6 +41,8 @@ module cpu_top (
 
     wire[15:0] instruction_register_output;
 
+    wire [15:0] current_flags;
+
 
     //reg dummy_mem_port_in = 0;
     assign memory_port_a_in = r_source_data; // write data to memory from cpu
@@ -49,6 +51,8 @@ module cpu_top (
         .clock(clock),
         .reset(reset),
         .instruction(memory_port_a_out), // TODO: get from instruction register
+
+        .flags(current_flags),
 
         .pc_enable(pc_increment_enable),
         .regbank_enable(regbank_enable),
@@ -101,6 +105,8 @@ module cpu_top (
 
         .r_dest_data(r_dest_data),
         .r_source_data(r_source_data),
+
+        .flags_out(current_flags),
 
         .register_debug_data(register_debug_data)
     );

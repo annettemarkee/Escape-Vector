@@ -63,8 +63,6 @@ module load_and_store_demo (
     .data_out_b(data_out_b)
     );
 
-    // Instantiate CPU
-    //wire [15:0] pc_debug_data;
 
     cpu_top cpu_internal (
         .clock(advance_inverted),
