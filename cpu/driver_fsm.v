@@ -130,7 +130,7 @@ module driver_fsm (
 
             S5_D_OUT_TO_REG: begin
                 pc_enable <= 1'b1;
-                ir_enable <= 1'b1;
+                ir_enable <= 1'b0;
                 alu_mux_selector <= 1'b1;
                 store_selector_control <= 1'b0;
                 regbank_enable <= reg_to_load_memory_value_wb_enable;
