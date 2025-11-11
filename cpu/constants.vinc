@@ -11,7 +11,7 @@ parameter FLAG_OVERFLOW = (1 << FLAG_OVERFLOW_INDEX);
 parameter FLAG_ZERO = (1 << FLAG_ZERO_INDEX);
 parameter FLAG_NEGATIVE = (1 << FLAG_NEGATIVE_INDEX);
 
-    // Base Instructions
+// Base Instructions
 parameter OP_ADD      = 12'b0000_0000_xxxx;
 parameter OP_ADDU     = 12'b0000_0001_xxxx;
 parameter OP_ADDC     = 12'b0000_0010_xxxx;
@@ -29,7 +29,7 @@ parameter OP_NOP      = 12'b0000_1110_xxxx; // No case, goes to default -> Zeroe
 parameter OP_STOR     = 12'b0000_0111_xxxx;
 parameter OP_LOAD     = 12'b0000_1111_xxxx;
 
-    // Immediate Instructions
+// Immediate Instructions
 parameter OP_ADDI     = 12'b0001_xxxx_xxxx;
 parameter OP_ADDUI    = 12'b0010_xxxx_xxxx;
 parameter OP_ADDCI    = 12'b0011_xxxx_xxxx;

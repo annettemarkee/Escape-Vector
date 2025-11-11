@@ -23,9 +23,6 @@ module cpu_top (
     *  - probably other intermediate stuffs
     */
 
-    // TEMP untill we get the like, next bit
-    assign memory_port_a_enable = 1'b0; // no writes to mem
-
     // FSM =====================================================================
 
     wire pc_increment_enable;
@@ -54,6 +51,7 @@ module cpu_top (
 
         .pc_enable(pc_increment_enable),
         .regbank_enable(regbank_enable),
+        .memory_port_a_enable(memory_port_a_enable),
 
         .flags_enable(flags_write_enable),
         .alu_mux_selector(alu_mux_selector),

@@ -15,6 +15,7 @@ module driver_fsm (
     output reg store_selector_control,
     output reg flags_enable,
     output reg alu_mux_selector,
+    output reg memory_port_a_enable,
 
     // output to tell the instruction register it should caputre this clock edge
     output reg ir_enable
@@ -45,9 +46,9 @@ module driver_fsm (
             // a parameterised list of which top-4 opcode bits mean r-type
             S1_DECODE: begin
             $display("instruction: %b, stor: %b, load: %b", instruction[15:8], OP_STOR[11:4], OP_LOAD[11:4]);
-            if(instruction[15:8] == OP_STOR[11:4]) begin
+            if(instruction[15:8] === OP_STOR[11:4]) begin
                 state <= S3_STORE_EXEX;
-            end else if (instruction[15:8] == OP_LOAD[11:4]) begin
+            end else if (instruction[15:8] === OP_LOAD[11:4]) begin
                 state <= S4_LOAD;
             end else begin
                 state <= S2_RTYPE_EXEC_WB;
@@ -89,6 +90,7 @@ module driver_fsm (
                 store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
+                memory_port_a_enable <= 0;
 
             end
             S1_DECODE: begin
@@ -98,6 +100,7 @@ module driver_fsm (
                 store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
+                memory_port_a_enable <= 0;
 
             end
             S2_RTYPE_EXEC_WB: begin
@@ -107,6 +110,7 @@ module driver_fsm (
                 store_selector_control <= 1'b0;
                 regbank_enable <= reg_array_to_r_type_wb_enable;
                 flags_enable <= 1;
+                memory_port_a_enable <= 0;
 
             end
 
@@ -117,6 +121,7 @@ module driver_fsm (
                 store_selector_control <= 1'b1;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
+                memory_port_a_enable <= 1;
 
             end
 
@@ -127,6 +132,7 @@ module driver_fsm (
                 store_selector_control <= 1'b1;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
+                memory_port_a_enable <= 0;
 
             end
 
@@ -137,6 +143,7 @@ module driver_fsm (
                 store_selector_control <= 1'b0;
                 regbank_enable <= reg_to_load_memory_value_wb_enable;
                 flags_enable <= 0;
+                memory_port_a_enable <= 0;
 
             end
         endcase
