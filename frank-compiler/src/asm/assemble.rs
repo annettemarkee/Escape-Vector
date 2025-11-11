@@ -1,15 +1,9 @@
-use anyhow::Result;
-use ariadne::{Color, Label, Report, ReportKind, Source, sources};
+use ariadne::{Color, Label, Report, ReportKind, sources};
 use chumsky::prelude::*;
 
-use crate::asm::{
-    Error,
-    lexer::lexer,
-    parser::top_parser,
-    symbols::{MachineCode, evaluate_with_symbols},
-};
+use crate::asm::{lexer::lexer, parser::top_parser, symbols::evaluate_with_symbols};
 
-pub fn assemble<'src>(filename: String, src: String) -> Option<Vec<u16>> {
+pub fn assemble(filename: String, src: String) -> Option<Vec<u16>> {
     let lex = lexer();
 
     let (tokens, mut errs) = lex.parse(&src).into_output_errors();

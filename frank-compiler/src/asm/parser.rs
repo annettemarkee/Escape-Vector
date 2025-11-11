@@ -192,7 +192,7 @@ where
                 (NumExpr::Binary(Box::new(a), op, Box::new(b)), e.span())
             });
 
-        sum.labelled("number expression").as_context()
+        sum.labelled("number expression").as_context().boxed()
     })
 }
 
@@ -232,6 +232,7 @@ where
         .then_ignore(just(Token::Ctrl(";")))
         .repeated()
         .collect()
+        .boxed()
 }
 
 fn function_parser<'tokens, 'src: 'tokens, I>()
@@ -271,6 +272,7 @@ where
             )
         })
         .labelled("function")
+        .boxed()
 }
 
 fn automatic_store_parser<'tokens, 'src: 'tokens, I>()
@@ -304,6 +306,7 @@ where
         })
         .then_ignore(just(Token::Ctrl(";")))
         .labelled("memory store")
+        .boxed()
 }
 
 pub(super) fn top_parser<'tokens, 'src: 'tokens, I>()
@@ -344,4 +347,5 @@ where
                 stores: automatic_stores.into_values().collect(),
             }
         })
+        .boxed()
 }

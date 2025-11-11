@@ -3,18 +3,19 @@ use anyhow::Result;
 use crate::{
     asm::{
         Error, Spanned,
-        parser::{Action, BinaryOp, NumExpr, Value},
+        parser::{Action, BinaryOp, Function, NumExpr, Value},
         symbols::{MachineCode, SymbolTable},
     },
     instructions::{IInstruction, RInstruction},
 };
 
+#[derive(Clone, Debug, PartialEq)]
 pub(super) enum EvalContext {
     Final,
     Sizing,
 }
 
-fn eval_num_expr<'src>(expr: &Spanned<NumExpr<'src>>) -> Result<Value<'src>, Error> {
+pub(super) fn eval_num_expr<'src>(expr: &Spanned<NumExpr<'src>>) -> Result<Value<'src>, Error> {
     Ok(match &expr.0 {
         NumExpr::Value(val) => val.clone(),
         NumExpr::Binary(x, BinaryOp::Add, y) => {
@@ -107,6 +108,19 @@ pub(super) fn eval_action<'src>(
         }
     }
     Ok(instrs)
+}
+
+pub(super) fn eval_function<'src>(
+    func: &Function<'src>,
+    symbols: &SymbolTable,
+    context: EvalContext,
+) -> Vec<MachineCode> {
+    let mut code = Vec::new();
+    for spanned_action in &func.body {
+        let mut evaluated = eval_action(&spanned_action, symbols, context.clone()).expect("TODO");
+        code.append(&mut evaluated);
+    }
+    code
 }
 
 #[cfg(test)]

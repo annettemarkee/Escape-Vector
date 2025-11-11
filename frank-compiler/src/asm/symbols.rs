@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crate::asm::{
     Span,
-    eval::{EvalContext, eval_action},
+    eval::{EvalContext, eval_action, eval_function, eval_num_expr},
     parser::Top,
 };
 
@@ -18,6 +18,7 @@ pub(super) struct Identifier<'src> {
     name: &'src str,
     tag: IdentifierType,
     size: usize,
+    location: Option<usize>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -46,10 +47,10 @@ pub(super) struct Variable {
     value: i64,
 }
 
-fn build_table<'src>(top: Top<'src>) -> SymbolTable<'src> {
+fn build_table<'src>(top: &Top<'src>) -> SymbolTable<'src> {
     let mut symbols = HashMap::new();
 
-    for store in top.stores {
+    for store in &top.stores {
         symbols.insert(
             store.name.0,
             Identifier {
@@ -57,20 +58,17 @@ fn build_table<'src>(top: Top<'src>) -> SymbolTable<'src> {
                 name: store.name.0,
                 tag: IdentifierType::Memory,
                 size: store.contents.len(),
+                location: None,
             },
         );
     }
 
-    for (name, function) in top.functions {
+    for (name, function) in &top.functions {
         let mut size: usize = 0;
-        for action in function.body {
-            let table = SymbolTable { symbols };
-            size += eval_action(&action, &table, EvalContext::Sizing)
-                .unwrap()
-                .len();
+        let table = SymbolTable { symbols };
+        size += eval_function(function, &table, EvalContext::Sizing).len();
 
-            symbols = table.symbols;
-        }
+        symbols = table.symbols;
 
         symbols.insert(
             name,
@@ -79,6 +77,7 @@ fn build_table<'src>(top: Top<'src>) -> SymbolTable<'src> {
                 size,
                 tag: IdentifierType::Function,
                 span: function.span,
+                location: None,
             },
         );
     }
@@ -87,7 +86,58 @@ fn build_table<'src>(top: Top<'src>) -> SymbolTable<'src> {
 }
 
 pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Vec<MachineCode> {
-    Vec::new()
+    let mut table = build_table(&top);
+    let mut location: usize = 0;
+    // Incredibly naive placement function, technically doesn't matter. Sorted to make it
+    // deterministic at least
+    let mut values: Vec<_> = table.symbols.values_mut().collect();
+    values.sort_by_key(|v| v.name);
+    for ident in values {
+        ident.location = Some(location);
+        location += ident.size;
+    }
+
+    let mut instructions: Vec<(usize, Vec<MachineCode>)> = Vec::new();
+
+    for (name, func) in top.functions {
+        let symbol = table.symbols.get(name).expect("Function should be indexed");
+        let function_instructions = eval_function(&func, &table, EvalContext::Final);
+        instructions.push((symbol.location.unwrap(), function_instructions));
+    }
+
+    for store in top.stores {
+        let symbol = table
+            .symbols
+            .get(&store.name.0)
+            .expect("Symbol should be indexed");
+
+        let mut memory_contents = Vec::new();
+        for content in store.contents {
+            let memory = eval_num_expr(&content).unwrap();
+            let num = memory.num(content.1).unwrap();
+            memory_contents.push(MachineCode(num as u16));
+        }
+        instructions.push((symbol.location.unwrap(), memory_contents));
+    }
+
+    instructions.sort_by_key(|c| c.0);
+    let mut constructed_code = Vec::new();
+
+    let mut last_index: usize = 0;
+    for (code_location, mut c) in instructions {
+        assert!(last_index <= code_location);
+        while last_index < code_location {
+            constructed_code.push(MachineCode(0));
+            last_index += 1;
+        }
+        let size = c.len();
+        constructed_code.append(&mut c);
+        last_index += size;
+    }
+
+    assert!(location == last_index);
+
+    constructed_code
 }
 
 #[cfg(test)]
@@ -120,11 +170,12 @@ mod tests {
 
         build_report(filename.to_string(), src.to_string(), errs);
 
-        let table = build_table(top.unwrap());
+        let table = build_table(&top.unwrap());
         let mut expected = HashMap::new();
         expected.insert(
             "memory_value",
             Identifier {
+                location: None,
                 span: SimpleSpan {
                     start: 0,
                     end: 18,
@@ -156,11 +207,12 @@ mod tests {
 
         build_report(filename.to_string(), src.to_string(), errs);
 
-        let table = build_table(top.unwrap());
+        let table = build_table(&top.unwrap());
         let mut expected = HashMap::new();
         expected.insert(
             "memory_value",
             Identifier {
+                location: None,
                 span: SimpleSpan {
                     start: 0,
                     end: 18,
@@ -195,11 +247,12 @@ mod tests {
 
         build_report(filename.to_string(), src.to_string(), errs);
 
-        let table = build_table(top.unwrap());
+        let table = build_table(&top.unwrap());
         let mut expected = HashMap::new();
         expected.insert(
             "test_function",
             Identifier {
+                location: None,
                 span: SimpleSpan {
                     start: 0,
                     end: 18,
