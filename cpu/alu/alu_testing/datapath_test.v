@@ -1,6 +1,6 @@
 module datapath_test ();
 
-    `include "../constants.vinc"
+    `include "../../constants.vinc"
 
     reg clock;
     reg reset;

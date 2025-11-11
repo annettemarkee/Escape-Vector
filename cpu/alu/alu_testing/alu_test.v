@@ -3,7 +3,7 @@
 
 module alu_test ();
 
-    `include "../constants.vinc"
+    `include "../../constants.vinc"
 
     // Set up our inputs to the alu, to be manipluated during the testbench
     // Using A,B -> C (+ Flags) naming from InvSalProj.v template, feel free

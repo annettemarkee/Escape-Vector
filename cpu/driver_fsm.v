@@ -29,7 +29,7 @@ module driver_fsm (
     localparam S3_STORE_EXEX = 4'h3;
     localparam S4_LOAD = 4'h4;
     localparam S5_D_OUT_TO_REG = 4'h5;
-	 
+
     // Next state logic
     always @(posedge clock) begin
         if (reset) begin
@@ -44,9 +44,10 @@ module driver_fsm (
             // an r-type instruction. This should in theory be broken out to be
             // a parameterised list of which top-4 opcode bits mean r-type
             S1_DECODE: begin
-            if(instruction == OP_STOR) begin
+            $display("instruction: %b, stor: %b, load: %b", instruction[15:8], OP_STOR[11:4], OP_LOAD[11:4]);
+            if(instruction[15:8] == OP_STOR[11:4]) begin
                 state <= S3_STORE_EXEX;
-            end else if (instruction == OP_LOAD) begin
+            end else if (instruction[15:8] == OP_LOAD[11:4]) begin
                 state <= S4_LOAD;
             end else begin
                 state <= S2_RTYPE_EXEC_WB;
@@ -72,8 +73,8 @@ module driver_fsm (
     );
 
     // Same decoded logic but here reg enable is based on store instruction (reg A)
-     wire [15:0] reg_to_load_memory_value_wb_enable;
-     decoder_4_16 decoder_instance_store (
+    wire [15:0] reg_to_load_memory_value_wb_enable;
+    decoder_4_16 decoder_instance_store (
         .input_encoded(IR_value[7:4]),
         .output_decoded(reg_to_load_memory_value_wb_enable)
     );
@@ -113,7 +114,7 @@ module driver_fsm (
                 pc_enable <= 1'b1;
                 ir_enable <= 1'b0;
                 alu_mux_selector <= 1'b0;
-                store_selector_control <= 1'b0;
+                store_selector_control <= 1'b1;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
 

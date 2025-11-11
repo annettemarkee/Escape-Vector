@@ -25,7 +25,7 @@ module program_counter (
         .data_out(current_pc)
     );
 
-    assign current_pc_plus_one = current_pc + 1;
+    assign current_pc_plus_one = current_pc + 16'h0001;
 
     // TODO: instantiate real adder
 
