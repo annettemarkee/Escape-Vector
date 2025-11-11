@@ -10,7 +10,7 @@ module cpu_top (
     output [15:0] memory_port_a_address,
     output        memory_port_a_enable,
 
-    output [23:0] register_debug_data, // lsbs of 6 registers for debugging
+    output [15:0] register_debug_data, // lsbs of 4 registers for debugging
     output [15:0] current_pc // for debugging (erm actually we need this for memory addressing now)
 
 );

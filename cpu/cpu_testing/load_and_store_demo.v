@@ -44,7 +44,7 @@ module load_and_store_demo (
     wire [15:0] data_out_a, data_out_b;
 
     // FSM Out
-    wire [23:0] register_debug_data;
+    wire [15:0] register_debug_data;
 
     //PC Out
     wire [15:0] pc_debug_data;

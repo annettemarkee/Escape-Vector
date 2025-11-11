@@ -23,7 +23,7 @@ module alu_datapath (
 
     output [15:0] flags_out,
 
-    output [23:0] register_debug_data
+    output [15:0] register_debug_data
 
 );
 
@@ -39,7 +39,7 @@ module alu_datapath (
 
     // Debug readout, first four bits of the first 6 registers
     //wire register_debug_data;
-    assign register_debug_data = {r5[3:0], r4[3:0], r3[3:0], r2[3:0], r1[3:0], r0[3:0]};
+    assign register_debug_data = {r3[3:0], r2[3:0], r1[3:0], r0[3:0]};
 
     // assign the flags to output
     assign flags_out = current_flags;
