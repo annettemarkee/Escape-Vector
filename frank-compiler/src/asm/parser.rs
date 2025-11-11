@@ -47,6 +47,10 @@ pub(super) enum Action<'src> {
         dest: Spanned<NumExpr<'src>>,
         imm: Spanned<NumExpr<'src>>,
     },
+    Let {
+        variable: Spanned<&'src str>,
+        expression: Spanned<NumExpr<'src>>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -58,74 +62,49 @@ pub(super) enum BinaryOp {
     Mod,
 }
 
-impl<'src> Action<'src> {
-    pub fn get_identifiers(&self) -> (Vec<Spanned<&'src str>>, Vec<&'src str>) {
-        let defined = Vec::new();
-        let mut identifiers = Vec::new();
-        match self {
-            Action::RInstr { dest, src, .. } => {
-                dest.0.push_identifiers(&mut identifiers);
-                src.0.push_identifiers(&mut identifiers);
-            }
-            Action::IInstr { dest, imm, .. } => {
-                dest.0.push_identifiers(&mut identifiers);
-                imm.0.push_identifiers(&mut identifiers);
-            }
-        }
-        (defined, identifiers)
-    }
-}
-
-impl<'src> NumExpr<'src> {
-    pub fn push_identifiers(&self, builder: &mut Vec<&'src str>) {
-        match self {
-            NumExpr::Value(v) => {
-                if let Value::Variable(var) = v {
-                    builder.push(var);
-                }
-            }
-            NumExpr::Binary(one, _, two) => {
-                one.0.push_identifiers(builder);
-                two.0.push_identifiers(builder);
-            }
-            NumExpr::Neg(one) => {
-                one.0.push_identifiers(builder);
-            }
-        }
-    }
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum ValueDepends {
+    Normal,
+    Memory,
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub(super) enum Value<'src> {
-    Num(i64),
-    Variable(&'src str),
+pub(super) struct Value {
+    pub(super) num: i64,
+    pub(super) depends: ValueDepends,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum NumExpr<'src> {
-    Value(Value<'src>),
+    Value(Value),
+    Variable(&'src str),
     Binary(Box<Spanned<Self>>, BinaryOp, Box<Spanned<Self>>),
     Neg(Box<Spanned<Self>>),
 }
 
-impl fmt::Display for Value<'_> {
+impl fmt::Display for Value {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            Value::Num(val) => write!(f, "{val}"),
-            Value::Variable(val) => write!(f, "{val}"),
-        }
+        write!(f, "{}", self.num)
     }
 }
 
-impl Value<'_> {
+impl Value {
     pub fn num(self, span: Span) -> Result<i64, Error> {
-        if let Value::Num(x) = self {
-            Ok(x)
+        Ok(self.num)
+    }
+
+    pub fn normal(num: i64) -> Value {
+        Value {
+            num,
+            depends: ValueDepends::Normal,
+        }
+    }
+
+    pub fn precedence(depends1: &ValueDepends, depends2: &ValueDepends) -> ValueDepends {
+        if *depends1 == ValueDepends::Memory || *depends2 == ValueDepends::Memory {
+            ValueDepends::Memory
         } else {
-            Err(Error {
-                span,
-                msg: format!("'{self}' is not a number"),
-            })
+            ValueDepends::Normal
         }
     }
 }
@@ -151,12 +130,16 @@ where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
     let num = select! {
-        Token::Num(x) => NumExpr::Value(Value::Num(x))
+        Token::Num(x) => NumExpr::Value(Value::normal(x))
     }
-    .labelled("value")
-    .map_with(|expr, e| (expr, e.span()));
+    .labelled("value");
 
-    unary_wrap_parser(num)
+    let variable = select! {
+        Token::Ident(ident) => NumExpr::Variable(ident)
+    }
+    .labelled("variable");
+
+    unary_wrap_parser(num.or(variable).map_with(|expr, e| (expr, e.span())))
 }
 
 pub(super) fn num_expr_parser<'tokens, 'src: 'tokens, I>()
@@ -202,6 +185,8 @@ pub(super) fn action_parser<'tokens, 'src: 'tokens, I>()
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
+    let ident = select! { Token::Ident(ident) => ident };
+
     let expr = single_val_parser()
         .or(num_expr_parser().delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
 
@@ -226,9 +211,20 @@ where
             imm: v2,
         });
 
-    let atom = rtype.or(itype);
+    let let_action = just(Token::Let)
+        .ignore_then(ident)
+        .map_with(|s, e| (s, e.span()))
+        .then_ignore(just(Token::Op("=")))
+        .then(num_expr_parser())
+        .map(|(s, e)| Action::Let {
+            variable: s,
+            expression: e,
+        });
 
-    atom.map_with(|expr, e| (expr, e.span()))
+    let action = rtype.or(itype).or(let_action);
+
+    action
+        .map_with(|expr, e| (expr, e.span()))
         .then_ignore(just(Token::Ctrl(";")))
         .repeated()
         .collect()

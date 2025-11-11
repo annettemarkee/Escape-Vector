@@ -1,10 +1,12 @@
+use std::collections::HashMap;
+
 use anyhow::Result;
 
 use crate::{
     asm::{
         Error, Spanned,
-        parser::{Action, BinaryOp, Function, NumExpr, Value},
-        symbols::{MachineCode, SymbolTable},
+        parser::{Action, BinaryOp, Function, NumExpr, Value, ValueDepends},
+        symbols::{IdentifierType, MachineCode, SymbolTable},
     },
     instructions::{IInstruction, RInstruction},
 };
@@ -15,38 +17,88 @@ pub(super) enum EvalContext {
     Sizing,
 }
 
-pub(super) fn eval_num_expr<'src>(expr: &Spanned<NumExpr<'src>>) -> Result<Value<'src>, Error> {
-    Ok(match &expr.0 {
-        NumExpr::Value(val) => val.clone(),
-        NumExpr::Binary(x, BinaryOp::Add, y) => {
-            Value::Num(eval_num_expr(x)?.num(x.1)? + eval_num_expr(y)?.num(y.1)?)
+pub(super) fn eval_num_expr<'src>(
+    expr: &Spanned<NumExpr<'src>>,
+    table: &SymbolTable,
+    variables: &HashMap<&'src str, Value>,
+) -> Result<Value, Error> {
+    match &expr.0 {
+        NumExpr::Value(val) => Ok(val.clone()),
+        NumExpr::Binary(x, op, y) => {
+            let valx = eval_num_expr(x, table, variables)?;
+            let valy = eval_num_expr(y, table, variables)?;
+            let depends = Value::precedence(&valx.depends, &valy.depends);
+            let numx = valx.num(x.1)?;
+            let numy = valy.num(y.1)?;
+            let num = match op {
+                BinaryOp::Add => numx + numy,
+                BinaryOp::Sub => numx - numy,
+                BinaryOp::Div => numx / numy,
+                BinaryOp::Mul => numx * numy,
+                BinaryOp::Mod => numx % numy,
+            };
+            Ok(Value { depends, num })
         }
-        NumExpr::Binary(x, BinaryOp::Sub, y) => {
-            Value::Num(eval_num_expr(x)?.num(x.1)? - eval_num_expr(y)?.num(y.1)?)
+        NumExpr::Neg(x) => {
+            let val = eval_num_expr(x, table, variables)?;
+            Ok(Value {
+                depends: val.depends.clone(),
+                num: -val.num(x.1)?,
+            })
         }
-        NumExpr::Binary(x, BinaryOp::Mul, y) => {
-            Value::Num(eval_num_expr(x)?.num(x.1)? * eval_num_expr(y)?.num(y.1)?)
+        NumExpr::Variable(var) => {
+            if let Some(value) = table.symbols.get(var) {
+                if value.tag == IdentifierType::Function {
+                    return Err(Error {
+                        span: expr.1,
+                        msg: format!("Variable '{}' is a function, cannot use as a value", var),
+                    });
+                }
+                let num = value.location.unwrap_or(0) as i64;
+                Ok(Value {
+                    num,
+                    depends: ValueDepends::Memory,
+                })
+            } else if let Some(value) = variables.get(var) {
+                Ok(value.clone())
+            } else {
+                Err(Error {
+                    span: expr.1,
+                    msg: format!("Variable '{}' does not exist", var),
+                })
+            }
         }
-        NumExpr::Binary(x, BinaryOp::Div, y) => {
-            Value::Num(eval_num_expr(x)?.num(x.1)? / eval_num_expr(y)?.num(y.1)?)
-        }
-        NumExpr::Binary(x, BinaryOp::Mod, y) => {
-            Value::Num(eval_num_expr(x)?.num(x.1)? % eval_num_expr(y)?.num(y.1)?)
-        }
-        NumExpr::Neg(x) => Value::Num(-eval_num_expr(x)?.num(x.1)?),
-    })
+    }
 }
 
-pub(super) fn eval_action<'src>(
+fn eval_action<'src>(
     action: &Spanned<Action<'src>>,
-    symbols: &SymbolTable,
+    table: &SymbolTable,
+    variables: &mut HashMap<&'src str, Value>,
     context: EvalContext,
 ) -> Result<Vec<MachineCode>, Error> {
     let mut instrs: Vec<MachineCode> = vec![];
     match &action.0 {
+        Action::Let {
+            variable,
+            expression,
+        } => {
+            if table.symbols.contains_key(variable.0) {
+                return Err(Error {
+                    span: variable.1,
+                    msg: format!(
+                        "Variable '{}' cannot shadow a top-level variable",
+                        variable.0
+                    ),
+                });
+            }
+            // TODO: verify shadowing works as expected
+            let evalled = eval_num_expr(expression, table, variables)?;
+            variables.insert(variable.0, evalled);
+        }
         Action::RInstr { instr, dest, src } => {
-            let num_dest = eval_num_expr(dest)?.num(dest.1)?;
-            let num_src = eval_num_expr(src)?.num(src.1)?;
+            let num_dest = eval_num_expr(dest, table, variables)?.num(dest.1)?;
+            let num_src = eval_num_expr(src, table, variables)?.num(src.1)?;
 
             if !(0..=15).contains(&num_dest) {
                 return Err(Error {
@@ -76,8 +128,8 @@ pub(super) fn eval_action<'src>(
             instrs.push(MachineCode(binary_instruction));
         }
         Action::IInstr { instr, dest, imm } => {
-            let num_dest = eval_num_expr(dest)?.num(dest.1)?;
-            let num_imm = eval_num_expr(imm)?.num(imm.1)?;
+            let num_dest = eval_num_expr(dest, table, variables)?.num(dest.1)?;
+            let num_imm = eval_num_expr(imm, table, variables)?.num(imm.1)?;
 
             // [opcode 4] [imm 8] [dest]
             if !(0..=15).contains(&num_dest) {
@@ -116,8 +168,10 @@ pub(super) fn eval_function<'src>(
     context: EvalContext,
 ) -> Vec<MachineCode> {
     let mut code = Vec::new();
+    let mut variables = HashMap::new();
     for spanned_action in &func.body {
-        let mut evaluated = eval_action(&spanned_action, symbols, context.clone()).expect("TODO");
+        let mut evaluated =
+            eval_action(spanned_action, symbols, &mut variables, context.clone()).expect("TODO");
         code.append(&mut evaluated);
     }
     code
@@ -187,27 +241,30 @@ mod tests {
 
     #[test]
     fn simple_expression_parse() {
-        assert_eq!(eval_expr_simple("test expression", "1 + 2"), Value::Num(3))
+        assert_eq!(
+            eval_expr_simple("test expression", "1 + 2"),
+            Value::normal(3)
+        )
     }
 
     #[test]
     fn simple_expression_nested() {
         assert_eq!(
             eval_expr_simple("test expression", "2 * (2 + 3)"),
-            Value::Num(10)
+            Value::normal(10)
         )
     }
 
     #[test]
     fn simple_expression_negative() {
-        assert_eq!(eval_expr_simple("test expression", "-2"), Value::Num(-2))
+        assert_eq!(eval_expr_simple("test expression", "-2"), Value::normal(-2))
     }
 
     #[test]
     fn simple_expression_negative_expr() {
         assert_eq!(
             eval_expr_simple("test expression", "-(2 + 1)"),
-            Value::Num(-3)
+            Value::normal(-3)
         )
     }
 
@@ -229,7 +286,14 @@ mod tests {
 
         let expr = spanned_expr.unwrap();
         expr.iter()
-            .map(|a| eval_action(a, &SymbolTable::empty(), EvalContext::Final))
+            .map(|a| {
+                eval_action(
+                    a,
+                    &SymbolTable::empty(),
+                    &mut HashMap::new(),
+                    EvalContext::Final,
+                )
+            })
             .collect::<Result<Vec<_>, Error>>()
             .unwrap()
             .into_iter()
@@ -237,7 +301,7 @@ mod tests {
             .collect::<Vec<MachineCode>>()
     }
 
-    fn eval_expr_simple<'src>(name: &'static str, src: &'static str) -> Value<'src> {
+    fn eval_expr_simple(name: &'static str, src: &'static str) -> Value {
         let lex = lexer();
 
         let tokens = lex.parse(src).into_output().unwrap();
@@ -254,7 +318,7 @@ mod tests {
         build_report(src, name, parse_errs);
 
         let expr = spanned_expr.unwrap();
-        eval_num_expr(&expr).unwrap()
+        eval_num_expr(&expr, &SymbolTable::empty(), &HashMap::new()).unwrap()
     }
 
     fn build_report(

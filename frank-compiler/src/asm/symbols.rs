@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crate::asm::{
     Span,
-    eval::{EvalContext, eval_action, eval_function, eval_num_expr},
+    eval::{EvalContext, eval_function, eval_num_expr},
     parser::Top,
 };
 
@@ -16,9 +16,9 @@ pub(super) enum IdentifierType {
 pub(super) struct Identifier<'src> {
     span: Span,
     name: &'src str,
-    tag: IdentifierType,
+    pub(super) tag: IdentifierType,
     size: usize,
-    location: Option<usize>,
+    pub(super) location: Option<usize>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -41,10 +41,6 @@ impl SymbolTable<'_> {
             symbols: HashMap::new(),
         }
     }
-}
-
-pub(super) struct Variable {
-    value: i64,
 }
 
 fn build_table<'src>(top: &Top<'src>) -> SymbolTable<'src> {
@@ -113,7 +109,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Vec<MachineCode> {
 
         let mut memory_contents = Vec::new();
         for content in store.contents {
-            let memory = eval_num_expr(&content).unwrap();
+            let memory = eval_num_expr(&content, &SymbolTable::empty(), &HashMap::new()).unwrap();
             let num = memory.num(content.1).unwrap();
             memory_contents.push(MachineCode(num as u16));
         }
