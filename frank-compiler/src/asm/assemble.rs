@@ -52,3 +52,64 @@ pub fn assemble(filename: String, src: String) -> Option<Vec<u16>> {
         });
     code
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn single_instruction() {
+        let filename = "single_instruction";
+        let src = r#"
+            fn main() {
+                add $1 $0;
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0000000000000001u16];
+        assert_eq!(code, expected);
+    }
+
+    #[test]
+    fn let_keyword() {
+        let filename = "single_instruction";
+        let src = r#"
+            fn main() {
+                let var = 1 + 2;
+                add $var $0;
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0000000000000011u16];
+        assert_eq!(code, expected);
+    }
+
+    #[test]
+    fn let_multiple_keyword() {
+        let filename = "single_instruction";
+        let src = r#"
+            fn main() {
+                let var = 1 + 2;
+                let var2 = var + 2;
+                add $var2 $0;
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0000000000000101u16];
+        assert_eq!(code, expected);
+    }
+
+    #[test]
+    fn store_keyword() {
+        let filename = "single_instruction";
+        let src = r#"
+            store in_binary = [0x0001, 0x002];
+            fn main() {
+                addi $1 in_binary;
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![1, 2, 0b0001000000000001u16];
+        assert_eq!(code, expected);
+    }
+}
