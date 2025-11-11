@@ -115,7 +115,21 @@ mod tests {
             }
         "#;
         let code = assemble(filename.to_string(), src.to_string()).unwrap();
-        let expected = vec![1, 2, 0b0001000000000001u16];
+        let expected = vec![0b0001000000010001u16, 1, 2];
+        assert_eq!(code, expected);
+    }
+
+    #[test]
+    fn const_keyword() {
+        let filename = "const_keyword";
+        let src = r#"
+            const const_var = 2;
+            fn main() {
+                add $const_var $0;
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0000000000000010u16];
         assert_eq!(code, expected);
     }
 }

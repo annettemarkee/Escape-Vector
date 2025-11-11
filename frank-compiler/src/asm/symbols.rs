@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{cmp::Ordering, collections::HashMap};
 
 use crate::asm::{
     Error, Span,
@@ -62,7 +62,7 @@ fn build_table<'src>(top: &Top<'src>) -> Result<SymbolTable<'src>, Error> {
     for (name, function) in &top.functions {
         let mut size: usize = 0;
         let table = SymbolTable { symbols };
-        size += eval_function(function, &table, EvalContext::Sizing)?.len();
+        size += eval_function(function, &table, &top.consts, EvalContext::Sizing)?.len();
 
         symbols = table.symbols;
 
@@ -87,7 +87,15 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
     // Incredibly naive placement function, technically doesn't matter. Sorted to make it
     // deterministic at least
     let mut values: Vec<_> = table.symbols.values_mut().collect();
-    values.sort_by_key(|v| v.name);
+    values.sort_by(|a, b| {
+        if a.name == "main" {
+            return Ordering::Less;
+        }
+        if b.name == "main" {
+            return Ordering::Greater;
+        }
+        a.name.cmp(b.name)
+    });
     for ident in values {
         ident.location = Some(location);
         location += ident.size;
@@ -97,7 +105,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
 
     for (name, func) in top.functions {
         let symbol = table.symbols.get(name).expect("Function should be indexed");
-        let function_instructions = eval_function(&func, &table, EvalContext::Final)?;
+        let function_instructions = eval_function(&func, &table, &top.consts, EvalContext::Final)?;
         instructions.push((symbol.location.unwrap(), function_instructions));
     }
 
@@ -153,7 +161,7 @@ mod tests {
         let filename = "basic_sizing";
         let lex = lexer();
 
-        let src = r#"store memory_value = [0xFFFF];"#;
+        let src = r#"store memory_value = [0xFFFF]; fn main() {}"#;
 
         let tokens = lex.parse(src).into_output().unwrap();
         let (top, errs) = top_parser()
@@ -164,7 +172,11 @@ mod tests {
             )
             .into_output_errors();
 
+        let is_empty = errs.is_empty();
+
         build_report(filename.to_string(), src.to_string(), errs);
+
+        assert!(is_empty);
 
         let table = build_table(&top.unwrap()).unwrap();
         let mut expected = HashMap::new();
@@ -182,6 +194,20 @@ mod tests {
                 size: 1,
             },
         );
+        expected.insert(
+            "main",
+            Identifier {
+                location: None,
+                span: SimpleSpan {
+                    start: 31,
+                    end: 40,
+                    context: (),
+                },
+                name: "main",
+                tag: IdentifierType::Function,
+                size: 0,
+            },
+        );
         assert_eq!(expected, table.symbols)
     }
 
@@ -190,7 +216,7 @@ mod tests {
         let filename = "basic_sizing";
         let lex = lexer();
 
-        let src = r#"store memory_value = [0xFFFF, 0xF0F0, 0x0000];"#;
+        let src = r#"store memory_value = [0xFFFF, 0xF0F0, 0x0000]; fn main() {}"#;
 
         let tokens = lex.parse(src).into_output().unwrap();
         let (top, errs) = top_parser()
@@ -201,7 +227,11 @@ mod tests {
             )
             .into_output_errors();
 
+        let is_empty = errs.is_empty();
+
         build_report(filename.to_string(), src.to_string(), errs);
+
+        assert!(is_empty);
 
         let table = build_table(&top.unwrap()).unwrap();
         let mut expected = HashMap::new();
@@ -219,6 +249,20 @@ mod tests {
                 size: 3,
             },
         );
+        expected.insert(
+            "main",
+            Identifier {
+                location: None,
+                span: SimpleSpan {
+                    start: 47,
+                    end: 56,
+                    context: (),
+                },
+                name: "main",
+                tag: IdentifierType::Function,
+                size: 0,
+            },
+        );
         assert_eq!(expected, table.symbols)
     }
 
@@ -227,7 +271,7 @@ mod tests {
         let filename = "basic_sizing";
         let lex = lexer();
 
-        let src = r#"fn test_function() {
+        let src = r#"fn main() {
             add $0 $1;
             add $1 $2;
         }"#;
@@ -241,20 +285,24 @@ mod tests {
             )
             .into_output_errors();
 
+        let is_empty = errs.is_empty();
+
         build_report(filename.to_string(), src.to_string(), errs);
+
+        assert!(is_empty);
 
         let table = build_table(&top.unwrap()).unwrap();
         let mut expected = HashMap::new();
         expected.insert(
-            "test_function",
+            "main",
             Identifier {
                 location: None,
                 span: SimpleSpan {
                     start: 0,
-                    end: 18,
+                    end: 9,
                     context: (),
                 },
-                name: "test_function",
+                name: "main",
                 tag: IdentifierType::Function,
                 size: 2,
             },

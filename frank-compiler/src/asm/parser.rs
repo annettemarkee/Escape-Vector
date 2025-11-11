@@ -3,6 +3,7 @@ use std::collections::HashMap;
 
 use anyhow::Result;
 use chumsky::{input::ValueInput, prelude::*};
+use indexmap::IndexMap;
 
 use crate::asm::{
     Error, Span, Spanned,
@@ -12,12 +13,14 @@ use crate::asm::{
 enum TopExpr<'src> {
     Func(Spanned<&'src str>, Function<'src>),
     Store(AutomaticStore<'src>),
+    Const(Spanned<&'src str>, Spanned<NumExpr<'src>>),
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Top<'src> {
     pub(super) functions: HashMap<&'src str, Function<'src>>,
     pub(super) stores: Vec<AutomaticStore<'src>>,
+    pub(super) consts: IndexMap<&'src str, Spanned<NumExpr<'src>>>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -305,22 +308,53 @@ where
         .boxed()
 }
 
+fn const_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, TopExpr<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+{
+    let ident = select! { Token::Ident(ident) => ident };
+
+    let num = num_expr_parser();
+
+    just(Token::Const)
+        .ignore_then(ident)
+        .map_with(|n, e| (n, e.span()))
+        .then_ignore(just(Token::Op("=")))
+        .then(num)
+        .map(|(name, contents)| TopExpr::Const(name, contents))
+        .then_ignore(just(Token::Ctrl(";")))
+        .labelled("memory store")
+        .boxed()
+}
+
 pub(super) fn top_parser<'tokens, 'src: 'tokens, I>()
 -> impl Parser<'tokens, I, Top<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
-    choice((function_parser(), automatic_store_parser()))
+    choice((function_parser(), automatic_store_parser(), const_parser()))
         .repeated()
         .collect::<Vec<_>>()
         .validate(|fs, _, emitter| {
             let mut functions = HashMap::new();
             let mut automatic_stores = HashMap::new();
+            let mut const_expressions = IndexMap::new();
 
             for expr in fs {
                 match expr {
                     TopExpr::Func(name, func) => {
-                        if functions.insert(name.0, func).is_some() {
+                        if const_expressions.contains_key(name.0) {
+                            emitter.emit(Rich::custom(
+                                name.1,
+                                format!("Constant with identifier '{}' already exists", name.0),
+                            ));
+                        } else if automatic_stores.contains_key(name.0) {
+                            emitter.emit(Rich::custom(
+                                name.1,
+                                format!("Store with identifier '{}' already exists", name.0),
+                            ));
+                        } else if functions.insert(name.0, func).is_some() {
                             emitter.emit(Rich::custom(
                                 name.1,
                                 format!("Function '{}' already exists", name.0),
@@ -329,18 +363,57 @@ where
                     }
                     TopExpr::Store(s) => {
                         let name = s.name;
-                        if automatic_stores.insert(s.name.0, s).is_some() {
+                        if functions.contains_key(name.0) {
+                            emitter.emit(Rich::custom(
+                                name.1,
+                                format!("Function with identifier '{}' already exists", name.0),
+                            ));
+                        } else if const_expressions.contains_key(name.0) {
+                            emitter.emit(Rich::custom(
+                                name.1,
+                                format!("Constant with identifier '{}' already exists", name.0),
+                            ));
+                        } else if automatic_stores.insert(name.0, s).is_some() {
                             emitter.emit(Rich::custom(
                                 name.1,
                                 format!("Store with identifier '{}' already exists", name.0),
                             ));
                         }
                     }
+                    TopExpr::Const(name, expr) => {
+                        if functions.contains_key(name.0) {
+                            emitter.emit(Rich::custom(
+                                name.1,
+                                format!("Function with identifier '{}' already exists", name.0),
+                            ));
+                        } else if automatic_stores.contains_key(name.0) {
+                            emitter.emit(Rich::custom(
+                                name.1,
+                                format!("Store with identifier '{}' already exists", name.0),
+                            ));
+                        } else if const_expressions.insert(name.0, expr).is_some() {
+                            emitter.emit(Rich::custom(
+                                name.1,
+                                format!("Constant with identifier '{}' already exists", name.0),
+                            ));
+                        }
+                    }
                 }
+            }
+            if !functions.contains_key("main") {
+                emitter.emit(Rich::custom(
+                    SimpleSpan {
+                        start: 0,
+                        end: 1,
+                        context: (),
+                    },
+                    "No function with name 'main'",
+                ));
             }
             Top {
                 functions,
                 stores: automatic_stores.into_values().collect(),
+                consts: const_expressions,
             }
         })
         .boxed()

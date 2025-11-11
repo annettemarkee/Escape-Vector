@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use anyhow::Result;
+use indexmap::IndexMap;
 
 use crate::{
     asm::{
@@ -165,10 +166,14 @@ fn eval_action<'src>(
 pub(super) fn eval_function<'src>(
     func: &Function<'src>,
     symbols: &SymbolTable,
+    consts: &IndexMap<&'src str, Spanned<NumExpr<'src>>>,
     context: EvalContext,
 ) -> Result<Vec<MachineCode>, Error> {
     let mut code = Vec::new();
     let mut variables = HashMap::new();
+    for (name, expr) in consts {
+        variables.insert(*name, eval_num_expr(expr, symbols, &variables)?);
+    }
     for spanned_action in &func.body {
         let mut evaluated = eval_action(spanned_action, symbols, &mut variables, context.clone())?;
         code.append(&mut evaluated);
