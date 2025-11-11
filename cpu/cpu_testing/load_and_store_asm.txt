@@ -26,21 +26,12 @@ Lab Test Steps:
 
 
 // 1. Load data from memory into the regfile
-/*
 // Initialize memory addresses
-addi $4 0xC8;           // R4 holds memory address R0 data goes into
-addi $5 0xC9;           // R5 holds memory address R1 data goes into
-addi $6 0xCA;           // R6 holds memory address R2 data goes into
-addi $7 0xCB;           // R7 holds memory address R3 data goes into
-
-
-//                                                 | Reg | Dec | Hex (Disp)
-// Load data from those addresses                  ------------------------
-load $0 $4;     //                                 | r0  |  0  | 0
-load $1 $5;     //                                 | r1  |  2  | 2
-load $2 $6;     //                                 | r2  |  4  | 4
-load $3 $7;     //                                 | r3  | 10  | A
-*/
+// 0xC8 = 200 = 
+addui $4 0xC8;           // R4 holds memory address R0 data goes into
+addui $5 0xC9;           // R5 holds memory address R1 data goes into
+addui $6 0xCA;           // R6 holds memory address R2 data goes into
+addui $7 0xCB;           // R7 holds memory address R3 data goes into
 
 // Add data to registers via immediates         | Reg | Dec | Hex (Display)
 //                                              ---------------------------
