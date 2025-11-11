@@ -24,6 +24,7 @@ pub(super) fn eval_num_expr<'src>(
     variables: &HashMap<&'src str, Value>,
 ) -> Result<Value, Error> {
     match &expr.0 {
+        NumExpr::Error => unreachable!(),
         NumExpr::Value(val) => Ok(val.clone()),
         NumExpr::Binary(x, op, y) => {
             let valx = eval_num_expr(x, table, variables)?;
