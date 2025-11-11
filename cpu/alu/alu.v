@@ -16,8 +16,8 @@ module alu (
     output reg [15:0] C;
     output reg [15:0] Flags;
 
-    assign A = B_in;
-    assign B = A_in;
+    assign A = A_in;
+    assign B = B_in;
 
     // temp variable for arithmetic
     reg [11:0] instruction;
