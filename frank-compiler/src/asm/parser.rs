@@ -63,6 +63,7 @@ pub(super) enum Action<'src> {
         variable: Spanned<&'src str>,
         expression: Spanned<NumExpr<'src>>,
     },
+    Error,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -241,14 +242,17 @@ where
             expression: e,
         });
 
-    let action = rtype.or(itype).or(let_action);
+    // Do any of the one-liner actions, and if it fails, just continue on to the next semicolon to
+    // try the next action
+    let action = rtype.or(itype).or(let_action).recover_with(via_parser(
+        none_of(Token::Ctrl(";"))
+            .repeated()
+            .ignored()
+            .to(Action::Error),
+    ));
 
     action
         .map_with(|expr, e| (expr, e.span()))
-        .recover_with(skip_then_retry_until(
-            any().ignored(),
-            just(Token::Ctrl(";")).ignored(),
-        ))
         .then_ignore(just(Token::Ctrl(";")))
         .repeated()
         .collect()
@@ -349,7 +353,7 @@ where
         .allow_trailing()
         .collect()
         .delimited_by(just(Token::Ctrl("[")), just(Token::Ctrl("]")))
-        .labelled("memory contents");
+        .labelled("list of memory contents");
 
     just(Token::Store)
         .ignore_then(ident)
@@ -501,16 +505,6 @@ where
                     }
                 }
             }
-        }
-        if !functions.contains_key("main") {
-            emitter.emit(Rich::custom(
-                SimpleSpan {
-                    start: 0,
-                    end: 1,
-                    context: (),
-                },
-                "No function with name 'main'",
-            ));
         }
         Top {
             functions,

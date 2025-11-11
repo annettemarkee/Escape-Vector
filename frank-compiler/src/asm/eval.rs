@@ -81,6 +81,7 @@ fn eval_action<'src>(
 ) -> Result<Vec<MachineCode>, Error> {
     let mut instrs: Vec<MachineCode> = vec![];
     match &action.0 {
+        Action::Error => unreachable!(),
         Action::Let {
             variable,
             expression,

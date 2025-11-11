@@ -1,7 +1,26 @@
 use ariadne::{Color, Label, Report, ReportKind, sources};
 use chumsky::prelude::*;
 
-use crate::asm::{lexer::lexer, parser::top_parser, symbols::evaluate_with_symbols};
+use crate::asm::{
+    lexer::lexer,
+    parser::{Top, top_parser},
+    symbols::evaluate_with_symbols,
+};
+
+fn check_arrangement_errors(top: &Top) -> Vec<Rich<'static, char>> {
+    let mut errs = Vec::new();
+    if !top.functions.contains_key("main") {
+        errs.push(Rich::custom(
+            SimpleSpan {
+                start: 0,
+                end: 1,
+                context: (),
+            },
+            "No function with name 'main'",
+        ));
+    }
+    errs
+}
 
 pub fn assemble(filename: String, src: String) -> Option<Vec<u16>> {
     let lex = lexer();
@@ -9,21 +28,30 @@ pub fn assemble(filename: String, src: String) -> Option<Vec<u16>> {
     let (tokens, mut errs) = lex.parse(&src).into_output_errors();
 
     let (parse_errs, code) = if let Some(tokens) = &tokens {
-        let (ast, parse_errs) = top_parser()
+        let (top, parse_errs) = top_parser()
             .parse(
                 tokens
                     .as_slice()
                     .map((src.len()..src.len()).into(), |(t, s)| (t, s)),
             )
             .into_output_errors();
-        if let Some(res) = ast.filter(|_| parse_errs.len() + errs.len() == 0) {
-            let code_res = evaluate_with_symbols(res);
-            match code_res {
-                Ok(code) => (parse_errs, Some(code.into_iter().map(u16::from).collect())),
-                Err(e) => {
-                    errs.push(Rich::custom(e.span, e.msg));
-                    (parse_errs, None)
+
+        if let Some(res) = top.filter(|_| parse_errs.len() + errs.len() == 0) {
+            let mut top_errors = check_arrangement_errors(&res);
+            let is_empty = top_errors.is_empty();
+            errs.append(&mut top_errors);
+
+            if is_empty {
+                let code_res = evaluate_with_symbols(res);
+                match code_res {
+                    Ok(code) => (parse_errs, Some(code.into_iter().map(u16::from).collect())),
+                    Err(e) => {
+                        errs.push(Rich::custom(e.span, e.msg));
+                        (parse_errs, None)
+                    }
                 }
+            } else {
+                (parse_errs, None)
             }
         } else {
             (parse_errs, None)
@@ -31,32 +59,40 @@ pub fn assemble(filename: String, src: String) -> Option<Vec<u16>> {
     } else {
         (vec![], None)
     };
-    errs.into_iter()
-        .map(|e| e.map_token(|c| c.to_string()))
-        .chain(
-            parse_errs
-                .into_iter()
-                .map(|e| e.map_token(|tok| tok.to_string())),
-        )
-        .for_each(|e| {
-            Report::build(ReportKind::Error, (filename.clone(), e.span().into_range()))
-                .with_config(ariadne::Config::new().with_index_type(ariadne::IndexType::Byte))
-                .with_message(e.to_string())
-                .with_label(
-                    Label::new((filename.clone(), e.span().into_range()))
-                        .with_message(e.reason().to_string())
-                        .with_color(Color::Red),
-                )
-                .with_labels(e.contexts().map(|(label, span)| {
-                    Label::new((filename.clone(), span.into_range()))
-                        .with_message(format!("while parsing this {label}"))
-                        .with_color(Color::Yellow)
-                }))
-                .finish()
-                .print(sources([(filename.clone(), src.clone())]))
-                .unwrap()
-        });
+    build_report(
+        filename,
+        &src,
+        errs.into_iter()
+            .map(|e| e.map_token(|c| c.to_string()))
+            .chain(
+                parse_errs
+                    .into_iter()
+                    .map(|e| e.map_token(|tok| tok.to_string())),
+            )
+            .collect(),
+    );
     code
+}
+
+fn build_report(filename: String, src: &str, errs: Vec<Rich<'_, String>>) {
+    errs.into_iter().for_each(|e| {
+        Report::build(ReportKind::Error, (filename.clone(), e.span().into_range()))
+            .with_config(ariadne::Config::new().with_index_type(ariadne::IndexType::Byte))
+            .with_message(e.to_string())
+            .with_label(
+                Label::new((filename.clone(), e.span().into_range()))
+                    .with_message(e.reason().to_string())
+                    .with_color(Color::Red),
+            )
+            .with_labels(e.contexts().map(|(label, span)| {
+                Label::new((filename.clone(), span.into_range()))
+                    .with_message(format!("while parsing this {label}"))
+                    .with_color(Color::Yellow)
+            }))
+            .finish()
+            .print(sources([(filename.clone(), src)]))
+            .unwrap()
+    });
 }
 
 #[cfg(test)]

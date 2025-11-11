@@ -21,14 +21,20 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    Assemble { from: PathBuf, to: PathBuf },
+    Assemble {
+        from: PathBuf,
+        to: PathBuf,
+
+        #[arg(short, long)]
+        verilog: bool,
+    },
 }
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Assemble { from, to } => {
+        Commands::Assemble { from, to, verilog } => {
             let src = std::fs::read_to_string(&from)?;
 
             let machine = assemble(from.to_string_lossy().to_string(), src);
@@ -41,8 +47,14 @@ fn main() -> Result<()> {
                 let file = File::create(to)?;
                 let mut writer = BufWriter::new(file);
 
-                for line in code {
-                    writeln!(writer, "{:016b}", line)?
+                if verilog {
+                    for line in code {
+                        writeln!(writer, "{:016b}", line)?
+                    }
+                } else {
+                    for line in code {
+                        writeln!(writer, "{:016b}", line)?
+                    }
                 }
 
                 println!("Compiled")
