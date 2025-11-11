@@ -7,6 +7,7 @@ module driver_fsm (
     input [15:0] instruction,
 
     input [15:0] flags,
+    input [15:0] IR_value,
 
     // Controll to tell the pc_enable it should increment this clock edge
     output reg pc_enable,
@@ -28,6 +29,7 @@ module driver_fsm (
     localparam S3_STORE_EXEX = 4'h3;
     localparam S4_LOAD = 4'h4;
     localparam S5_D_OUT_TO_REG = 4'h5;
+	 
     // Next state logic
     always @(posedge clock) begin
         if (reset) begin
@@ -42,14 +44,13 @@ module driver_fsm (
             // an r-type instruction. This should in theory be broken out to be
             // a parameterised list of which top-4 opcode bits mean r-type
             S1_DECODE: begin
-                // compare the 12b opcode with the parameter
-                if (instruction[15:4] == OP_STOR) begin
-                    state <= S3_STORE_EXEX;
-                end else if (instruction[15:4] == OP_LOAD) begin
-                    state <= S2_RTYPE_EXEC_WB; // TODO: not real yet
-                end else begin
-                    state <= S2_RTYPE_EXEC_WB;
-                end
+            if(instruction == OP_STOR) begin
+                state <= S3_STORE_EXEX;
+            end else if (instruction == OP_LOAD) begin
+                state <= S4_LOAD;
+            end else begin
+                state <= S2_RTYPE_EXEC_WB;
+            end
             end
 
             S2_RTYPE_EXEC_WB: state <= S0_FETCH;
@@ -73,12 +74,12 @@ module driver_fsm (
     // Same decoded logic but here reg enable is based on store instruction (reg A)
      wire [15:0] reg_to_load_memory_value_wb_enable;
      decoder_4_16 decoder_instance_store (
-        .input_encoded(instruction[7:4]),
+        .input_encoded(IR_value[7:4]),
         .output_decoded(reg_to_load_memory_value_wb_enable)
     );
 
     // outputs based on state
-    always @(state) begin // This throws a warning but it's okay
+    always @(state, reg_array_to_r_type_wb_enable, reg_to_load_memory_value_wb_enable) begin
         case (state)
             S0_FETCH: begin
                 pc_enable <= 1'b0;
@@ -87,8 +88,8 @@ module driver_fsm (
                 store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
-            end
 
+            end
             S1_DECODE: begin
                 pc_enable <= 1'b0;
                 ir_enable <= 1'b1;
@@ -96,12 +97,12 @@ module driver_fsm (
                 store_selector_control <= 1'b0;
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
-            end
 
+            end
             S2_RTYPE_EXEC_WB: begin
                 pc_enable <= 1'b1;
                 ir_enable <= 1'b0;
-                alu_mux_selector <= 1'b1;
+                alu_mux_selector <= 1'b0;
                 store_selector_control <= 1'b0;
                 regbank_enable <= reg_array_to_r_type_wb_enable;
                 flags_enable <= 1;

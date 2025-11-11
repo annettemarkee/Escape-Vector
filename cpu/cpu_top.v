@@ -50,6 +50,7 @@ module cpu_top (
         .instruction(memory_port_a_out), // not from instruction reg, very important
 
         .flags(current_flags),
+        .IR_value(instruction_register_output),
 
         .pc_enable(pc_increment_enable),
         .regbank_enable(regbank_enable),
