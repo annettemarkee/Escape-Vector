@@ -166,15 +166,14 @@ pub(super) fn eval_function<'src>(
     func: &Function<'src>,
     symbols: &SymbolTable,
     context: EvalContext,
-) -> Vec<MachineCode> {
+) -> Result<Vec<MachineCode>, Error> {
     let mut code = Vec::new();
     let mut variables = HashMap::new();
     for spanned_action in &func.body {
-        let mut evaluated =
-            eval_action(spanned_action, symbols, &mut variables, context.clone()).expect("TODO");
+        let mut evaluated = eval_action(spanned_action, symbols, &mut variables, context.clone())?;
         code.append(&mut evaluated);
     }
-    code
+    Ok(code)
 }
 
 #[cfg(test)]

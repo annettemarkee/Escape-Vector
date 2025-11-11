@@ -17,8 +17,14 @@ pub fn assemble(filename: String, src: String) -> Option<Vec<u16>> {
             )
             .into_output_errors();
         if let Some(res) = ast.filter(|_| parse_errs.len() + errs.len() == 0) {
-            let code = evaluate_with_symbols(res);
-            (parse_errs, Some(code.into_iter().map(u16::from).collect()))
+            let code_res = evaluate_with_symbols(res);
+            match code_res {
+                Ok(code) => (parse_errs, Some(code.into_iter().map(u16::from).collect())),
+                Err(e) => {
+                    errs.push(Rich::custom(e.span, e.msg));
+                    (parse_errs, None)
+                }
+            }
         } else {
             (parse_errs, None)
         }

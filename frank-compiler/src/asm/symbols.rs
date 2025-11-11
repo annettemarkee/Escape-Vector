@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::asm::{
-    Span,
+    Error, Span,
     eval::{EvalContext, eval_function, eval_num_expr},
     parser::Top,
 };
@@ -43,7 +43,7 @@ impl SymbolTable<'_> {
     }
 }
 
-fn build_table<'src>(top: &Top<'src>) -> SymbolTable<'src> {
+fn build_table<'src>(top: &Top<'src>) -> Result<SymbolTable<'src>, Error> {
     let mut symbols = HashMap::new();
 
     for store in &top.stores {
@@ -62,7 +62,7 @@ fn build_table<'src>(top: &Top<'src>) -> SymbolTable<'src> {
     for (name, function) in &top.functions {
         let mut size: usize = 0;
         let table = SymbolTable { symbols };
-        size += eval_function(function, &table, EvalContext::Sizing).len();
+        size += eval_function(function, &table, EvalContext::Sizing)?.len();
 
         symbols = table.symbols;
 
@@ -78,11 +78,11 @@ fn build_table<'src>(top: &Top<'src>) -> SymbolTable<'src> {
         );
     }
 
-    SymbolTable { symbols }
+    Ok(SymbolTable { symbols })
 }
 
-pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Vec<MachineCode> {
-    let mut table = build_table(&top);
+pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineCode>, Error> {
+    let mut table = build_table(&top)?;
     let mut location: usize = 0;
     // Incredibly naive placement function, technically doesn't matter. Sorted to make it
     // deterministic at least
@@ -97,7 +97,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Vec<MachineCode> {
 
     for (name, func) in top.functions {
         let symbol = table.symbols.get(name).expect("Function should be indexed");
-        let function_instructions = eval_function(&func, &table, EvalContext::Final);
+        let function_instructions = eval_function(&func, &table, EvalContext::Final)?;
         instructions.push((symbol.location.unwrap(), function_instructions));
     }
 
@@ -133,7 +133,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Vec<MachineCode> {
 
     assert!(location == last_index);
 
-    constructed_code
+    Ok(constructed_code)
 }
 
 #[cfg(test)]
@@ -166,7 +166,7 @@ mod tests {
 
         build_report(filename.to_string(), src.to_string(), errs);
 
-        let table = build_table(&top.unwrap());
+        let table = build_table(&top.unwrap()).unwrap();
         let mut expected = HashMap::new();
         expected.insert(
             "memory_value",
@@ -203,7 +203,7 @@ mod tests {
 
         build_report(filename.to_string(), src.to_string(), errs);
 
-        let table = build_table(&top.unwrap());
+        let table = build_table(&top.unwrap()).unwrap();
         let mut expected = HashMap::new();
         expected.insert(
             "memory_value",
@@ -243,7 +243,7 @@ mod tests {
 
         build_report(filename.to_string(), src.to_string(), errs);
 
-        let table = build_table(&top.unwrap());
+        let table = build_table(&top.unwrap()).unwrap();
         let mut expected = HashMap::new();
         expected.insert(
             "test_function",
