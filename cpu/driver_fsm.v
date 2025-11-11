@@ -11,6 +11,7 @@ module driver_fsm (
     output reg [15:0] regbank_enable,
     output reg store_selector_control,
     output reg flags_enable,
+    output reg alu_mux_selector,
 
     // output to tell the instruction register it should caputre this clock edge
     output reg ir_enable
@@ -98,6 +99,8 @@ module driver_fsm (
                 flags_enable <= 0;
 
             end
+
+            // need to add states for store and set signals correctly i.e. alu_mux_selector.
 
 
 
