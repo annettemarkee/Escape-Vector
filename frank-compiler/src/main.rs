@@ -1,6 +1,6 @@
 use std::{
     fs::{File, create_dir_all},
-    io::{BufWriter, Write},
+    io::{self, BufWriter, Stdout, Write},
     path::PathBuf,
 };
 
@@ -23,41 +23,85 @@ struct Cli {
 enum Commands {
     Assemble {
         from: PathBuf,
-        to: PathBuf,
+        to: Option<PathBuf>,
 
         #[arg(short, long)]
         verilog: bool,
+
+        #[arg(short, long)]
+        stdout: bool,
     },
+}
+
+enum OutWriter {
+    File(BufWriter<File>),
+    Stdout(Stdout),
+}
+
+impl io::Write for OutWriter {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        match self {
+            OutWriter::File(file) => file.write(buf),
+            OutWriter::Stdout(out) => out.write(buf),
+        }
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        match self {
+            OutWriter::File(file) => file.flush(),
+            OutWriter::Stdout(out) => out.flush(),
+        }
+    }
 }
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Assemble { from, to, verilog } => {
+        Commands::Assemble {
+            from,
+            to,
+            verilog,
+            stdout,
+        } => {
             let src = std::fs::read_to_string(&from)?;
 
             let machine = assemble(from.to_string_lossy().to_string(), src);
             if let Some(code) = machine {
-                let parent = to
-                    .parent()
-                    .map(Ok)
-                    .unwrap_or(Err(anyhow::anyhow!("No parent directory")))?;
-                create_dir_all(parent)?;
-                let file = File::create(to)?;
-                let mut writer = BufWriter::new(file);
+                let mut writer = if let Some(to_path) = to {
+                    if stdout {
+                        return Err(anyhow::anyhow!(
+                            "stdout and destination cannot both be specified!"
+                        ));
+                    }
+
+                    let parent = to_path
+                        .parent()
+                        .map(Ok)
+                        .unwrap_or(Err(anyhow::anyhow!("No parent directory")))?;
+                    create_dir_all(parent)?;
+                    let file = File::create(to_path)?;
+                    OutWriter::File(BufWriter::new(file))
+                } else if stdout {
+                    OutWriter::Stdout(io::stdout())
+                } else {
+                    return Err(anyhow::anyhow!(
+                        "If no target path specified, --stdout must be given"
+                    ));
+                };
 
                 if verilog {
-                    for line in code {
-                        writeln!(writer, "{:016b}", line)?
+                    for (i, line) in code.iter().enumerate() {
+                        writeln!(writer, "ram[{}] = 16'b{:016b};", i, line)?
                     }
                 } else {
                     for line in code {
                         writeln!(writer, "{:016b}", line)?
                     }
                 }
-
-                println!("Compiled")
+                if !stdout {
+                    println!("Compiled")
+                }
             }
         }
     }
