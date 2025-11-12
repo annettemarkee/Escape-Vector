@@ -1,0 +1,498 @@
+# //  Questa Sim-64
+# //  Version 2019.4 linux_x86_64 Oct 15 2019
+# //
+# //  Copyright 1991-2019 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  QuestaSim and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading project rtor
+# Compile of InvisibleSalamandersProject.v failed with 2 errors.
+# Compile of cpu_top.v failed with 3 errors.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v failed with 30 errors.
+# Compile of alu_datapath.v failed with 12 errors.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# 15 compiles, 6 failed with 50 errors.
+# Error opening /home/u0824870/Class/2025FAL-ECE_3710/modelsim/(vlog-13069) /home/u0824870/Class/2025FAL-ECE_3710/project/InvisibleSalamandersProject.v
+# Path name '/home/u0824870/Class/2025FAL-ECE_3710/modelsim/(vlog-13069) /home/u0824870/Class/2025FAL-ECE_3710/project/InvisibleSalamandersProject.v' doesn't exist.
+# Compile of InvisibleSalamandersProject.v failed with 5 errors.
+# Compile of cpu_top.v failed with 3 errors.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v failed with 30 errors.
+# Compile of alu_datapath.v failed with 12 errors.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# 15 compiles, 6 failed with 53 errors.
+# Compile of InvisibleSalamandersProject.v failed with 5 errors.
+# Compile of cpu_top.v failed with 3 errors.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v failed with 30 errors.
+# Compile of alu_datapath.v failed with 12 errors.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# 16 compiles, 7 failed with 56 errors.
+# Compile of InvisibleSalamandersProject.v failed with 5 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v failed with 30 errors.
+# Compile of alu_datapath.v failed with 12 errors.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# 16 compiles, 6 failed with 53 errors.
+# Compile of InvisibleSalamandersProject.v failed with 4 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v failed with 30 errors.
+# Compile of alu_datapath.v failed with 12 errors.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# 16 compiles, 6 failed with 52 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v failed with 30 errors.
+# Compile of alu_datapath.v failed with 12 errors.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# 15 compiles, 5 failed with 48 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v failed with 12 errors.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# 15 compiles, 4 failed with 18 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# 15 compiles, 3 failed with 6 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# Compile of bch_to_sev_seg.v was successful.
+# Compile of generic_register.v was successful.
+# 17 compiles, 3 failed with 6 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v failed with 2 errors.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# Compile of bch_to_sev_seg.v was successful.
+# Compile of generic_register.v was successful.
+# 17 compiles, 3 failed with 6 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v was successful.
+# Compile of reg_to_reg_demo_tb.v failed with 1 errors.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# Compile of bch_to_sev_seg.v was successful.
+# Compile of generic_register.v was successful.
+# 17 compiles, 2 failed with 4 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v was successful.
+# Compile of reg_to_reg_demo_tb.v was successful.
+# Compile of program_counter.v was successful.
+# Compile of constants.vinc failed with 3 errors.
+# Compile of bch_to_sev_seg.v was successful.
+# Compile of generic_register.v was successful.
+# 17 compiles, 1 failed with 3 errors.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v was successful.
+# Compile of reg_to_reg_demo_tb.v was successful.
+# Compile of program_counter.v was successful.
+# Compile of bch_to_sev_seg.v was successful.
+# Compile of generic_register.v was successful.
+# 16 compiles, 0 failed with no errors.
+vsim -voptargs=+acc r2r.reg_to_reg_demo_tb
+# vsim -voptargs="+acc" r2r.reg_to_reg_demo_tb 
+# Start time: 14:30:10 on Oct 30,2025
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Error: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo.v(51): Module 'dual_port_ram' is not defined.
+# Optimization failed
+# Error loading design
+# End time: 14:30:10 on Oct 30,2025, Elapsed time: 0:00:00
+# Errors: 1, Warnings: 0
+vsim -voptargs=+acc r2r.reg_to_reg_demo_tb
+# vsim -voptargs="+acc" r2r.reg_to_reg_demo_tb 
+# Start time: 14:30:11 on Oct 30,2025
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Error: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo.v(51): Module 'dual_port_ram' is not defined.
+# Optimization failed
+# Error loading design
+# End time: 14:30:11 on Oct 30,2025, Elapsed time: 0:00:00
+# Errors: 1, Warnings: 0
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v was successful.
+# Compile of reg_to_reg_demo_tb.v was successful.
+# Compile of program_counter.v was successful.
+# Compile of bch_to_sev_seg.v was successful.
+# Compile of generic_register.v was successful.
+# Compile of dual_port_ram.v failed with 1 errors.
+# 17 compiles, 1 failed with 1 error.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v was successful.
+# Compile of reg_to_reg_demo_tb.v was successful.
+# Compile of program_counter.v was successful.
+# Compile of bch_to_sev_seg.v was successful.
+# Compile of generic_register.v was successful.
+# Compile of dual_port_ram.v was successful.
+# 17 compiles, 0 failed with no errors.
+vsim -voptargs=+acc r2r.reg_to_reg_demo_tb
+# vsim -voptargs="+acc" r2r.reg_to_reg_demo_tb 
+# Start time: 14:32:39 on Oct 30,2025
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Note: (vopt-143) Recognized 1 FSM in module "driver_fsm(fast)".
+# ** Warning: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v(61): (vopt-2685) [TFMPC] - Too few port connections for 'alu_instance'.  Expected 10, found 8.
+# ** Warning: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v(61): (vopt-2718) [TFMPC] - Missing connection for port 'muxAsel'.
+# ** Warning: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v(61): (vopt-2718) [TFMPC] - Missing connection for port 'opcode'.
+# ** Warning: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/pc/program_counter.v(17): (vopt-2685) [TFMPC] - Too few port connections for 'pc_register'.  Expected 5, found 4.
+# ** Warning: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/pc/program_counter.v(17): (vopt-2718) [TFMPC] - Missing connection for port 'data_out'.
+# Loading work.reg_to_reg_demo_tb(fast)
+# Loading work.reg_to_reg_demo(fast)
+# Loading work.dual_port_ram(fast)
+# Loading work.cpu_top(fast)
+# Loading work.driver_fsm(fast)
+# Loading work.decoder_4_16(fast)
+# Loading work.program_counter(fast)
+# Loading work.generic_register(fast)
+# Loading work.alu_datapath(fast)
+# Loading work.regbank(fast)
+# Loading work.register(fast)
+# Loading work.mux16_16(fast)
+# Loading work.alu(fast)
+# Loading work.bch_to_sev_seg(fast)
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX0'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX1'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX2'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX3'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX4'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX5'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v(11).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/driver_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 27
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v(16).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/alu_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 61
+# Error loading design
+# End time: 14:32:41 on Oct 30,2025, Elapsed time: 0:00:02
+# Errors: 6, Warnings: 7
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v was successful.
+# Compile of reg_to_reg_demo_tb.v was successful.
+# Compile of program_counter.v was successful.
+# Compile of bch_to_sev_seg.v was successful.
+# Compile of generic_register.v was successful.
+# Compile of dual_port_ram.v was successful.
+# 17 compiles, 0 failed with no errors.
+vsim -voptargs=+acc r2r.reg_to_reg_demo_tb
+# vsim -voptargs="+acc" r2r.reg_to_reg_demo_tb 
+# Start time: 14:34:29 on Oct 30,2025
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Note: (vopt-143) Recognized 1 FSM in module "driver_fsm(fast)".
+# Loading work.reg_to_reg_demo_tb(fast)
+# Loading work.reg_to_reg_demo(fast)
+# Loading work.dual_port_ram(fast)
+# Loading work.cpu_top(fast)
+# Loading work.driver_fsm(fast)
+# Loading work.decoder_4_16(fast)
+# Loading work.program_counter(fast)
+# Loading work.generic_register(fast)
+# Loading work.alu_datapath(fast)
+# Loading work.regbank(fast)
+# Loading work.register(fast)
+# Loading work.mux16_16(fast)
+# Loading work.alu(fast)
+# Loading work.bch_to_sev_seg(fast)
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX0'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX1'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX2'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX3'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX4'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Error (suppressible): (vsim-3053) Illegal output or inout port connection for port 'HEX5'.
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v Line: 17
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v(11).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/driver_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 27
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v(16).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/alu_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 61
+# Error loading design
+# End time: 14:34:30 on Oct 30,2025, Elapsed time: 0:00:01
+# Errors: 6, Warnings: 2
+# Compile of reg_to_reg_demo_tb.v was successful.
+# Compile of cpu_top.v was successful.
+# Compile of driver_fsm.v was successful.
+# Compile of alu.v was successful.
+# Compile of alu_datapath.v was successful.
+# Compile of decoder_4_16.v was successful.
+# Compile of regbank.v was successful.
+# Compile of adder_16.v was successful.
+# Compile of mux2_1.v was successful.
+# Compile of mux2_16.v was successful.
+# Compile of mux16_16.v was successful.
+# Compile of register.v was successful.
+# Compile of reg_to_reg_demo.v was successful.
+# Compile of reg_to_reg_demo_tb.v was successful.
+# Compile of program_counter.v was successful.
+# Compile of bch_to_sev_seg.v was successful.
+# Compile of generic_register.v was successful.
+# Compile of dual_port_ram.v was successful.
+# 17 compiles, 0 failed with no errors.
+vsim -voptargs=+acc r2r.reg_to_reg_demo_tb
+# vsim -voptargs="+acc" r2r.reg_to_reg_demo_tb 
+# Start time: 14:35:34 on Oct 30,2025
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# Loading work.reg_to_reg_demo_tb(fast)
+# Loading work.reg_to_reg_demo(fast)
+# Loading work.dual_port_ram(fast)
+# Loading work.cpu_top(fast)
+# Loading work.driver_fsm(fast)
+# Loading work.decoder_4_16(fast)
+# Loading work.program_counter(fast)
+# Loading work.generic_register(fast)
+# Loading work.alu_datapath(fast)
+# Loading work.regbank(fast)
+# Loading work.register(fast)
+# Loading work.mux16_16(fast)
+# Loading work.alu(fast)
+# Loading work.bch_to_sev_seg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v(11).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/driver_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 27
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v(16).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/alu_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 61
+run
+# ** Warning: (vsim-7) Failed to open readmem file "reg_to_reg_asm.bin" in read mode.
+# No such file or directory. (errno = ENOENT)    : /home/u0824870/Class/2025FAL-ECE_3710/project/memory/dual_port_ram.v(25)
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/ram_internal
+add wave -position insertpoint sim:/reg_to_reg_demo_tb/uut/*
+run
+restart
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading work.reg_to_reg_demo_tb(fast)
+# Loading work.reg_to_reg_demo(fast)
+# Loading work.dual_port_ram(fast)
+# Loading work.cpu_top(fast)
+# Loading work.driver_fsm(fast)
+# Loading work.decoder_4_16(fast)
+# Loading work.program_counter(fast)
+# Loading work.generic_register(fast)
+# Loading work.alu_datapath(fast)
+# Loading work.regbank(fast)
+# Loading work.register(fast)
+# Loading work.mux16_16(fast)
+# Loading work.alu(fast)
+# Loading work.bch_to_sev_seg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v(11).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/driver_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 27
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v(16).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/alu_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 61
+run
+# ** Warning: (vsim-7) Failed to open readmem file "reg_to_reg_asm.bin" in read mode.
+# No such file or directory. (errno = ENOENT)    : /home/u0824870/Class/2025FAL-ECE_3710/project/memory/dual_port_ram.v(25)
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/ram_internal
+run
+run
+run
+run
+run
+run
+run
+add wave -position insertpoint sim:/reg_to_reg_demo_tb/uut/cpu_internal/driver_instance/*
+add wave -position insertpoint sim:/reg_to_reg_demo_tb/uut/cpu_internal/pc_instance/*
+restart
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading work.reg_to_reg_demo_tb(fast)
+# Loading work.reg_to_reg_demo(fast)
+# Loading work.dual_port_ram(fast)
+# Loading work.cpu_top(fast)
+# Loading work.driver_fsm(fast)
+# Loading work.decoder_4_16(fast)
+# Loading work.program_counter(fast)
+# Loading work.generic_register(fast)
+# Loading work.alu_datapath(fast)
+# Loading work.regbank(fast)
+# Loading work.register(fast)
+# Loading work.mux16_16(fast)
+# Loading work.alu(fast)
+# Loading work.bch_to_sev_seg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v(11).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/driver_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 27
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (1) for port 'regbank_enable'. The port definition is at: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v(16).
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal/alu_instance File: /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v Line: 61
+run
+# ** Warning: (vsim-7) Failed to open readmem file "reg_to_reg_asm.bin" in read mode.
+# No such file or directory. (errno = ENOENT)    : /home/u0824870/Class/2025FAL-ECE_3710/project/memory/dual_port_ram.v(25)
+#    Time: 0 ns  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/ram_internal
+# End time: 14:38:20 on Oct 30,2025, Elapsed time: 0:02:46
+# Errors: 1, Warnings: 3

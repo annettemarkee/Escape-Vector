@@ -6,15 +6,24 @@
 module alu_datapath (
     input clk,
     input reset,  // passed through to stateful components
-    input [11:0] opcode,  // 12b opcode
-    input [3:0] muxAsel, // selector bits for what registers to pass to the alu
+
+    // ALU_MUX signals
+    input alu_mux_selector,
+    input [15:0] data_from_memory,
 
     input [3:0] mux_a_selector,
     input [3:0] mux_b_selector,
     input [11:0] twelve_bit_opcode,
 
     input [15:0] regbank_enable,  // selector bits for what register(s) to write to
-    input flags_write_enable,  // controls if the alu's flags output is written to flags register
+    input flags_write_enable,  // controls if the alu's flags output is written to flags registe
+
+    output [15:0] r_dest_data,
+    output [15:0] r_source_data,
+
+    output [15:0] flags_out,
+
+    output [15:0] register_debug_data
 
 );
 
@@ -23,9 +32,21 @@ module alu_datapath (
     wire [15:0] alu_bus_a;  // Connects output of muxA to alu.A
     wire [15:0] alu_bus_b;  // Connects output of muxB to alu.B
     wire [15:0] write_bus;  // Connects alu.C (output) to regbank0.alubus
+    wire [15:0] alu_output;  // Output from the ALU
     wire [15:0] new_flags;  // alu's flags output
     wire [15:0] current_flags;  // current state of the flags register
     wire [15:0] r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15; // one per reg
+
+    // Debug readout, first four bits of the first 6 registers
+    //wire register_debug_data;
+    assign register_debug_data = {r3[3:0], r2[3:0], r1[3:0], r0[3:0]};
+
+    // assign the flags to output
+    assign flags_out = current_flags;
+
+    // assign the output from our mux's to send to memory
+    assign r_dest_data = alu_bus_b;
+    assign r_source_data = alu_bus_a;
 
     // Instantiate regbank
     regbank regbank0 (
@@ -53,6 +74,14 @@ module alu_datapath (
         .out (alu_bus_b)
     );
 
+    // Selects between the ALU ouput or the Output of memeory
+    mux2_16 alu_memory_mux (
+        .sel(alu_mux_selector),
+        .in0(alu_output),
+        .in1(data_from_memory),
+        .out(write_bus)
+    );
+
     // Stores flags register, verilog will just zero extend/truncate as needed
     register flags_reg (
         .D_in(new_flags),  // to be stored into register on clock edge if enable high
@@ -64,11 +93,11 @@ module alu_datapath (
 
     // Alu, actually does calculations
     alu alu_0 (
-        .A(alu_bus_a),  // get A from muxA
-        .B(alu_bus_b),  // get B from muxB
+        .A_in(alu_bus_a),  // get A from muxA
+        .B_in(alu_bus_b),  // get B from muxB
         .Cin(current_flags[0]),  // extract carry bit from flags reg
         .Opcode(twelve_bit_opcode),  // bit extract opcode from the 12b opcode format
-        .C(write_bus),  // output of alu goes on the bus back to reg
+        .C(alu_output),  // output of alu goes on the bus back to reg
         .Flags(new_flags)  // into the D-input of the flags register
     );
 

@@ -89,6 +89,7 @@ InvisibleSalamandersProject.qws
 # software binary files
 
 simulation/
+modelsim/
 output_files/
 rtl_work/
 incremental_db/

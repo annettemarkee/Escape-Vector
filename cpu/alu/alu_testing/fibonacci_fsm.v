@@ -18,7 +18,7 @@ module fibonacci_fsm (
     output reg [3:0] readout_reg_selector
 );
 
-    `include "../constants.vinc"
+    `include "../../constants.vinc"
 
     reg [3:0] state;
 

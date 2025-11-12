@@ -13,7 +13,7 @@ module generic_register #(
 
     reg [DATA_WIDTH-1:0] data;
 
-    always @(posedge clock, posedge reset) begin
+    always @(posedge clock) begin
         if (reset) begin
             data <= 0;
         end else begin

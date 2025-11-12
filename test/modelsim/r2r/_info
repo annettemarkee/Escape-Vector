@@ -1,0 +1,411 @@
+m255
+K4
+z2
+!s11f vlog 2019.4 2019.10, Oct 15 2019
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 d/home/u0824870/Class/2025FAL-ECE_3710/modelsim
+T_opt
+!s110 1761856535
+V9ik55mj0NKJhkCbma0K?f0
+04 18 4 work reg_to_reg_demo_tb fast 0
+=1-18c04d8e318a-6903cc17-18168-52dff
+o-quiet -auto_acc_if_foreign -work r2r +acc
+Z1 tCvgOpt 0
+n@_opt
+OL;O;2019.4;69
+vadder_16
+Z2 !s110 1761856532
+!i10b 1
+!s100 M^^Qk=4]TnnEVc;T?W7PO2
+!s11b TIjgeE]KXh9QODPDj>Ikj1
+In]<4YDck5KCIn>VUCPRz_2
+Z3 VDg1SIo80bB@j0V0VzS_@n1
+R0
+Z4 w1761855207
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/adder_16.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/adder_16.v
+!i122 -1
+L0 1
+Z5 OL;L;2019.4;69
+r1
+!s85 0
+31
+Z6 !s108 1761856532.000000
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/adder_16.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/adder_16.v|
+!i113 0
+Z7 o-work r2r -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R1
+valu
+Z8 !s110 1761856531
+!i10b 1
+!s100 7Tl2j^aOK3aF2M`J[^ifJ1
+!s11b WT`Fk[EfoQk3UhEKj`]4D2
+IH5Id:[o^_>^M=c9Tf:Rkh2
+R3
+R0
+w1761856190
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu.v
+!i122 -1
+L0 1
+R5
+r1
+!s85 0
+31
+Z9 !s108 1761856531.000000
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu.v|
+!i113 0
+R7
+R1
+valu_datapath
+R8
+!i10b 1
+!s100 8j3ki@:R6`K`llYBSjS6o1
+!s11b ^iSiUeKLRW=j3W88`KW>[2
+Ie>@Wg5[UN4I4]H3=iJ;<a3
+R3
+R0
+w1761855870
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v
+!i122 -1
+L0 6
+R5
+r1
+!s85 0
+31
+R9
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v|
+!i113 0
+R7
+R1
+vbch_to_sev_seg
+Z10 !s110 1761856533
+!i10b 1
+!s100 ^nanoUH^^<DYk02=W01@`0
+!s11b 0=3>Z;=_4EP[<UW7[?iT31
+IgIlD;<ned0>Soonca7_<m2
+R3
+R0
+w1759340563
+8/home/u0824870/Class/2025FAL-ECE_3710/project/util/bch_to_sev_seg.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/util/bch_to_sev_seg.v
+!i122 -1
+L0 1
+R5
+r1
+!s85 0
+31
+Z11 !s108 1761856533.000000
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/util/bch_to_sev_seg.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/util/bch_to_sev_seg.v|
+!i113 0
+R7
+R1
+vcpu_top
+R8
+!i10b 1
+!s100 Df_^R>>OamGKbMB]LjJaT3
+!s11b l5>2[6RTGY>C=Zgb02gfh0
+IRFmAd7>I1a]H055]RD<`60
+R3
+R0
+w1761855654
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v
+!i122 -1
+L0 4
+R5
+r1
+!s85 0
+31
+R9
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v|
+!i113 0
+R7
+R1
+vdecoder_4_16
+R8
+!i10b 1
+!s100 8j4C22dYC97a<kSYE6^341
+!s11b >aR>@0_>lWckizT2;iUEa0
+IToTXj4I:B5OWND?NcHE[E2
+R3
+R0
+w1761855206
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/decoder_4_16.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/decoder_4_16.v
+!i122 -1
+L0 3
+R5
+r1
+!s85 0
+31
+R9
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/decoder_4_16.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/decoder_4_16.v|
+!i113 0
+R7
+R1
+vdriver_fsm
+R8
+!i10b 1
+!s100 ZBDoj75CdPV3KQ1=lVoBg0
+!s11b =RjV8Ol^^a?fKhhHmYVT@3
+I]@AgZzGbkL019_7oB]VgJ0
+R3
+R0
+w1761856459
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v
+!i122 -1
+L0 4
+R5
+r1
+!s85 0
+31
+R9
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v|
+!i113 0
+R7
+R1
+vdual_port_ram
+R10
+!i10b 1
+!s100 HO7O`P[>DjRb[bELlNBkd1
+!s11b =_JzdT4?g:ePD5F5f0A_E1
+ISDD@Mgecbof[c0OWaXEn_3
+R3
+R0
+w1761856344
+8/home/u0824870/Class/2025FAL-ECE_3710/project/memory/dual_port_ram.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/memory/dual_port_ram.v
+!i122 -1
+L0 4
+R5
+r1
+!s85 0
+31
+R11
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/memory/dual_port_ram.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/memory/dual_port_ram.v|
+!i113 0
+R7
+R1
+vgeneric_register
+R10
+!i10b 1
+!s100 f[59z@7f<K@c:1;fKO@8@3
+!s11b hF0:@E[6G;[5MUoLN1EQB3
+I8[@ibPhnHP:]<9Z2f8cVj2
+R3
+R0
+w1761855208
+8/home/u0824870/Class/2025FAL-ECE_3710/project/util/generic_register.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/util/generic_register.v
+!i122 -1
+L0 4
+R5
+r1
+!s85 0
+31
+R11
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/util/generic_register.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/util/generic_register.v|
+!i113 0
+R7
+R1
+vmux16_16
+R2
+!i10b 1
+!s100 5z6QhC]0_XbDfA2W`oei11
+!s11b 9jEQCT?ZFJm=XJ72Gdn223
+IzKof?^16_IOcUnnT@gd^i3
+R3
+R0
+R4
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux16_16.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux16_16.v
+!i122 -1
+L0 1
+R5
+r1
+!s85 0
+31
+R6
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux16_16.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux16_16.v|
+!i113 0
+R7
+R1
+vmux2_1
+R2
+!i10b 1
+!s100 DJ9FfV47`V7Vb6:G2eE`=1
+!s11b lH1CD5BbmAGDNRMZD3Oi33
+ILhb^RQ<_@TAOHXP4Q>3TQ3
+R3
+R0
+R4
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_1.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_1.v
+!i122 -1
+L0 1
+R5
+r1
+!s85 0
+31
+R6
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_1.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_1.v|
+!i113 0
+R7
+R1
+vmux2_16
+R2
+!i10b 1
+!s100 =;?C4=FW2ROIhh<B3<BC43
+!s11b 6^NOMoP7J=^=_c]HacVTi1
+IQdmNoTcH_lEg44NYJ8Z>D1
+R3
+R0
+R4
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_16.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_16.v
+!i122 -1
+L0 1
+R5
+r1
+!s85 0
+31
+R6
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_16.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_16.v|
+!i113 0
+R7
+R1
+vprogram_counter
+R10
+!i10b 1
+!s100 m=P7aNo5ElH47[3]]`OkX3
+!s11b jIboYWP10lJeNIdhb9^^g1
+IfmQzVcl4Sk=zTA96dIhL]3
+R3
+R0
+R4
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/pc/program_counter.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/pc/program_counter.v
+!i122 -1
+L0 3
+R5
+r1
+!s85 0
+31
+R11
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/pc/program_counter.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/pc/program_counter.v|
+!i113 0
+R7
+R1
+vreg_to_reg_demo
+R2
+!i10b 1
+!s100 Y_3Yh6I=?ii73zabOj7N41
+!s11b @AbWH=78jNO^F>81c2:8=1
+ImEPSFHn78>6:2od<PDjlV1
+R3
+R0
+w1761856070
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo.v
+!i122 -1
+L0 7
+R5
+r1
+!s85 0
+31
+R6
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo.v|
+!i113 0
+R7
+R1
+vreg_to_reg_demo_tb
+R2
+!i10b 1
+!s100 >WH?01ngB;Vk<i?kemdY20
+!s11b ZNT6]C3>@_el@PXzT==NF2
+I3O4z^<ZSe^ZFZ_S<4nX_80
+R3
+R0
+w1761856520
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v
+!i122 -1
+L0 5
+R5
+r1
+!s85 0
+31
+R6
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v|
+!i113 0
+R7
+R1
+vregbank
+R2
+!i10b 1
+!s100 kQP1N0IiW2Im1zWAChRV@3
+!s11b aRk>EFVYTQRnhH`]fWXbn2
+IbGY1]4lV58;Nl0z;CQeR02
+R3
+R0
+R4
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/regbank.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/regbank.v
+!i122 -1
+L0 1
+R5
+r1
+!s85 0
+31
+R9
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/regbank.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/regbank.v|
+!i113 0
+R7
+R1
+vregister
+R2
+!i10b 1
+!s100 aZNcYUaAiW935nM[GBa1P0
+!s11b Ik`1EiWdoG^lh8zOP097B3
+IB2a24MY:<L9>gbD5>2ff42
+R3
+R0
+R4
+8/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/registers/register.v
+F/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/registers/register.v
+!i122 -1
+L0 1
+R5
+r1
+!s85 0
+31
+R6
+!s107 /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/registers/register.v|
+!s90 -reportprogress|300|-work|r2r|-vopt|-stats=none|/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/registers/register.v|
+!i113 0
+R7
+R1

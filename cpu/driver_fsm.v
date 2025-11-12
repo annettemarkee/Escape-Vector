@@ -6,19 +6,30 @@ module driver_fsm (
     input reset,
     input [15:0] instruction,
 
+    input [15:0] flags,
+    input [15:0] IR_value,
+
     // Controll to tell the pc_enable it should increment this clock edge
-    output pc_enable,
-    output [15:0] reg_enable,
-    output flags_enable
+    output reg pc_enable,
+    output reg [15:0] regbank_enable,
+    output reg store_selector_control,
+    output reg flags_enable,
+    output reg alu_mux_selector,
+    output reg memory_port_a_enable,
 
     // output to tell the instruction register it should caputre this clock edge
-    output ir_enable,
+    output reg ir_enable
     );
+
+    `include "./constants.vinc"
 
     reg [3:0] state;
     localparam S0_FETCH     = 4'h0;
     localparam S1_DECODE    = 4'h1;
     localparam S2_RTYPE_EXEC_WB = 4'h2;
+    localparam S3_STORE_EXEX = 4'h3;
+    localparam S4_LOAD = 4'h4;
+    localparam S5_D_OUT_TO_REG = 4'h5;
 
     // Next state logic
     always @(posedge clock) begin
@@ -27,54 +38,116 @@ module driver_fsm (
         end
 
         case (state)
+
             S0_FETCH: state <= S1_DECODE;
 
             // This is a cursed magic number check to see if we're running
             // an r-type instruction. This should in theory be broken out to be
             // a parameterised list of which top-4 opcode bits mean r-type
-            S1_DECODE: if (instruction[15:12] == 4'b0000) begin
+            S1_DECODE: begin
+            $display("instruction: %b, stor: %b, load: %b", instruction[15:8], OP_STOR[11:4], OP_LOAD[11:4]);
+            if(instruction[15:8] === OP_STOR[11:4]) begin
+                state <= S3_STORE_EXEX;
+            end else if (instruction[15:8] === OP_LOAD[11:4]) begin
+                state <= S4_LOAD;
+            end else begin
                 state <= S2_RTYPE_EXEC_WB;
+            end
             end
 
             S2_RTYPE_EXEC_WB: state <= S0_FETCH;
 
+            S4_LOAD: state <= S5_D_OUT_TO_REG;
+
+            S5_D_OUT_TO_REG: state <= S0_FETCH;
+
             default:  state <= S0_FETCH;
-        end
+        endcase
     end
 
     // Define a combinational situation to have the decoded reg enable signals
     // for reg B
     wire [15:0] reg_array_to_r_type_wb_enable;
-    module decoder_4_16 (
-        .input_encoded(instruction[7:4]),
+    decoder_4_16 decoder_instance_reg_to_reg (
+        .input_encoded(instruction[3:0]),
         .output_decoded(reg_array_to_r_type_wb_enable)
     );
 
+    // Same decoded logic but here reg enable is based on store instruction (reg A)
+    wire [15:0] reg_to_load_memory_value_wb_enable;
+    decoder_4_16 decoder_instance_store (
+        .input_encoded(IR_value[3:0]),
+        .output_decoded(reg_to_load_memory_value_wb_enable)
+    );
+
     // outputs based on state
-    always @(state) begin
+    always @(state, reg_array_to_r_type_wb_enable, reg_to_load_memory_value_wb_enable) begin
         case (state)
             S0_FETCH: begin
                 pc_enable <= 1'b0;
-                reg_enable <= 16'h00;
+                ir_enable <= 1'b0;
+                alu_mux_selector <= 1'b0;
+                store_selector_control <= 1'b0;
+                regbank_enable <= 16'h0000;
                 flags_enable <= 0;
+                memory_port_a_enable <= 0;
 
             end
             S1_DECODE: begin
                 pc_enable <= 1'b0;
-                reg_enable <= 16'h00;
+                ir_enable <= 1'b1;
+                alu_mux_selector <= 1'b0;
+                store_selector_control <= 1'b0;
+                regbank_enable <= 16'h0000;
                 flags_enable <= 0;
+                memory_port_a_enable <= 0;
 
             end
             S2_RTYPE_EXEC_WB: begin
                 pc_enable <= 1'b1;
-                reg_enable <= reg_array_to_r_type_wb_enable;
+                ir_enable <= 1'b0;
+                alu_mux_selector <= 1'b0;
+                store_selector_control <= 1'b0;
+                regbank_enable <= reg_array_to_r_type_wb_enable;
                 flags_enable <= 1;
+                memory_port_a_enable <= 0;
 
             end
 
+            S3_STORE_EXEX: begin
+                pc_enable <= 1'b1;
+                ir_enable <= 1'b0;
+                alu_mux_selector <= 1'b0;
+                store_selector_control <= 1'b1;
+                regbank_enable <= 16'h0000;
+                flags_enable <= 0;
+                memory_port_a_enable <= 1;
 
+            end
 
-        end
+            S4_LOAD: begin
+                pc_enable <= 1'b0; // check with will
+                ir_enable <= 1'b0;
+                alu_mux_selector <= 1'b0;
+                store_selector_control <= 1'b1;
+                regbank_enable <= 16'h0000;
+                flags_enable <= 0;
+                memory_port_a_enable <= 0;
+
+            end
+
+            S5_D_OUT_TO_REG: begin
+                pc_enable <= 1'b1;
+                ir_enable <= 1'b0;
+                alu_mux_selector <= 1'b1;
+                store_selector_control <= 1'b0;
+                regbank_enable <= reg_to_load_memory_value_wb_enable;
+                flags_enable <= 0;
+                memory_port_a_enable <= 0;
+
+            end
+        endcase
     end
 
+    // Logic for jumps based on flags -- to be added later
 endmodule

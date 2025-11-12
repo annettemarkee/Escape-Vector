@@ -4,10 +4,10 @@ Week 2 of 3
 Due Thurs Nov 6
 
 Objective:
-    Augment FSM to accommodate Loads and Stores
+    Augment FSM to accommodate Loads and stors
 
 Test Objective:
-    Use data from previous step for loads and stores.
+    Use data from previous step for loads and stors.
 
 Lab Test Steps:
     1. Load data from memory into the regfile
@@ -18,3 +18,60 @@ Lab Test Steps:
     6. [WEEK 3]
     7. Write result into memory and display at the output
 */
+
+// Syntax reference:
+//      add  dst, src
+//      addi dst, imm
+//      load dst, addr
+
+
+// 1. Load data from memory into the regfile
+// Initialize memory addresses
+// 0xC8 = 200 = 
+addui $4 0xC8;           // R4 holds memory address R0 data goes into
+addui $5 0xC9;           // R5 holds memory address R1 data goes into
+addui $6 0xCA;           // R6 holds memory address R2 data goes into
+addui $7 0xCB;           // R7 holds memory address R3 data goes into
+
+// Add data to registers via immediates         | Reg | Dec | Hex (Display)
+//                                              ---------------------------
+//                                              | r0  | 0   | 0
+addui $1 2;     // r1 = r1 + 2      = 0 + 2     | r1  | 2   | 2
+addi $2 4;      // r2 = r2 + 4      = 0 + 4     | r2  | 4   | 4
+subi $3 -10;    // r3 = r3 - -10    = 0 - -10   | r3  | 10  | A
+
+// 2. Perform reg-to-reg operations
+addu $1 $2;             // r1 = r1 + r2  = 2 + 4   | r1  |  6  | 6
+add $0 $1;              // r0 = r0 + r1  = 0 + 6   | r0  |  6  | 6
+add $3 $2;              // r3 = r3 + r2  = 10 + 4  | r3  | 14  | E
+add $2 $2;              // r2 = r2 + r2  = 4 + 4   | r2  |  8  | 8
+
+// 3. Store results in memory
+stor $0 $4;
+stor $1 $5;
+stor $2 $6;
+stor $3 $7;
+
+// Clear the regfile
+sub $0 $0;              //                         | r0  |  0 | 0
+sub $1 $1;              //                         | r1  |  0 | 0
+sub $2 $2;              //                         | r2  |  0 | 0
+sub $3 $3;              //                         | r3  |  0 | 0
+
+// 4. Load memory values back into regfile
+load $0 $4;             //                         | r0  |  6 | 6
+load $1 $5;             //                         | r1  |  6 | 6
+load $2 $6;             //                         | r2  |  8 | 8
+load $3 $7;             //                         | r3  | 14 | E
+
+// 5. Perform more reg-to-reg operations
+sub $2 $0;              // r2 = r2 - r0 = 8 - 6    | r2  |  2 | 2
+xor $1 $2;              // r1 = r1 ^ r2 = 6 ^ 2    | r1  |  4 | 4
+xor $3 $2;              // r3 = r3 ^ r2 = 14 ^ 2   | r3  | 12 | C
+add $0 $1;              // r0 = r0 + r1 = 6 + 4    | r0  | 10 | A
+
+// 7. Write into memory one more time
+stor $0 $4;
+stor $1 $5;
+stor $2 $6;
+stor $3 $7;

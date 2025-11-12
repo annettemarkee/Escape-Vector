@@ -1,0 +1,120 @@
+/home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module alu
+
+Top level modules:
+	alu
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/regbank.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/regbank.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module regbank
+
+Top level modules:
+	regbank
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/adder_16.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/adder_16.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module adder_16
+
+Top level modules:
+	adder_16
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux16_16.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux16_16.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module mux16_16
+
+Top level modules:
+	mux16_16
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_16.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_16.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module mux2_16
+
+Top level modules:
+	mux2_16
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/alu_datapath.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module alu_datapath
+
+Top level modules:
+	alu_datapath
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/pc/program_counter.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/pc/program_counter.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module program_counter
+
+Top level modules:
+	program_counter
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/memory/dual_port_ram.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/memory/dual_port_ram.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module dual_port_ram
+
+Top level modules:
+	dual_port_ram
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_1.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/mux/mux2_1.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module mux2_1
+
+Top level modules:
+	mux2_1
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module reg_to_reg_demo
+
+Top level modules:
+	reg_to_reg_demo
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/util/generic_register.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/util/generic_register.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module generic_register
+
+Top level modules:
+	generic_register
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/util/bch_to_sev_seg.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/util/bch_to_sev_seg.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module bch_to_sev_seg
+
+Top level modules:
+	bch_to_sev_seg
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/decoder_4_16.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/alu/decoder_4_16.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module decoder_4_16
+
+Top level modules:
+	decoder_4_16
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/driver_fsm.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module driver_fsm
+
+Top level modules:
+	driver_fsm
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/registers/register.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/components/registers/register.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module register
+
+Top level modules:
+	register
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_testing/reg_to_reg_demo_tb.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module reg_to_reg_demo_tb
+
+Top level modules:
+	reg_to_reg_demo_tb
+
+} {} {}} /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v {1 {vlog -work r2r -vopt -stats=none /home/u0824870/Class/2025FAL-ECE_3710/project/cpu/cpu_top.v
+QuestaSim-64 vlog 2019.4 Compiler 2019.10 Oct 15 2019
+-- Compiling module cpu_top
+
+Top level modules:
+	cpu_top
+
+} {} {}}
