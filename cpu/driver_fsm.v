@@ -76,7 +76,7 @@ module driver_fsm (
     // Same decoded logic but here reg enable is based on store instruction (reg A)
     wire [15:0] reg_to_load_memory_value_wb_enable;
     decoder_4_16 decoder_instance_store (
-        .input_encoded(IR_value[7:4]),
+        .input_encoded(IR_value[3:0]),
         .output_decoded(reg_to_load_memory_value_wb_enable)
     );
 
