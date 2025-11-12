@@ -1,9 +1,11 @@
+use std::collections::HashMap;
+
 use ariadne::{Color, Label, Report, ReportKind, sources};
 use chumsky::prelude::*;
 
 use crate::asm::{
     lexer::lexer,
-    parser::{Top, top_parser},
+    parser::{Argument, Top, top_parser},
     symbols::evaluate_with_symbols,
 };
 
@@ -18,6 +20,44 @@ fn check_arrangement_errors(top: &Top) -> Vec<Rich<'static, char>> {
             },
             "No function with name 'main'",
         ));
+    }
+    for inline in top.inline.values() {
+        if let Some(arg) = inline
+            .out
+            .iter()
+            .find(|(a, _)| matches!(a, Argument::Num(_)))
+        {
+            errs.push(Rich::custom(
+                arg.1,
+                "Inline outputs must be register types, not numeric types (i.e. $out)",
+            ));
+        }
+
+        let vars: Vec<_> = inline
+            .args
+            .iter()
+            .map(|a| (a.0.name(), a.1))
+            .chain(inline.out.iter().map(|a| (a.0.name(), a.1)))
+            .collect();
+
+        let mut counts = HashMap::new();
+        for (key, _) in &vars {
+            *counts.entry(*key).or_insert(0usize) += 1;
+        }
+
+        let duplicates: Vec<_> = counts
+            .into_iter()
+            .filter(|(_, c)| *c > 1)
+            .map(|(k, _)| k)
+            .collect();
+
+        for dup in duplicates {
+            let var = vars.iter().rfind(|a| a.0 == dup).unwrap();
+            errs.push(Rich::custom(
+                var.1,
+                format!("Argument/output '{}' declared more than once", var.0),
+            ))
+        }
     }
     errs
 }
@@ -166,6 +206,74 @@ mod tests {
         "#;
         let code = assemble(filename.to_string(), src.to_string()).unwrap();
         let expected = vec![0b0000000000000010u16];
+        assert_eq!(code, expected);
+    }
+
+    #[test]
+    fn inline_simple() {
+        let filename = "inline_simple";
+        let src = r#"
+            inline simple() {
+                add $1 $2;
+            }
+
+            fn main() {
+                #simple();
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0000000000100001u16];
+        assert_eq!(code, expected);
+    }
+
+    #[test]
+    fn inline_args() {
+        let filename = "inline_args";
+        let src = r#"
+            inline simple(imm) {
+                addi $1 imm;
+            }
+
+            fn main() {
+                #simple(5);
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0001000001010001u16];
+        assert_eq!(code, expected);
+    }
+
+    #[test]
+    fn inline_reg() {
+        let filename = "inline_args";
+        let src = r#"
+            inline simple($dest, imm) {
+                addi $dest imm;
+            }
+
+            fn main() {
+                #simple($1, 5);
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0001000001010001u16];
+        assert_eq!(code, expected);
+    }
+
+    #[test]
+    fn inline_out() {
+        let filename = "inline_args";
+        let src = r#"
+            inline simple(imm) -> $dest {
+                addi $dest imm;
+            }
+
+            fn main() {
+                set $1 = #simple(5);
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0001000001010001u16];
         assert_eq!(code, expected);
     }
 }

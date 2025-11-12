@@ -22,6 +22,7 @@ pub(super) struct Top<'src> {
     pub(super) functions: HashMap<&'src str, Function<'src>>,
     pub(super) stores: Vec<AutomaticStore<'src>>,
     pub(super) consts: IndexMap<&'src str, Spanned<NumExpr<'src>>>,
+    pub(super) inline: IndexMap<&'src str, Inline<'src>>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -41,9 +42,9 @@ pub(super) struct Function<'src> {
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Inline<'src> {
-    pub(super) args: Vec<&'src str>,
+    pub(super) args: Vec<Spanned<Argument<'src>>>,
     pub(super) span: Span,
-    pub(super) out: Vec<&'src str>,
+    pub(super) out: Vec<Spanned<Argument<'src>>>,
     pub(super) body: Vec<Spanned<Action<'src>>>,
 }
 
@@ -63,7 +64,42 @@ pub(super) enum Action<'src> {
         variable: Spanned<&'src str>,
         expression: Spanned<NumExpr<'src>>,
     },
+    Inline {
+        name: Spanned<&'src str>,
+        args: Vec<ArgumentExpr<'src>>,
+        outs: Vec<ArgumentExpr<'src>>,
+    },
     Error,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum Argument<'src> {
+    Reg(&'src str),
+    Num(&'src str),
+}
+
+impl<'src> Argument<'src> {
+    pub fn name(&self) -> &'src str {
+        match self {
+            Argument::Reg(name) => name,
+            Argument::Num(name) => name,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum ArgumentExpr<'src> {
+    Reg(Spanned<NumExpr<'src>>),
+    Num(Spanned<NumExpr<'src>>),
+}
+
+impl<'src> ArgumentExpr<'src> {
+    pub fn span(&self) -> Span {
+        match self {
+            ArgumentExpr::Reg(e) => e.1,
+            ArgumentExpr::Num(e) => e.1,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -242,14 +278,51 @@ where
             expression: e,
         });
 
+    let arg = just(Token::Ctrl("$"))
+        .or_not()
+        .then(num_expr_parser())
+        .map(|(r, n)| {
+            if r.is_some() {
+                ArgumentExpr::Reg(n)
+            } else {
+                ArgumentExpr::Num(n)
+            }
+        });
+
+    let args = arg
+        .clone()
+        .separated_by(just(Token::Ctrl(",")))
+        .allow_trailing()
+        .collect();
+
+    let single_arg = arg.map(|i| vec![i]);
+
+    let inline_function = just(Token::Set)
+        .ignore_then(single_arg.or(args.clone()))
+        .then_ignore(just(Token::Op("=")))
+        .or_not()
+        .then(
+            just(Token::Ctrl("#"))
+                .ignore_then(ident)
+                .map_with(|n, e| (n, e.span()))
+                .then(args.delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))),
+        )
+        .map(|(outs, (name, args))| Action::Inline {
+            name,
+            args,
+            outs: outs.unwrap_or(Vec::new()),
+        });
+
     // Do any of the one-liner actions, and if it fails, just continue on to the next semicolon to
     // try the next action
-    let action = rtype.or(itype).or(let_action).recover_with(via_parser(
+    let action = rtype.or(itype).or(let_action).or(inline_function);
+    /*
+       .recover_with(via_parser(
         none_of(Token::Ctrl(";"))
             .repeated()
             .ignored()
             .to(Action::Error),
-    ));
+    )); */
 
     action
         .map_with(|expr, e| (expr, e.span()))
@@ -307,13 +380,25 @@ where
     // Token::Ident
     let ident = select! { Token::Ident(ident) => ident };
 
+    let arg = ident
+        .map_with(|i, e| (Argument::Num(i), e.span()))
+        .or(just(Token::Ctrl("$"))
+            .ignore_then(ident)
+            .map_with(|i, e| (Argument::Reg(i), e.span())));
+
     // List of Token::Ident
-    let args = ident
+    let args = arg
+        .clone()
         .separated_by(just(Token::Ctrl(",")))
         .allow_trailing()
         .collect()
         .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))
         .labelled("inline args");
+
+    let single_out = arg.map(|i| vec![i]);
+
+    let out = just(Token::Ctrl("->"))
+        .ignore_then(single_out.or(args.clone()).labelled("output variables"));
 
     just(Token::Inline)
         .ignore_then(
@@ -322,15 +407,16 @@ where
                 .labelled("inline function name"),
         )
         .then(args)
+        .then(out.or_not())
         .map_with(|start, e| (start, e.span()))
         .then(action_parser().delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))))
-        .map(|(((name, args), span), body)| {
+        .map(|((((name, args), out), span), body)| {
             TopExpr::Inline(
                 name,
                 Inline {
                     args,
                     span,
-                    out: vec![],
+                    out: out.unwrap_or(Vec::new()),
                     body,
                 },
             )
@@ -510,6 +596,7 @@ where
             functions,
             stores: automatic_stores.into_values().collect(),
             consts,
+            inline,
         }
     })
     .boxed()

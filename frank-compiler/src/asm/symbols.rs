@@ -1,8 +1,10 @@
 use std::{cmp::Ordering, collections::HashMap};
 
+use indexmap::IndexMap;
+
 use crate::asm::{
     Error, Span,
-    eval::{EvalContext, eval_function, eval_num_expr},
+    eval::{EvalContext, EvalFields, eval_function, eval_num_expr},
     parser::Top,
 };
 
@@ -62,7 +64,14 @@ fn build_table<'src>(top: &Top<'src>) -> Result<SymbolTable<'src>, Error> {
     for (name, function) in &top.functions {
         let mut size: usize = 0;
         let table = SymbolTable { symbols };
-        size += eval_function(function, &table, &top.consts, EvalContext::Sizing)?.len();
+        size += eval_function(
+            function,
+            &table,
+            &top.consts,
+            EvalContext::Sizing,
+            &top.inline,
+        )?
+        .len();
 
         symbols = table.symbols;
 
@@ -105,7 +114,8 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
 
     for (name, func) in top.functions {
         let symbol = table.symbols.get(name).expect("Function should be indexed");
-        let function_instructions = eval_function(&func, &table, &top.consts, EvalContext::Final)?;
+        let function_instructions =
+            eval_function(&func, &table, &top.consts, EvalContext::Final, &top.inline)?;
         instructions.push((symbol.location.unwrap(), function_instructions));
     }
 
@@ -117,7 +127,15 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
 
         let mut memory_contents = Vec::new();
         for content in store.contents {
-            let memory = eval_num_expr(&content, &SymbolTable::empty(), &HashMap::new()).unwrap();
+            // TODO: store can't access consts
+            let fields = EvalFields {
+                table: &SymbolTable::empty(),
+                const_variables: &HashMap::new(),
+                context: EvalContext::Final,
+                inline_functions: &IndexMap::new(),
+            };
+
+            let memory = eval_num_expr(&content, &HashMap::new(), &fields).unwrap();
             let num = memory.num(content.1).unwrap();
             memory_contents.push(MachineCode(num as u16));
         }

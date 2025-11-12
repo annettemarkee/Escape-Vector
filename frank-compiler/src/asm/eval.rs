@@ -6,7 +6,10 @@ use indexmap::IndexMap;
 use crate::{
     asm::{
         Error, Spanned,
-        parser::{Action, BinaryOp, Function, NumExpr, Value, ValueDepends},
+        parser::{
+            Action, Argument, ArgumentExpr, BinaryOp, Function, Inline, NumExpr, Value,
+            ValueDepends,
+        },
         symbols::{IdentifierType, MachineCode, SymbolTable},
     },
     instructions::{IInstruction, RInstruction},
@@ -20,15 +23,15 @@ pub(super) enum EvalContext {
 
 pub(super) fn eval_num_expr<'src>(
     expr: &Spanned<NumExpr<'src>>,
-    table: &SymbolTable,
     variables: &HashMap<&'src str, Value>,
+    fields: &EvalFields<'src>,
 ) -> Result<Value, Error> {
     match &expr.0 {
         NumExpr::Error => unreachable!(),
         NumExpr::Value(val) => Ok(val.clone()),
         NumExpr::Binary(x, op, y) => {
-            let valx = eval_num_expr(x, table, variables)?;
-            let valy = eval_num_expr(y, table, variables)?;
+            let valx = eval_num_expr(x, variables, fields)?;
+            let valy = eval_num_expr(y, variables, fields)?;
             let depends = Value::precedence(&valx.depends, &valy.depends);
             let numx = valx.num(x.1)?;
             let numy = valy.num(y.1)?;
@@ -42,14 +45,14 @@ pub(super) fn eval_num_expr<'src>(
             Ok(Value { depends, num })
         }
         NumExpr::Neg(x) => {
-            let val = eval_num_expr(x, table, variables)?;
+            let val = eval_num_expr(x, variables, fields)?;
             Ok(Value {
                 depends: val.depends.clone(),
                 num: -val.num(x.1)?,
             })
         }
         NumExpr::Variable(var) => {
-            if let Some(value) = table.symbols.get(var) {
+            if let Some(value) = fields.table.symbols.get(var) {
                 if value.tag == IdentifierType::Function {
                     return Err(Error {
                         span: expr.1,
@@ -63,6 +66,8 @@ pub(super) fn eval_num_expr<'src>(
                 })
             } else if let Some(value) = variables.get(var) {
                 Ok(value.clone())
+            } else if let Some(value) = fields.const_variables.get(var) {
+                Ok(value.clone())
             } else {
                 Err(Error {
                     span: expr.1,
@@ -73,15 +78,95 @@ pub(super) fn eval_num_expr<'src>(
     }
 }
 
+pub(super) struct EvalFields<'src> {
+    pub(super) table: &'src SymbolTable<'src>,
+    pub(super) const_variables: &'src HashMap<&'src str, Value>,
+    pub(super) context: EvalContext,
+    pub(super) inline_functions: &'src IndexMap<&'src str, Inline<'src>>,
+}
+
 fn eval_action<'src>(
     action: &Spanned<Action<'src>>,
     table: &SymbolTable,
     variables: &mut HashMap<&'src str, Value>,
-    context: EvalContext,
+    fields: &EvalFields<'src>,
 ) -> Result<Vec<MachineCode>, Error> {
     let mut instrs: Vec<MachineCode> = vec![];
     match &action.0 {
         Action::Error => unreachable!(),
+        Action::Inline {
+            name,
+            args,
+            outs: out,
+        } => {
+            let Some(inline) = fields.inline_functions.get(name.0) else {
+                return Err(Error {
+                    span: name.1,
+                    msg: format!("Inline function '{}' does not exist", name.0),
+                });
+            };
+
+            if inline.args.len() != args.len() {
+                return Err(Error {
+                    span: action.1,
+                    msg: "Incorrect number of arguments".to_string(),
+                });
+            }
+
+            if inline.out.len() != out.len() {
+                return Err(Error {
+                    span: action.1,
+                    msg: "Incorrect number of arguments".to_string(),
+                });
+            }
+
+            let mut inline_variables = HashMap::new();
+
+            // Exchange arguments needed
+            for (needed, given) in inline.args.iter().zip(args) {
+                match (&needed.0, &given) {
+                    (Argument::Reg(arg), ArgumentExpr::Reg(expr)) => {
+                        inline_variables.insert(*arg, eval_num_expr(expr, variables, fields)?);
+                    }
+                    (Argument::Num(arg), ArgumentExpr::Num(expr)) => {
+                        inline_variables.insert(*arg, eval_num_expr(expr, variables, fields)?);
+                    }
+                    _ => {
+                        return Err(Error {
+                            span: given.span(),
+                            msg: "Argument not of correct type for inline function".to_string(),
+                        });
+                    }
+                }
+            }
+
+            // Exchange outputs needed
+            for (needed, given) in inline.out.iter().zip(out) {
+                match (&needed.0, &given) {
+                    (Argument::Reg(arg), ArgumentExpr::Reg(expr)) => {
+                        inline_variables.insert(*arg, eval_num_expr(expr, variables, fields)?);
+                    }
+                    (Argument::Num(arg), ArgumentExpr::Num(expr)) => {
+                        inline_variables.insert(*arg, eval_num_expr(expr, variables, fields)?);
+                    }
+                    _ => {
+                        return Err(Error {
+                            span: given.span(),
+                            msg: "Argument not of correct type for inline function".to_string(),
+                        });
+                    }
+                }
+            }
+
+            for action in &inline.body {
+                instrs.append(&mut eval_action(
+                    action,
+                    table,
+                    &mut inline_variables,
+                    fields,
+                )?);
+            }
+        }
         Action::Let {
             variable,
             expression,
@@ -96,12 +181,12 @@ fn eval_action<'src>(
                 });
             }
             // TODO: verify shadowing works as expected
-            let evalled = eval_num_expr(expression, table, variables)?;
+            let evalled = eval_num_expr(expression, variables, fields)?;
             variables.insert(variable.0, evalled);
         }
         Action::RInstr { instr, dest, src } => {
-            let num_dest = eval_num_expr(dest, table, variables)?.num(dest.1)?;
-            let num_src = eval_num_expr(src, table, variables)?.num(src.1)?;
+            let num_dest = eval_num_expr(dest, variables, fields)?.num(dest.1)?;
+            let num_src = eval_num_expr(src, variables, fields)?.num(src.1)?;
 
             if !(0..=15).contains(&num_dest) {
                 return Err(Error {
@@ -131,8 +216,8 @@ fn eval_action<'src>(
             instrs.push(MachineCode(binary_instruction));
         }
         Action::IInstr { instr, dest, imm } => {
-            let num_dest = eval_num_expr(dest, table, variables)?.num(dest.1)?;
-            let num_imm = eval_num_expr(imm, table, variables)?.num(imm.1)?;
+            let num_dest = eval_num_expr(dest, variables, fields)?.num(dest.1)?;
+            let num_imm = eval_num_expr(imm, variables, fields)?.num(imm.1)?;
 
             // [opcode 4] [imm 8] [dest]
             if !(0..=15).contains(&num_dest) {
@@ -170,14 +255,28 @@ pub(super) fn eval_function<'src>(
     symbols: &SymbolTable,
     consts: &IndexMap<&'src str, Spanned<NumExpr<'src>>>,
     context: EvalContext,
+    inline_functions: &'src IndexMap<&'src str, Inline<'src>>,
 ) -> Result<Vec<MachineCode>, Error> {
     let mut code = Vec::new();
     let mut variables = HashMap::new();
+    let mut const_variables = HashMap::new();
     for (name, expr) in consts {
-        variables.insert(*name, eval_num_expr(expr, symbols, &variables)?);
+        let fields = EvalFields {
+            table: symbols,
+            const_variables: &const_variables,
+            context: context.clone(),
+            inline_functions,
+        };
+        const_variables.insert(*name, eval_num_expr(expr, &variables, &fields)?);
     }
+    let fields = EvalFields {
+        table: symbols,
+        const_variables: &const_variables,
+        context,
+        inline_functions,
+    };
     for spanned_action in &func.body {
-        let mut evaluated = eval_action(spanned_action, symbols, &mut variables, context.clone())?;
+        let mut evaluated = eval_action(spanned_action, symbols, &mut variables, &fields)?;
         code.append(&mut evaluated);
     }
     Ok(code)
@@ -290,16 +389,16 @@ mod tests {
 
         build_report(src, name, parse_errs);
 
+        let fields = EvalFields {
+            table: &SymbolTable::empty(),
+            const_variables: &HashMap::new(),
+            context: EvalContext::Final,
+            inline_functions: &IndexMap::new(),
+        };
+
         let expr = spanned_expr.unwrap();
         expr.iter()
-            .map(|a| {
-                eval_action(
-                    a,
-                    &SymbolTable::empty(),
-                    &mut HashMap::new(),
-                    EvalContext::Final,
-                )
-            })
+            .map(|a| eval_action(a, &SymbolTable::empty(), &mut HashMap::new(), &fields))
             .collect::<Result<Vec<_>, Error>>()
             .unwrap()
             .into_iter()
@@ -324,7 +423,13 @@ mod tests {
         build_report(src, name, parse_errs);
 
         let expr = spanned_expr.unwrap();
-        eval_num_expr(&expr, &SymbolTable::empty(), &HashMap::new()).unwrap()
+        let fields = EvalFields {
+            table: &SymbolTable::empty(),
+            const_variables: &HashMap::new(),
+            context: EvalContext::Final,
+            inline_functions: &IndexMap::new(),
+        };
+        eval_num_expr(&expr, &HashMap::new(), &fields).unwrap()
     }
 
     fn build_report(

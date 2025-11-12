@@ -104,8 +104,8 @@ pub(super) fn lexer<'src>()
         _ => Token::Ident(ident),
     });
 
-    let ctrl =
-        choice(["(", ")", "[", "]", "{", "}", ";", ",", "$", "->", "@"].map(just)).map(Token::Ctrl);
+    let ctrl = choice(["(", ")", "[", "]", "{", "}", ";", ",", "$", "->", "@", "#"].map(just))
+        .map(Token::Ctrl);
 
     let token = num.or(ctrl).or(op).or(ident);
 
