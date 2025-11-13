@@ -17,6 +17,7 @@ module driver_fsm (
     output reg alu_mux_selector,
     output reg memory_port_a_enable,
     output reg pc_mux_sel,
+    output reg offset_mux_sel,
 
     // need this to have one value that can be passed to pc for any jumps.
     output reg [15:0] jump_offset,
@@ -55,8 +56,9 @@ module driver_fsm (
                 state <= S3_STORE_EXEX;
             end else if (instruction[15:8] === OP_LOAD[11:4]) begin
                 state <= S4_LOAD;
-            end else if (instruction[15:8] === OP_JUMP_IMM[11:4]) begin
-                state <= S6_JUMP_IMM;
+            end else if ( (instruction[15:8] === OP_JUMP_IMM[11:4]) ||
+            (instruction[15:8] === OP_JUMP_ABSOLUTE[11:4])) begin
+                state <= S6_JUMP;
             end else begin
                 state <= S2_RTYPE_EXEC_WB;
             end
@@ -100,6 +102,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
                 jump_offset <= 16'h0000;
+                offset_mux_sel <= 1'b0;
 
             end
             S1_DECODE: begin
@@ -112,6 +115,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
                 jump_offset <= 16'h0000;
+                offset_mux_sel <= 1'b0;
 
             end
             S2_RTYPE_EXEC_WB: begin
@@ -124,6 +128,7 @@ module driver_fsm (
                 flags_enable <= 1;
                 memory_port_a_enable <= 0;
                 jump_offset <= 16'h0000;
+                offset_mux_sel <= 1'b0;
 
             end
 
@@ -137,6 +142,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 1;
                 jump_offset <= 16'h0000;
+                offset_mux_sel <= 1'b0;
 
             end
 
@@ -150,6 +156,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
                 jump_offset <= 16'h0000;
+                offset_mux_sel <= 1'b0;
 
             end
 
@@ -163,19 +170,27 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
                 jump_offset <= 16'h0000;
+                offset_mux_sel <= 1'b0;
 
             end
 
-            S6_JUMP_IMM: begin
+            S6_JUMP: begin
                 pc_enable <= 1'b1;
                 ir_enable <= 1'b0;
                 pc_mux_sel <= 1'b1;
                 alu_mux_selector <= 1'b0;
                 store_selector_control <= 1'b0;
-                regbank_enable <= 16'h0000;
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
-                jump_offset <= {4'b0000, instruction[11:0]};
+                if (instruction[15:8] === OP_JUMP_IMM[11:4]) begin
+                    regbank_enable <= 16'h0000;
+                    jump_offset <= {4'b0000, instruction[11:0]};
+                    offset_mux_sel <= 1'b0;
+                end else if (instruction[15:8] === OP_JUMP_ABSOLUTE[11:4]) begin
+                    jump_offset <= 16'h0000; // Absolute jump address to be defined in CPU TOP
+                    regbank_enable <= reg_array_to_r_type_wb_enable; // get displacement from register B
+                    offset_mux_sel <= 1'b1;
+                end
             end
         endcase
     end

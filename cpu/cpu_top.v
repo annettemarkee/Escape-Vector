@@ -32,6 +32,7 @@ module cpu_top (
     wire pc_mux_sel;
     wire alu_mux_selector;
     wire [15:0] jump_offset;
+    wire [15:0]offset_mux_out;
     wire [15:0] regbank_enable;
     wire [15:0] r_dest_data;
     wire [15:0] r_source_data;
@@ -73,18 +74,20 @@ module cpu_top (
 
     // PC ======================================================================
 
-    // Todo, jumps
-    // wire [15:0] program_counter_next_pc_offset;
-
-    // TODO: Repalce this with a mux so we can do load/store operations
-
     program_counter pc_instance (
         .clock(clock),
         .reset(reset),
         .increment_enable(pc_increment_enable),
         .pc_mux_sel(pc_mux_sel),
-        .next_pc_offset(jump_offset), // for jumps/branches
+        .next_pc_offset(offset_mux_out), // for jumps/branches
         .current_pc(current_pc)
+    );
+
+    mux2_16 offset_mux (
+        .in0(jump_offset),
+        .in1(r_dest_data),
+        .sel(pc_mux_sel),
+        .out(offset_mux_out)
     );
 
     // ALU_DATAPATH ============================================================

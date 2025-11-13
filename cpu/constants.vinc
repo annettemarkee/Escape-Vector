@@ -42,3 +42,4 @@ parameter OP_ASHI     = 12'b1001_xxxx_xxxx;
 
 // Jump Instructions
 parameter OP_JUMP_RELATIVE = 12'b0111_xxxx_xxxx;
+parameter OP_JUMP_ABSOLUTE = 12'b1010_xxxx_xxxx;
