@@ -39,3 +39,6 @@ parameter OP_CMPI     = 12'b0110_xxxx_xxxx;
 parameter OP_CMPUI    = 12'b0111_xxxx_xxxx;
 parameter OP_LSHI     = 12'b1000_xxxx_xxxx;
 parameter OP_ASHI     = 12'b1001_xxxx_xxxx;
+
+// Jump Instructions
+parameter OP_JUMP_RELATIVE = 12'b0111_xxxx_xxxx;

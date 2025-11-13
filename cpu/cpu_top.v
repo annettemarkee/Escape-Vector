@@ -29,11 +29,12 @@ module cpu_top (
     wire flags_write_enable;
     wire ir_capture_enable;
     wire store_selector;
+    wire pc_mux_sel;
     wire alu_mux_selector;
+    wire [15:0] jump_offset;
     wire [15:0] regbank_enable;
     wire [15:0] r_dest_data;
     wire [15:0] r_source_data;
-
     wire[15:0] instruction_register_output;
 
     wire [15:0] current_flags;
@@ -52,6 +53,8 @@ module cpu_top (
         .pc_enable(pc_increment_enable),
         .regbank_enable(regbank_enable),
         .memory_port_a_enable(memory_port_a_enable),
+        .pc_mux_sel(pc_mux_sel),
+        .jump_offset(jump_offset),
 
         .flags_enable(flags_write_enable),
         .alu_mux_selector(alu_mux_selector),
@@ -79,7 +82,8 @@ module cpu_top (
         .clock(clock),
         .reset(reset),
         .increment_enable(pc_increment_enable),
-        .next_pc_offset(0),
+        .pc_mux_sel(pc_mux_sel),
+        .next_pc_offset(jump_offset), // for jumps/branches
         .current_pc(current_pc)
     );
 
