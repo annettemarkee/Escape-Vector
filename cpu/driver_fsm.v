@@ -68,6 +68,8 @@ module driver_fsm (
 
             S5_D_OUT_TO_REG: state <= S0_FETCH;
 
+            S6_JUMP: state <= S0_FETCH;
+
             default:  state <= S0_FETCH;
         endcase
     end
@@ -185,8 +187,10 @@ module driver_fsm (
                     flags_cmp_value <= (flags >> instruction[7:4]) & 4'b0001;
                     if (flags_cmp_value === 1) begin
                         pc_enable <= 1'b1; // branch taken
+                        pc_mux_sel <= 1'b1;
                         end else begin
-                        pc_enable <= 0; // branch not taken
+                        pc_mux_sel <= 1'b0;
+                        pc_enable <= 1'b1; // branch not taken
                     end
                     regbank_enable <= reg_array_to_r_type_wb_enable; // target
                 end else if(instruction[15:8] === OP_JUMP_BZN[11:4]) begin
@@ -194,12 +198,15 @@ module driver_fsm (
                     // check zero flag at bit 2
                      if (flags_cmp_value === 0) begin
                         pc_enable <= 1'b1; // branch taken
+                        pc_mux_sel <= 1'b1;
                      end else begin
-                        pc_enable <= 0; // branch not taken
+                        pc_mux_sel <= 1'b0;
+                        pc_enable <= 1'b1; // branch not taken
                      end
                      regbank_enable <= reg_array_to_r_type_wb_enable; // target
                 end else  begin // jump absolute
-                    regbank_enable <= reg_array_to_r_type_wb_enable; // get displacement from register B
+                    regbank_enable <= reg_array_to_r_type_wb_enable; // targer
+                    pc_mux_sel <= 1'b1;
                     pc_enable <= 1'b1;
                     flags_cmp_value <= 0;
                 end
