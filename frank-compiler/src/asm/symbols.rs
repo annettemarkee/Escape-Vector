@@ -4,7 +4,7 @@ use indexmap::IndexMap;
 
 use crate::asm::{
     Error, Span,
-    eval::{EvalContext, EvalFields, eval_function, eval_num_expr},
+    eval::{EvalContext, EvalFields, eval_consts, eval_function, eval_num_expr},
     parser::Top,
 };
 
@@ -119,6 +119,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
         instructions.push((symbol.location.unwrap(), function_instructions));
     }
 
+    let consts = eval_consts(&top.consts)?;
     for store in top.stores {
         let symbol = table
             .symbols
@@ -127,10 +128,9 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
 
         let mut memory_contents = Vec::new();
         for content in store.contents {
-            // TODO: store can't access consts
             let fields = EvalFields {
                 table: &SymbolTable::empty(),
-                const_variables: &HashMap::new(),
+                const_variables: &consts,
                 context: EvalContext::Final,
                 inline_functions: &IndexMap::new(),
             };

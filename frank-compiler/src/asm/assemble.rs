@@ -182,6 +182,21 @@ mod tests {
     }
 
     #[test]
+    fn let_shadow() {
+        let filename = "single_instruction";
+        let src = r#"
+            fn main() {
+                let var = 1 + 2;
+                let var = var + 2;
+                add $var $0;
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0000000000000101u16];
+        assert_eq!(code, expected);
+    }
+
+    #[test]
     fn store_keyword() {
         let filename = "single_instruction";
         let src = r#"

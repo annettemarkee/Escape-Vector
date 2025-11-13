@@ -200,7 +200,6 @@ fn eval_action<'src>(
                     ),
                 });
             }
-            // TODO: verify shadowing works as expected
             let evalled = eval_num_expr(expression, variables, fields)?;
             variables.insert(variable.0, evalled);
         }
@@ -232,7 +231,6 @@ fn eval_action<'src>(
             }
 
             // [opcode 8] [src 4] [dest 4]
-            // TODO: add message that this should never panic
             let instruction = RInstruction::try_from(*instr).unwrap();
             let opcode = instruction.opcode() as u16;
 
@@ -275,6 +273,23 @@ fn eval_action<'src>(
     Ok(instrs)
 }
 
+pub(super) fn eval_consts<'src>(
+    consts: &IndexMap<&'src str, Spanned<NumExpr<'src>>>,
+) -> Result<HashMap<&'src str, Value>, Error> {
+    let mut const_variables = HashMap::new();
+    let variables = HashMap::new();
+    for (name, expr) in consts {
+        let fields = EvalFields {
+            table: &SymbolTable::empty(),
+            const_variables: &const_variables,
+            context: EvalContext::Final,
+            inline_functions: &IndexMap::new(),
+        };
+        const_variables.insert(*name, eval_num_expr(expr, &variables, &fields)?);
+    }
+    Ok(const_variables)
+}
+
 pub(super) fn eval_function<'src>(
     func: &Function<'src>,
     symbols: &SymbolTable,
@@ -284,16 +299,7 @@ pub(super) fn eval_function<'src>(
 ) -> Result<Vec<MachineCode>, Error> {
     let mut code = Vec::new();
     let mut variables = HashMap::new();
-    let mut const_variables = HashMap::new();
-    for (name, expr) in consts {
-        let fields = EvalFields {
-            table: symbols,
-            const_variables: &const_variables,
-            context: context.clone(),
-            inline_functions,
-        };
-        const_variables.insert(*name, eval_num_expr(expr, &variables, &fields)?);
-    }
+    let const_variables = eval_consts(consts)?;
     let fields = EvalFields {
         table: symbols,
         const_variables: &const_variables,
