@@ -1,6 +1,7 @@
 mod assemble;
 mod eval;
 mod lexer;
+mod param;
 mod parser;
 mod symbols;
 

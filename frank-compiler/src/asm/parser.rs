@@ -303,7 +303,11 @@ where
     let single_arg = arg.map(|i| vec![i]);
 
     let inline_function = just(Token::Set)
-        .ignore_then(single_arg.or(args.clone()))
+        .ignore_then(
+            args.clone()
+                .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))
+                .or(single_arg),
+        )
         .then_ignore(just(Token::Op("=")))
         .or_not()
         .then(

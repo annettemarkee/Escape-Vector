@@ -292,4 +292,22 @@ mod tests {
         let expected = vec![0b0001000001010001u16, 0b0000111000000000u16];
         assert_eq!(code, expected);
     }
+
+    #[test]
+    fn inline_multiple() {
+        let filename = "inline_multiple";
+        let src = r#"
+            inline simple(imm) -> ($dest, $dest2) {
+                addi $dest imm;
+                addi $dest2 imm;
+            }
+
+            fn main() {
+                set ($1, $2) = #simple(5);
+            }
+        "#;
+        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let expected = vec![0b0001000001010001u16, 0b0001000001010010u16];
+        assert_eq!(code, expected);
+    }
 }

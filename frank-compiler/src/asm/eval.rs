@@ -6,6 +6,7 @@ use indexmap::IndexMap;
 use crate::{
     asm::{
         Error, Spanned,
+        param::Parameters,
         parser::{
             Action, Argument, ArgumentExpr, BinaryOp, Function, Inline, NumExpr, Value,
             ValueDepends,
@@ -53,12 +54,12 @@ pub(super) fn eval_num_expr<'src>(
         }
         NumExpr::Variable(var) => {
             if let Some(value) = fields.table.symbols.get(var) {
-                if value.tag == IdentifierType::Function {
-                    return Err(Error {
-                        span: expr.1,
-                        msg: format!("Variable '{}' is a function, cannot use as a value", var),
-                    });
-                }
+                // if value.tag == IdentifierType::Function {
+                //     return Err(Error {
+                //         span: expr.1,
+                //         msg: format!("Variable '{}' is a function, cannot use as a value", var),
+                //     });
+                // }
                 let num = value.location.unwrap_or(0) as i64;
                 Ok(Value {
                     num,
@@ -79,6 +80,7 @@ pub(super) fn eval_num_expr<'src>(
 }
 
 pub(super) struct EvalFields<'src> {
+    pub(super) parameters: &'src Parameters,
     pub(super) table: &'src SymbolTable<'src>,
     pub(super) const_variables: &'src HashMap<&'src str, Value>,
     pub(super) context: EvalContext,
@@ -87,9 +89,9 @@ pub(super) struct EvalFields<'src> {
 
 fn eval_action<'src>(
     action: &Spanned<Action<'src>>,
-    table: &SymbolTable,
     variables: &mut HashMap<&'src str, Value>,
     fields: &EvalFields<'src>,
+    modified_regs: &mut Vec<u8>,
 ) -> Result<Vec<MachineCode>, Error> {
     let mut instrs: Vec<MachineCode> = vec![];
     match &action.0 {
@@ -181,9 +183,9 @@ fn eval_action<'src>(
             for action in &inline.body {
                 instrs.append(&mut eval_action(
                     action,
-                    table,
                     &mut inline_variables,
                     fields,
+                    modified_regs,
                 )?);
             }
         }
@@ -191,7 +193,7 @@ fn eval_action<'src>(
             variable,
             expression,
         } => {
-            if table.symbols.contains_key(variable.0) {
+            if fields.table.symbols.contains_key(variable.0) {
                 return Err(Error {
                     span: variable.1,
                     msg: format!(
@@ -234,6 +236,8 @@ fn eval_action<'src>(
             let instruction = RInstruction::try_from(*instr).unwrap();
             let opcode = instruction.opcode() as u16;
 
+            modified_regs.push(num_dest as u8);
+
             let binary_instruction =
                 (opcode << 8) | (((num_src as u16) & 0xF) << 4) | ((num_dest & 0xF) as u16);
             instrs.push(MachineCode(binary_instruction));
@@ -261,9 +265,10 @@ fn eval_action<'src>(
                 });
             }
 
-            // TODO: add message that this should never panic
             let instruction = IInstruction::try_from(*instr).unwrap();
             let opcode = instruction.opcode() as u16;
+
+            modified_regs.push(num_dest as u8);
 
             let binary_instruction =
                 (opcode << 12) | (((num_imm as u16) & 0xFF) << 4) | ((num_dest as u16) & 0xF);
@@ -280,6 +285,7 @@ pub(super) fn eval_consts<'src>(
     let variables = HashMap::new();
     for (name, expr) in consts {
         let fields = EvalFields {
+            parameters: &Parameters::default(),
             table: &SymbolTable::empty(),
             const_variables: &const_variables,
             context: EvalContext::Final,
@@ -301,13 +307,16 @@ pub(super) fn eval_function<'src>(
     let mut variables = HashMap::new();
     let const_variables = eval_consts(consts)?;
     let fields = EvalFields {
+        parameters: &Parameters::default(),
         table: symbols,
         const_variables: &const_variables,
         context,
         inline_functions,
     };
+    let mut modified_regs = Vec::new();
     for spanned_action in &func.body {
-        let mut evaluated = eval_action(spanned_action, symbols, &mut variables, &fields)?;
+        let mut evaluated =
+            eval_action(spanned_action, &mut variables, &fields, &mut modified_regs)?;
         code.append(&mut evaluated);
     }
     Ok(code)
@@ -421,6 +430,7 @@ mod tests {
         build_report(src, name, parse_errs);
 
         let fields = EvalFields {
+            parameters: &Parameters::default(),
             table: &SymbolTable::empty(),
             const_variables: &HashMap::new(),
             context: EvalContext::Final,
@@ -429,7 +439,7 @@ mod tests {
 
         let expr = spanned_expr.unwrap();
         expr.iter()
-            .map(|a| eval_action(a, &SymbolTable::empty(), &mut HashMap::new(), &fields))
+            .map(|a| eval_action(a, &mut HashMap::new(), &fields, &mut Vec::new()))
             .collect::<Result<Vec<_>, Error>>()
             .unwrap()
             .into_iter()
@@ -455,6 +465,7 @@ mod tests {
 
         let expr = spanned_expr.unwrap();
         let fields = EvalFields {
+            parameters: &Parameters::default(),
             table: &SymbolTable::empty(),
             const_variables: &HashMap::new(),
             context: EvalContext::Final,

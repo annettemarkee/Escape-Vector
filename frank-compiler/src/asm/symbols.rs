@@ -5,6 +5,7 @@ use indexmap::IndexMap;
 use crate::asm::{
     Error, Span,
     eval::{EvalContext, EvalFields, eval_consts, eval_function, eval_num_expr},
+    param::Parameters,
     parser::Top,
 };
 
@@ -129,6 +130,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
         let mut memory_contents = Vec::new();
         for content in store.contents {
             let fields = EvalFields {
+                parameters: &Parameters::default(),
                 table: &SymbolTable::empty(),
                 const_variables: &consts,
                 context: EvalContext::Final,
