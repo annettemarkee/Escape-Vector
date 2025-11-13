@@ -31,8 +31,7 @@ module cpu_top (
     wire store_selector;
     wire pc_mux_sel;
     wire alu_mux_selector;
-    wire [15:0] jump_offset;
-    wire [15:0]offset_mux_out;
+    wire [15:0] jump_value;
     wire [15:0] regbank_enable;
     wire [15:0] r_dest_data;
     wire [15:0] r_source_data;
@@ -55,8 +54,6 @@ module cpu_top (
         .regbank_enable(regbank_enable),
         .memory_port_a_enable(memory_port_a_enable),
         .pc_mux_sel(pc_mux_sel),
-        .jump_offset(jump_offset),
-
         .flags_enable(flags_write_enable),
         .alu_mux_selector(alu_mux_selector),
         .ir_enable(ir_capture_enable),
@@ -79,16 +76,10 @@ module cpu_top (
         .reset(reset),
         .increment_enable(pc_increment_enable),
         .pc_mux_sel(pc_mux_sel),
-        .next_pc_offset(offset_mux_out), // for jumps/branches
+        .next_pc_offset(r_dest_data), // for jumps/branches
         .current_pc(current_pc)
     );
 
-    mux2_16 offset_mux (
-        .in0(jump_offset),
-        .in1(r_dest_data),
-        .sel(pc_mux_sel),
-        .out(offset_mux_out)
-    );
 
     // ALU_DATAPATH ============================================================
 

@@ -17,10 +17,7 @@ module driver_fsm (
     output reg alu_mux_selector,
     output reg memory_port_a_enable,
     output reg pc_mux_sel,
-    output reg offset_mux_sel,
-
-    // need this to have one value that can be passed to pc for any jumps.
-    output reg [15:0] jump_offset,
+    output reg flags_cmp_value,
 
     // output to tell the instruction register it should caputre this clock edge
     output reg ir_enable
@@ -56,8 +53,9 @@ module driver_fsm (
                 state <= S3_STORE_EXEX;
             end else if (instruction[15:8] === OP_LOAD[11:4]) begin
                 state <= S4_LOAD;
-            end else if ( (instruction[15:8] === OP_JUMP_RELATIVE[11:4]) ||
-            (instruction[15:8] === OP_JUMP_ABSOLUTE[11:4])) begin
+            end else if ((instruction[15:12] === OP_JUMP_ABSOLUTE[11:4])  ||
+                        (instruction[15:12] === OP_JUMP_BZN)              ||
+                        (instruction[15:12] === OP_JUMP_BZE)) begin
                 state <= S6_JUMP;
             end else begin
                 state <= S2_RTYPE_EXEC_WB;
@@ -101,8 +99,7 @@ module driver_fsm (
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
-                jump_offset <= 16'h0000;
-                offset_mux_sel <= 1'b0;
+                flags_cmp_value <= 0;
 
             end
             S1_DECODE: begin
@@ -114,8 +111,7 @@ module driver_fsm (
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
-                jump_offset <= 16'h0000;
-                offset_mux_sel <= 1'b0;
+                flags_cmp_value <= 0;
 
             end
             S2_RTYPE_EXEC_WB: begin
@@ -127,8 +123,7 @@ module driver_fsm (
                 regbank_enable <= reg_array_to_r_type_wb_enable;
                 flags_enable <= 1;
                 memory_port_a_enable <= 0;
-                jump_offset <= 16'h0000;
-                offset_mux_sel <= 1'b0;
+                flags_cmp_value <= 0;
 
             end
 
@@ -141,8 +136,7 @@ module driver_fsm (
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
                 memory_port_a_enable <= 1;
-                jump_offset <= 16'h0000;
-                offset_mux_sel <= 1'b0;
+                flags_cmp_value <= 0;
 
             end
 
@@ -155,8 +149,7 @@ module driver_fsm (
                 regbank_enable <= 16'h0000;
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
-                jump_offset <= 16'h0000;
-                offset_mux_sel <= 1'b0;
+                flags_cmp_value <= 0;
 
             end
 
@@ -169,32 +162,48 @@ module driver_fsm (
                 regbank_enable <= reg_to_load_memory_value_wb_enable;
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
-                jump_offset <= 16'h0000;
-                offset_mux_sel <= 1'b0;
+                flags_cmp_value <= 0;
 
             end
 
             S6_JUMP: begin
-                pc_enable <= 1'b1;
                 ir_enable <= 1'b0;
                 pc_mux_sel <= 1'b1;
                 alu_mux_selector <= 1'b0;
                 store_selector_control <= 1'b0;
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
-                if (instruction[15:8] === OP_JUMP_RELATIVE[11:4]) begin
-                    regbank_enable <= 16'h0000;
-                    jump_offset <= {4'b0000, instruction[11:0]};
-                    offset_mux_sel <= 1'b0;
-                    // jump absolute
-                end else  begin
-                    jump_offset <= 16'h0000; // Absolute jump address to be defined in CPU TOP
+                pc_enable <= 1'b1;
+                // if (instruction[15:8] === OP_JUMP_RELATIVE[11:4]) begin
+                //     pc_enable <= 1'b1;
+                //     regbank_enable <= 16'h0000;
+                //     jump_offset <= {4'b0000, instruction[11:0]};
+                //     offset_mux_sel <= 1'b0;
+
+                 if (instruction[15:8] === OP_JUMP_BZE[11:4]) begin
+                    // check zero flag at bit 2
+                    flags_cmp_value <= (flags >> instruction[7:4]) & 4'b0001;
+                    if (flags_cmp_value === 1) begin
+                        pc_enable <= 1'b1; // branch taken
+                        end else begin
+                        pc_enable <= 0; // branch not taken
+                    end
+                    regbank_enable <= reg_array_to_r_type_wb_enable; // target
+                end else if(instruction[15:8] === OP_JUMP_BZN[11:4]) begin
+                    flags_cmp_value <= (flags >> instruction[7:4]) & 4'b0001;
+                    // check zero flag at bit 2
+                     if (flags_cmp_value === 0) begin
+                        pc_enable <= 1'b1; // branch taken
+                     end else begin
+                        pc_enable <= 0; // branch not taken
+                     end
+                     regbank_enable <= reg_array_to_r_type_wb_enable; // target
+                end else  begin // jump absolute
                     regbank_enable <= reg_array_to_r_type_wb_enable; // get displacement from register B
-                    offset_mux_sel <= 1'b1;
+                    pc_enable <= 1'b1;
+                    flags_cmp_value <= 0;
                 end
             end
         endcase
     end
-
-    // Logic for jumps based on flags -- to be added later
 endmodule

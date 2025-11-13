@@ -41,5 +41,8 @@ parameter OP_LSHI     = 12'b1000_xxxx_xxxx;
 parameter OP_ASHI     = 12'b1001_xxxx_xxxx;
 
 // Jump Instructions
-parameter OP_JUMP_RELATIVE = 12'b0111_xxxx_xxxx;
-parameter OP_JUMP_ABSOLUTE = 12'b1010_xxxx_xxxx;
+//parameter OP_JUMP_RELATIVE = 12'b0111_xxxx_xxxx;
+parameter OP_JUMP_ABSOLUTE = 12'b1111_xxxx_xxxx;
+// [15:12] opcode | [7:4] compare register | [3:0] jump to reg
+parameter OP_JUMP_BZN       = 12'b1111_0001_xxxx;
+parameter OP_JUMP_BZE      = 12'b1111_0010_xxxx;
