@@ -63,6 +63,10 @@ pub(super) enum Action<'src> {
     NInstr {
         instr: &'src str,
     },
+    SInstr {
+        instr: &'src str,
+        src: Spanned<NumExpr<'src>>,
+    },
     Let {
         variable: Spanned<&'src str>,
         expression: Spanned<NumExpr<'src>>,
@@ -265,14 +269,20 @@ where
     let itype = select! { Token::Instr(InstrType::IType, x) => x }
         .then_ignore(just(Token::Ctrl("$")))
         .then(expr.clone())
-        .then(expr)
+        .then(expr.clone())
         .map(|((s, v1), v2)| Action::IInstr {
             instr: s,
             dest: v1,
             imm: v2,
         });
 
+    let stype = select! { Token::Instr(InstrType::SType, x) => x }
+        .then_ignore(just(Token::Ctrl("$")))
+        .then(expr)
+        .map(|(s, v1)| Action::SInstr { instr: s, src: v1 });
+
     let ntype = select! { Token::Instr(InstrType::NType, x) => Action::NInstr{ instr: x } };
+
     let let_action = just(Token::Let)
         .ignore_then(ident)
         .map_with(|s, e| (s, e.span()))
@@ -322,16 +332,12 @@ where
             outs: outs.unwrap_or(Vec::new()),
         });
 
-    // Do any of the one-liner actions, and if it fails, just continue on to the next semicolon to
-    // try the next action
-    let action = rtype.or(itype).or(ntype).or(let_action).or(inline_function);
-    /*
-       .recover_with(via_parser(
-        none_of(Token::Ctrl(";"))
-            .repeated()
-            .ignored()
-            .to(Action::Error),
-    )); */
+    let action = rtype
+        .or(itype)
+        .or(ntype)
+        .or(let_action)
+        .or(inline_function)
+        .or(stype);
 
     action
         .map_with(|expr, e| (expr, e.span()))

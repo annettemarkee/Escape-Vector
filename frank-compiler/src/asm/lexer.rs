@@ -9,6 +9,7 @@ pub(super) enum InstrType {
     RType,
     IType,
     NType,
+    SType,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -89,11 +90,12 @@ pub(super) fn lexer<'src>()
 
     let ident = text::ascii::ident().map(|ident: &str| match ident {
         "add" | "addu" | "addcu" | "sub" | "cmp" | "and" | "or" | "xor" | "not" | "lsh" | "ash"
-        | "load" | "stor" => Token::Instr(InstrType::RType, ident),
+        | "load" | "stor" | "bzn" | "bze" => Token::Instr(InstrType::RType, ident),
         "addi" | "addui" | "addci" | "addcui" | "subi" | "cmpi" | "lshi" | "rshi" => {
             Token::Instr(InstrType::IType, ident)
         }
         "nop" | "halt" => Token::Instr(InstrType::NType, ident),
+        "jmpa" => Token::Instr(InstrType::SType, ident),
         "if" => Token::If,
         "else" => Token::Else,
         "macro" => Token::Macro,
@@ -136,8 +138,6 @@ pub(super) fn lexer<'src>()
 
 #[cfg(test)]
 mod tests {
-    use ariadne::sources;
-
     use super::*;
 
     #[test]

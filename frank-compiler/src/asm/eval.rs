@@ -13,7 +13,7 @@ use crate::{
         },
         symbols::{IdentifierType, MachineCode, SymbolTable},
     },
-    instructions::{IInstruction, NInstruction, RInstruction},
+    instructions::{IInstruction, NInstruction, RInstruction, SInstruction},
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -240,6 +240,25 @@ fn eval_action<'src>(
 
             let binary_instruction =
                 (opcode << 8) | (((num_src as u16) & 0xF) << 4) | ((num_dest & 0xF) as u16);
+            instrs.push(MachineCode(binary_instruction));
+        }
+        Action::SInstr { instr, src } => {
+            let num_src = eval_num_expr(src, variables, fields)?.num(src.1)?;
+
+            if !(0..=15).contains(&num_src) {
+                return Err(Error {
+                    msg: format!(
+                        "Register must be between 0 and 15, but got '{num_src}'. Hint: `'{num_src}' % 16`"
+                    ),
+                    span: src.1,
+                });
+            }
+
+            // [opcode 8] [src 4] [dest 4]
+            let instruction = SInstruction::try_from(*instr).unwrap();
+            let opcode = instruction.opcode();
+
+            let binary_instruction = (opcode << 4) | ((num_src & 0xF) as u16);
             instrs.push(MachineCode(binary_instruction));
         }
         Action::IInstr { instr, dest, imm } => {
