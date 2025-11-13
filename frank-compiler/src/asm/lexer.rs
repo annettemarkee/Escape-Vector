@@ -90,12 +90,12 @@ pub(super) fn lexer<'src>()
 
     let ident = text::ascii::ident().map(|ident: &str| match ident {
         "add" | "addu" | "addcu" | "sub" | "cmp" | "and" | "or" | "xor" | "not" | "lsh" | "ash"
-        | "load" | "stor" | "bzn" | "bze" => Token::Instr(InstrType::RType, ident),
+        | "load" | "stor" => Token::Instr(InstrType::RType, ident),
         "addi" | "addui" | "addci" | "addcui" | "subi" | "cmpi" | "lshi" | "rshi" => {
             Token::Instr(InstrType::IType, ident)
         }
+        "be" | "bne" | "jmpa" => Token::Instr(InstrType::SType, ident),
         "nop" | "halt" => Token::Instr(InstrType::NType, ident),
-        "jmpa" => Token::Instr(InstrType::SType, ident),
         "if" => Token::If,
         "else" => Token::Else,
         "macro" => Token::Macro,

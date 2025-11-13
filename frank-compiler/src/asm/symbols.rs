@@ -62,6 +62,20 @@ fn build_table<'src>(top: &Top<'src>) -> Result<SymbolTable<'src>, Error> {
         );
     }
 
+    // Make sure we have access to everything
+    for (name, function) in &top.functions {
+        symbols.insert(
+            name,
+            Identifier {
+                name,
+                size: 0, // temporary value
+                span: function.span,
+                tag: IdentifierType::Function,
+                location: None,
+            },
+        );
+    }
+
     for (name, function) in &top.functions {
         let mut size: usize = 0;
         let table = SymbolTable { symbols };

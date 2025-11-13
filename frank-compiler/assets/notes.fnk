@@ -48,7 +48,7 @@ fn main () {
     set $0 = #mov16(15150);
 
     // Similar thing with $0 -> out1, $1 -> out2, but does a full on call
-    set ($0, $1) = @add_two($0, $1);
+    set ($0, $1) = @add_two($0, $1)|[1, 5];
 
     // (lt would be an inline macro) $5 would be output here, and this would
     // compile into a check if $5 is 0 or not

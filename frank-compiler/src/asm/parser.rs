@@ -116,6 +116,10 @@ pub(super) enum BinaryOp {
     Mul,
     Div,
     Mod,
+    Rsh,
+    Lsh,
+    And,
+    Or,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -219,14 +223,27 @@ where
 
         let unary = unary_wrap_parser(atom.clone());
 
+        let op = choice((
+            just(Token::Op("<<")).to(BinaryOp::Lsh),
+            just(Token::Op(">>")).to(BinaryOp::Rsh),
+            just(Token::Op("&")).to(BinaryOp::And),
+            just(Token::Op("|")).to(BinaryOp::Or),
+        ));
+
+        let shift = unary
+            .clone()
+            .foldl_with(op.then(unary).repeated(), |a, (op, b), e| {
+                (NumExpr::Binary(Box::new(a), op, Box::new(b)), e.span())
+            });
+
         let op = just(Token::Op("*"))
             .to(BinaryOp::Mul)
             .or(just(Token::Op("/")).to(BinaryOp::Div))
             .or(just(Token::Op("%")).to(BinaryOp::Mod));
 
-        let product = unary
+        let product = shift
             .clone()
-            .foldl_with(op.then(unary).repeated(), |a, (op, b), e| {
+            .foldl_with(op.then(shift).repeated(), |a, (op, b), e| {
                 (NumExpr::Binary(Box::new(a), op, Box::new(b)), e.span())
             });
 

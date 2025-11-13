@@ -42,6 +42,10 @@ pub(super) fn eval_num_expr<'src>(
                 BinaryOp::Div => numx / numy,
                 BinaryOp::Mul => numx * numy,
                 BinaryOp::Mod => numx % numy,
+                BinaryOp::Lsh => numx << numy,
+                BinaryOp::Rsh => numx >> numy,
+                BinaryOp::And => numx & numy,
+                BinaryOp::Or => numx | numy,
             };
             Ok(Value { depends, num })
         }
@@ -416,6 +420,22 @@ mod tests {
         assert_eq!(
             eval_expr_simple("test expression", "2 * (2 + 3)"),
             Value::normal(10)
+        )
+    }
+
+    #[test]
+    fn simple_expression_lshift() {
+        assert_eq!(
+            eval_expr_simple("test expression", "1 << 2"),
+            Value::normal(4)
+        )
+    }
+
+    #[test]
+    fn simple_expression_and() {
+        assert_eq!(
+            eval_expr_simple("test expression", "0b10101010 & 0xF"),
+            Value::normal(0b1010)
         )
     }
 
