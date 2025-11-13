@@ -29,6 +29,9 @@ enum Commands {
         verilog: bool,
 
         #[arg(short, long)]
+        pretty: bool,
+
+        #[arg(short, long)]
         stdout: bool,
     },
 }
@@ -62,8 +65,15 @@ fn main() -> Result<()> {
             from,
             to,
             verilog,
+            pretty,
             stdout,
         } => {
+            if pretty && verilog {
+                return Err(anyhow::anyhow!(
+                    "--verilog and --pretty are mutually exclusive"
+                ));
+            }
+
             let src = std::fs::read_to_string(&from)?;
 
             let machine = assemble(from.to_string_lossy().to_string(), src);
@@ -91,12 +101,16 @@ fn main() -> Result<()> {
                 };
 
                 if verilog {
-                    for (i, line) in code.iter().enumerate() {
-                        writeln!(writer, "ram[{}] = 16'b{:016b};", i, line)?
+                    for (i, line) in code.into_iter().enumerate() {
+                        writeln!(writer, "ram[{}] = 16'b{:016b};", i, u16::from(line))?
+                    }
+                } else if pretty {
+                    for line in code {
+                        writeln!(writer, "{}", line)?
                     }
                 } else {
                     for line in code {
-                        writeln!(writer, "{:016b}", line)?
+                        writeln!(writer, "{:016b}", u16::from(line))?
                     }
                 }
                 if !stdout {

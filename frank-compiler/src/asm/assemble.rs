@@ -6,7 +6,7 @@ use chumsky::prelude::*;
 use crate::asm::{
     lexer::lexer,
     parser::{Argument, Top, top_parser},
-    symbols::evaluate_with_symbols,
+    symbols::{MachineCode, evaluate_with_symbols},
 };
 
 fn check_arrangement_errors(top: &Top) -> Vec<Rich<'static, char>> {
@@ -62,7 +62,7 @@ fn check_arrangement_errors(top: &Top) -> Vec<Rich<'static, char>> {
     errs
 }
 
-pub fn assemble(filename: String, src: String) -> Option<Vec<u16>> {
+pub fn assemble(filename: String, src: String) -> Option<Vec<MachineCode>> {
     let lex = lexer();
 
     let (tokens, mut errs) = lex.parse(&src).into_output_errors();
@@ -84,7 +84,7 @@ pub fn assemble(filename: String, src: String) -> Option<Vec<u16>> {
             if is_empty {
                 let code_res = evaluate_with_symbols(res);
                 match code_res {
-                    Ok(code) => (parse_errs, Some(code.into_iter().map(u16::from).collect())),
+                    Ok(code) => (parse_errs, Some(code)),
                     Err(e) => {
                         errs.push(Rich::custom(e.span, e.msg));
                         (parse_errs, None)

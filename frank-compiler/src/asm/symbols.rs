@@ -1,4 +1,4 @@
-use std::{cmp::Ordering, collections::HashMap};
+use std::{cmp::Ordering, collections::HashMap, fmt::Display};
 
 use indexmap::IndexMap;
 
@@ -25,11 +25,26 @@ pub(super) struct Identifier<'src> {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct MachineCode(pub u16);
+pub struct MachineCode {
+    pub code: u16,
+    repr: String,
+}
+
+impl MachineCode {
+    pub fn new(code: u16, repr: String) -> MachineCode {
+        MachineCode { code, repr }
+    }
+}
+
+impl Display for MachineCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.repr)
+    }
+}
 
 impl From<MachineCode> for u16 {
     fn from(value: MachineCode) -> Self {
-        value.0
+        value.code
     }
 }
 
@@ -153,7 +168,10 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
 
             let memory = eval_num_expr(&content, &HashMap::new(), &fields).unwrap();
             let num = memory.num(content.1).unwrap();
-            memory_contents.push(MachineCode(num as u16));
+            memory_contents.push(MachineCode {
+                code: num as u16,
+                repr: format!("store: {}", num),
+            });
         }
         instructions.push((symbol.location.unwrap(), memory_contents));
     }
@@ -165,7 +183,10 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
     for (code_location, mut c) in instructions {
         assert!(last_index <= code_location);
         while last_index < code_location {
-            constructed_code.push(MachineCode(0));
+            constructed_code.push(MachineCode {
+                code: 0u16,
+                repr: "filler".to_string(),
+            });
             last_index += 1;
         }
         let size = c.len();

@@ -212,7 +212,7 @@ fn eval_action<'src>(
         Action::NInstr { instr } => {
             let instruction = NInstruction::try_from(*instr).unwrap();
             let opcode = instruction.opcode();
-            instrs.push(MachineCode(opcode));
+            instrs.push(MachineCode::new(opcode, format!("n-instr: {}", instr)));
         }
         Action::RInstr { instr, dest, src } => {
             let num_dest = eval_num_expr(dest, variables, fields)?.num(dest.1)?;
@@ -244,7 +244,10 @@ fn eval_action<'src>(
 
             let binary_instruction =
                 (opcode << 8) | (((num_src as u16) & 0xF) << 4) | ((num_dest & 0xF) as u16);
-            instrs.push(MachineCode(binary_instruction));
+            instrs.push(MachineCode::new(
+                binary_instruction,
+                format!("r-instr: {} ${} ${}", instr, num_dest, num_src),
+            ));
         }
         Action::SInstr { instr, src } => {
             let num_src = eval_num_expr(src, variables, fields)?.num(src.1)?;
@@ -263,7 +266,10 @@ fn eval_action<'src>(
             let opcode = instruction.opcode();
 
             let binary_instruction = (opcode << 4) | ((num_src & 0xF) as u16);
-            instrs.push(MachineCode(binary_instruction));
+            instrs.push(MachineCode::new(
+                binary_instruction,
+                format!("s-instr: {} ${}", instr, num_src),
+            ));
         }
         Action::IInstr { instr, dest, imm } => {
             let num_dest = eval_num_expr(dest, variables, fields)?.num(dest.1)?;
@@ -295,7 +301,10 @@ fn eval_action<'src>(
 
             let binary_instruction =
                 (opcode << 12) | (((num_imm as u16) & 0xFF) << 4) | ((num_dest as u16) & 0xF);
-            instrs.push(MachineCode(binary_instruction));
+            instrs.push(MachineCode::new(
+                binary_instruction,
+                format!("i-instr: {} ${} {}", instr, num_dest, num_imm),
+            ));
         }
     }
     Ok(instrs)
