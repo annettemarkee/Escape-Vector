@@ -16,6 +16,7 @@ module program_counter (
 
     wire [15:0] current_pc_plus_one;
     wire [15:0] current_pc_plus_offset;
+    wire [15:0] pc_mux_out;
 
     generic_register #(
         .DATA_WIDTH (16)
@@ -23,15 +24,15 @@ module program_counter (
         .clock(clock),
         .reset(reset),
         .enable(increment_enable),
-        .data_in(current_pc_plus_one),
+        .data_in(pc_mux_out),
         .data_out(current_pc)
     );
 
     mux2_16 pc_mux (
         .in0(current_pc_plus_one),
-        .in1(next_pc_offset),
-        .sel(increment_enable),
-        .out(current_pc_plus_one)
+        .in1(current_pc_plus_offset),
+        .sel(pc_mux_sel),
+        .out(pc_mux_out)
     );
 
     assign current_pc_plus_one = current_pc + 16'h0001;

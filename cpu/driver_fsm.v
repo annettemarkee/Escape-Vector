@@ -35,7 +35,7 @@ module driver_fsm (
     localparam S3_STORE_EXEX = 4'h3;
     localparam S4_LOAD = 4'h4;
     localparam S5_D_OUT_TO_REG = 4'h5;
-    localparam S6_JUMP_IMM = 4'h6;
+    localparam S6_JUMP = 4'h6;
 
     // Next state logic
     always @(posedge clock) begin
@@ -56,7 +56,7 @@ module driver_fsm (
                 state <= S3_STORE_EXEX;
             end else if (instruction[15:8] === OP_LOAD[11:4]) begin
                 state <= S4_LOAD;
-            end else if ( (instruction[15:8] === OP_JUMP_IMM[11:4]) ||
+            end else if ( (instruction[15:8] === OP_JUMP_RELATIVE[11:4]) ||
             (instruction[15:8] === OP_JUMP_ABSOLUTE[11:4])) begin
                 state <= S6_JUMP;
             end else begin
@@ -182,11 +182,12 @@ module driver_fsm (
                 store_selector_control <= 1'b0;
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
-                if (instruction[15:8] === OP_JUMP_IMM[11:4]) begin
+                if (instruction[15:8] === OP_JUMP_RELATIVE[11:4]) begin
                     regbank_enable <= 16'h0000;
                     jump_offset <= {4'b0000, instruction[11:0]};
                     offset_mux_sel <= 1'b0;
-                end else if (instruction[15:8] === OP_JUMP_ABSOLUTE[11:4]) begin
+                    // jump absolute
+                end else  begin
                     jump_offset <= 16'h0000; // Absolute jump address to be defined in CPU TOP
                     regbank_enable <= reg_array_to_r_type_wb_enable; // get displacement from register B
                     offset_mux_sel <= 1'b1;
