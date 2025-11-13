@@ -33,6 +33,7 @@ pub enum IInstruction {
 }
 
 #[discriminant(u16)]
+#[derive(Debug)]
 pub enum NInstruction {
     Nop = 0b0000111000000000u16,
     Halt = 0b1111111100000000u16,
@@ -46,6 +47,12 @@ impl RInstruction {
 
 impl IInstruction {
     pub fn opcode(&self) -> u8 {
+        self.discriminant()
+    }
+}
+
+impl NInstruction {
+    pub fn opcode(&self) -> u16 {
         self.discriminant()
     }
 }
@@ -87,6 +94,18 @@ impl TryFrom<&str> for IInstruction {
             "cmpi" => Ok(IInstruction::Cmpi),
             "lshi" => Ok(IInstruction::Lshi),
             "ashi" => Ok(IInstruction::Ashi),
+            _ => Err(anyhow::anyhow!("No instruction name: '{}'", value)),
+        }
+    }
+}
+
+impl TryFrom<&str> for NInstruction {
+    type Error = anyhow::Error;
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        match value {
+            "nop" => Ok(NInstruction::Nop),
+            "halt" => Ok(NInstruction::Halt),
             _ => Err(anyhow::anyhow!("No instruction name: '{}'", value)),
         }
     }

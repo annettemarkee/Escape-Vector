@@ -8,6 +8,7 @@ use crate::asm::{Span, Spanned};
 pub(super) enum InstrType {
     RType,
     IType,
+    NType,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -92,6 +93,7 @@ pub(super) fn lexer<'src>()
         "addi" | "addui" | "addci" | "addcui" | "subi" | "cmpi" | "lshi" | "rshi" => {
             Token::Instr(InstrType::IType, ident)
         }
+        "nop" | "halt" => Token::Instr(InstrType::NType, ident),
         "if" => Token::If,
         "else" => Token::Else,
         "macro" => Token::Macro,

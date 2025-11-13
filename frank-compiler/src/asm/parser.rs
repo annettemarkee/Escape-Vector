@@ -60,6 +60,9 @@ pub(super) enum Action<'src> {
         dest: Spanned<NumExpr<'src>>,
         imm: Spanned<NumExpr<'src>>,
     },
+    NInstr {
+        instr: &'src str,
+    },
     Let {
         variable: Spanned<&'src str>,
         expression: Spanned<NumExpr<'src>>,
@@ -214,7 +217,8 @@ where
 
         let op = just(Token::Op("*"))
             .to(BinaryOp::Mul)
-            .or(just(Token::Op("/")).to(BinaryOp::Div));
+            .or(just(Token::Op("/")).to(BinaryOp::Div))
+            .or(just(Token::Op("%")).to(BinaryOp::Mod));
 
         let product = unary
             .clone()
@@ -268,6 +272,7 @@ where
             imm: v2,
         });
 
+    let ntype = select! { Token::Instr(InstrType::NType, x) => Action::NInstr{ instr: x } };
     let let_action = just(Token::Let)
         .ignore_then(ident)
         .map_with(|s, e| (s, e.span()))
@@ -315,7 +320,7 @@ where
 
     // Do any of the one-liner actions, and if it fails, just continue on to the next semicolon to
     // try the next action
-    let action = rtype.or(itype).or(let_action).or(inline_function);
+    let action = rtype.or(itype).or(ntype).or(let_action).or(inline_function);
     /*
        .recover_with(via_parser(
         none_of(Token::Ctrl(";"))

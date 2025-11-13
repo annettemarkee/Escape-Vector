@@ -270,10 +270,11 @@ mod tests {
 
             fn main() {
                 set $1 = #simple(5);
+                nop;
             }
         "#;
         let code = assemble(filename.to_string(), src.to_string()).unwrap();
-        let expected = vec![0b0001000001010001u16];
+        let expected = vec![0b0001000001010001u16, 0b0000111000000000u16];
         assert_eq!(code, expected);
     }
 }

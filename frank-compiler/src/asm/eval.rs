@@ -12,7 +12,7 @@ use crate::{
         },
         symbols::{IdentifierType, MachineCode, SymbolTable},
     },
-    instructions::{IInstruction, RInstruction},
+    instructions::{IInstruction, NInstruction, RInstruction},
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -109,14 +109,22 @@ fn eval_action<'src>(
             if inline.args.len() != args.len() {
                 return Err(Error {
                     span: action.1,
-                    msg: "Incorrect number of arguments".to_string(),
+                    msg: format!(
+                        "Incorrect number of arguments. Expected {} inputs, got {}.",
+                        inline.args.len(),
+                        args.len()
+                    ),
                 });
             }
 
             if inline.out.len() != out.len() {
                 return Err(Error {
                     span: action.1,
-                    msg: "Incorrect number of arguments".to_string(),
+                    msg: format!(
+                        "Incorrect number of return arguments. Expected {} outputs, got {}.",
+                        inline.out.len(),
+                        out.len()
+                    ),
                 });
             }
 
@@ -131,10 +139,16 @@ fn eval_action<'src>(
                     (Argument::Num(arg), ArgumentExpr::Num(expr)) => {
                         inline_variables.insert(*arg, eval_num_expr(expr, variables, fields)?);
                     }
-                    _ => {
+                    (Argument::Num(_), ArgumentExpr::Reg(_)) => {
                         return Err(Error {
                             span: given.span(),
-                            msg: "Argument not of correct type for inline function".to_string(),
+                            msg: "Argument not of correct type for inline function. Expected number, not register ($<num>).".to_string(),
+                        });
+                    }
+                    (Argument::Reg(_), ArgumentExpr::Num(_)) => {
+                        return Err(Error {
+                            span: given.span(),
+                            msg: "Argument not of correct type for inline function. Expected register ($<num>), not number.".to_string(),
                         });
                     }
                 }
@@ -149,10 +163,16 @@ fn eval_action<'src>(
                     (Argument::Num(arg), ArgumentExpr::Num(expr)) => {
                         inline_variables.insert(*arg, eval_num_expr(expr, variables, fields)?);
                     }
-                    _ => {
+                    (Argument::Num(_), ArgumentExpr::Reg(_)) => {
                         return Err(Error {
                             span: given.span(),
-                            msg: "Argument not of correct type for inline function".to_string(),
+                            msg: "Argument not of correct type for inline function. Expected number, not register ($<num>).".to_string(),
+                        });
+                    }
+                    (Argument::Reg(_), ArgumentExpr::Num(_)) => {
+                        return Err(Error {
+                            span: given.span(),
+                            msg: "Argument not of correct type for inline function. Expected register ($<num>), not number.".to_string(),
                         });
                     }
                 }
@@ -183,6 +203,11 @@ fn eval_action<'src>(
             // TODO: verify shadowing works as expected
             let evalled = eval_num_expr(expression, variables, fields)?;
             variables.insert(variable.0, evalled);
+        }
+        Action::NInstr { instr } => {
+            let instruction = NInstruction::try_from(*instr).unwrap();
+            let opcode = instruction.opcode();
+            instrs.push(MachineCode(opcode));
         }
         Action::RInstr { instr, dest, src } => {
             let num_dest = eval_num_expr(dest, variables, fields)?.num(dest.1)?;
@@ -229,10 +254,10 @@ fn eval_action<'src>(
                 });
             }
 
-            if !(-2i64.pow(15)..=(2i64.pow(15) - 1)).contains(&num_imm) {
+            if !(-2i64.pow(7)..=(2i64.pow(8) - 1)).contains(&num_imm) {
                 return Err(Error {
                     msg: format!(
-                        "Immediate must be between -2^15 and (2^15 - 1), but got '{num_imm}'."
+                        "Immediate must be between -2^7 and (2^8 - 1), but got '{num_imm}'. Try using modulo."
                     ),
                     span: imm.1,
                 });
