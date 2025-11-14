@@ -127,7 +127,7 @@ set_global_assignment -name EDA_TEST_BENCH_FILE cpu/components/mux/mux2_16.v -se
 set_global_assignment -name EDA_TEST_BENCH_FILE cpu/components/mux/mux16_16.v -section_id reg_to_reg_demo_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE memory/reg_to_reg_asm.bin -section_id reg_to_reg_demo_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE memory/dual_port_ram.v -section_id reg_to_reg_demo_tb
-set_global_assignment -name EDA_TEST_BENCH_FILE util/generic_register.v -section_id reg_to_reg_demo_tb
+set_global_assignment -name EDA_TEST_BENCH_FILE cpu/components/registers/generic_register.v -section_id reg_to_reg_demo_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE util/bch_to_sev_seg.v -section_id reg_to_reg_demo_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE cpu/cpu_testing/reg_to_reg_demo_tb.v -section_id reg_to_reg_demo_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE cpu/cpu_testing/reg_to_reg_demo.v -section_id reg_to_reg_demo_tb

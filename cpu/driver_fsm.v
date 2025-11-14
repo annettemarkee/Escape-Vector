@@ -38,40 +38,39 @@ module driver_fsm (
     always @(posedge clock) begin
         if (reset) begin
             state <= 0;
+        end else begin 
+            case (state)
+                S0_FETCH: state <= S1_DECODE;
+
+                // This is a cursed magic number check to see if we're running
+                // an r-type instruction. This should in theory be broken out to be
+                // a parameterised list of which top-4 opcode bits mean r-type
+                S1_DECODE: begin
+                    $display("instruction: %b, stor: %b, load: %b", instruction[15:8], OP_STOR[11:4], OP_LOAD[11:4]);
+                    if(instruction[15:8] === OP_STOR[11:4]) begin
+                        state <= S3_STORE_EXEX;
+                    end else if (instruction[15:8] === OP_LOAD[11:4]) begin
+                        state <= S4_LOAD;
+                    end else if ((instruction[15:8] === OP_JUMP_ABSOLUTE[11:4])  ||
+                        (instruction[15:8] === OP_JUMP_BZN[11:4])              ||
+                        (instruction[15:8] === OP_JUMP_BZE[11:4])) begin
+                        state <= S6_JUMP;
+                    end else begin
+                        state <= S2_RTYPE_EXEC_WB;
+                    end
+                end
+
+                S2_RTYPE_EXEC_WB: state <= S0_FETCH;
+
+                S4_LOAD: state <= S5_D_OUT_TO_REG;
+
+                S5_D_OUT_TO_REG: state <= S0_FETCH;
+
+                S6_JUMP: state <= S0_FETCH;
+
+                default:  state <= S0_FETCH;
+            endcase
         end
-
-        case (state)
-
-            S0_FETCH: state <= S1_DECODE;
-
-            // This is a cursed magic number check to see if we're running
-            // an r-type instruction. This should in theory be broken out to be
-            // a parameterised list of which top-4 opcode bits mean r-type
-            S1_DECODE: begin
-            $display("instruction: %b, stor: %b, load: %b", instruction[15:8], OP_STOR[11:4], OP_LOAD[11:4]);
-            if(instruction[15:8] === OP_STOR[11:4]) begin
-                state <= S3_STORE_EXEX;
-            end else if (instruction[15:8] === OP_LOAD[11:4]) begin
-                state <= S4_LOAD;
-            end else if ((instruction[15:12] === OP_JUMP_ABSOLUTE[11:4])  ||
-                        (instruction[15:12] === OP_JUMP_BZN)              ||
-                        (instruction[15:12] === OP_JUMP_BZE)) begin
-                state <= S6_JUMP;
-            end else begin
-                state <= S2_RTYPE_EXEC_WB;
-            end
-            end
-
-            S2_RTYPE_EXEC_WB: state <= S0_FETCH;
-
-            S4_LOAD: state <= S5_D_OUT_TO_REG;
-
-            S5_D_OUT_TO_REG: state <= S0_FETCH;
-
-            S6_JUMP: state <= S0_FETCH;
-
-            default:  state <= S0_FETCH;
-        endcase
     end
 
     // Define a combinational situation to have the decoded reg enable signals
@@ -122,7 +121,11 @@ module driver_fsm (
                 pc_mux_sel <= 1'b0;
                 alu_mux_selector <= 1'b0;
                 store_selector_control <= 1'b0;
-                regbank_enable <= reg_array_to_r_type_wb_enable;
+                if (instruction[15:8] === OP_CMP[11:4] || instruction[15:12] === OP_CMPI[11:8]) begin
+                    regbank_enable <= 0;
+                end else begin
+                    regbank_enable <= reg_array_to_r_type_wb_enable;
+                end 
                 flags_enable <= 1;
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
@@ -192,7 +195,7 @@ module driver_fsm (
                         pc_mux_sel <= 1'b0;
                         pc_enable <= 1'b1; // branch not taken
                     end
-                    regbank_enable <= reg_array_to_r_type_wb_enable; // target
+                    regbank_enable <= 0;
                 end else if(instruction[15:8] === OP_JUMP_BZN[11:4]) begin
                     flags_cmp_value <= (flags >> instruction[7:4]) & 4'b0001;
                     // check zero flag at bit 2
@@ -203,9 +206,9 @@ module driver_fsm (
                         pc_mux_sel <= 1'b0;
                         pc_enable <= 1'b1; // branch not taken
                      end
-                     regbank_enable <= reg_array_to_r_type_wb_enable; // target
+                     regbank_enable <= 0;
                 end else  begin // jump absolute
-                    regbank_enable <= reg_array_to_r_type_wb_enable; // targer
+                    regbank_enable <= 0;
                     pc_mux_sel <= 1'b1;
                     pc_enable <= 1'b1;
                     flags_cmp_value <= 0;

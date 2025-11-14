@@ -1,0 +1,2848 @@
+# //  Questa Intel Starter FPGA Edition-64
+# //  Version 2023.3 linux_x86_64 Jul 17 2023
+# //
+# //  Copyright 1991-2023 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  QuestaSim and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+cd /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/documentation-synced
+cd /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced
+do ./simulation/questa/InvisibleSalamandersProject_run_msim_rtl_verilog.do
+# if {[file exists rtl_work]} {
+# 	vdel -lib rtl_work -all
+# }
+# vlib rtl_work
+# vmap work rtl_work
+# Questa Intel Starter FPGA Edition-64 vmap 2023.3 Lib Mapping Utility 2023.07 Jul 17 2023
+# vmap work rtl_work 
+# Copying /nix/store/f3d877m6fywsbafjbrdnygzmyc21j3pk-quartus-prime-lite-unwrapped-23.1std.1.993/questa_fse/linux_x86_64/../modelsim.ini to modelsim.ini
+# Modifying modelsim.ini
+# 
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v 
+# -- Compiling module generic_register
+# 
+# Top level modules:
+# 	generic_register
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/load_and_store_demo.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/load_and_store_demo.v 
+# -- Compiling module load_and_store_demo
+# 
+# Top level modules:
+# 	load_and_store_demo
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v 
+# -- Compiling module bch_to_sev_seg
+# 
+# Top level modules:
+# 	bch_to_sev_seg
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v 
+# -- Compiling module dual_port_ram
+# 
+# Top level modules:
+# 	dual_port_ram
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v 
+# -- Compiling module cpu_top
+# 
+# Top level modules:
+# 	cpu_top
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc/program_counter.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc/program_counter.v 
+# -- Compiling module program_counter
+# 
+# Top level modules:
+# 	program_counter
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v 
+# -- Compiling module mux16_16
+# 
+# Top level modules:
+# 	mux16_16
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v 
+# -- Compiling module mux2_16
+# 
+# Top level modules:
+# 	mux2_16
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/register.v 
+# -- Compiling module register
+# 
+# Top level modules:
+# 	register
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v 
+# -- Compiling module regbank
+# 
+# Top level modules:
+# 	regbank
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v 
+# -- Compiling module decoder_4_16
+# 
+# Top level modules:
+# 	decoder_4_16
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v 
+# -- Compiling module alu_datapath
+# 
+# Top level modules:
+# 	alu_datapath
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v 
+# -- Compiling module driver_fsm
+# 
+# Top level modules:
+# 	driver_fsm
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v 
+# -- Compiling module alu
+# 
+# Top level modules:
+# 	alu
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# 
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v 
+# -- Compiling module cpu_top
+# 
+# Top level modules:
+# 	cpu_top
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v 
+# -- Compiling module driver_fsm
+# 
+# Top level modules:
+# 	driver_fsm
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v 
+# -- Compiling module regbank
+# 
+# Top level modules:
+# 	regbank
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v 
+# -- Compiling module alu
+# 
+# Top level modules:
+# 	alu
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v 
+# -- Compiling module alu_datapath
+# 
+# Top level modules:
+# 	alu_datapath
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v 
+# -- Compiling module decoder_4_16
+# 
+# Top level modules:
+# 	decoder_4_16
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_1.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_1.v 
+# -- Compiling module mux2_1
+# 
+# Top level modules:
+# 	mux2_1
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v 
+# -- Compiling module mux2_16
+# 
+# Top level modules:
+# 	mux2_16
+# End time: 16:46:11 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:11 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v 
+# -- Compiling module mux16_16
+# 
+# Top level modules:
+# 	mux16_16
+# End time: 16:46:12 on Nov 13,2025, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:12 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v 
+# -- Compiling module dual_port_ram
+# 
+# Top level modules:
+# 	dual_port_ram
+# End time: 16:46:12 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/generic_register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:46:12 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/generic_register.v 
+# ** Error: (vlog-7) Failed to open design unit file "/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/generic_register.v" in read mode.
+# No such file or directory. (errno = ENOENT)
+# End time: 16:46:12 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 1, Warnings: 0
+# ** Error: /nix/store/f3d877m6fywsbafjbrdnygzmyc21j3pk-quartus-prime-lite-unwrapped-23.1std.1.993/questa_fse/linux_x86_64/vlog failed.
+# Error in macro ././simulation/questa/InvisibleSalamandersProject_run_msim_rtl_verilog.do line 33
+# /nix/store/f3d877m6fywsbafjbrdnygzmyc21j3pk-quartus-prime-lite-unwrapped-23.1std.1.993/questa_fse/linux_x86_64/vlog failed.
+#     while executing
+# "vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Docum..."
+do InvisibleSalamandersProject_run_msim_rtl_verilog.do
+# Cannot open macro file: InvisibleSalamandersProject_run_msim_rtl_verilog.do
+do ./simulation/questa/InvisibleSalamandersProject_run_msim_rtl_verilog.do
+# if {[file exists rtl_work]} {
+# 	vdel -lib rtl_work -all
+# }
+# vlib rtl_work
+# vmap work rtl_work
+# Questa Intel Starter FPGA Edition-64 vmap 2023.3 Lib Mapping Utility 2023.07 Jul 17 2023
+# vmap work rtl_work 
+# Modifying modelsim.ini
+# 
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v 
+# -- Compiling module generic_register
+# 
+# Top level modules:
+# 	generic_register
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/load_and_store_demo.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/load_and_store_demo.v 
+# -- Compiling module load_and_store_demo
+# 
+# Top level modules:
+# 	load_and_store_demo
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v 
+# -- Compiling module bch_to_sev_seg
+# 
+# Top level modules:
+# 	bch_to_sev_seg
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v 
+# -- Compiling module dual_port_ram
+# 
+# Top level modules:
+# 	dual_port_ram
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v 
+# -- Compiling module cpu_top
+# 
+# Top level modules:
+# 	cpu_top
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc/program_counter.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc/program_counter.v 
+# -- Compiling module program_counter
+# 
+# Top level modules:
+# 	program_counter
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v 
+# -- Compiling module mux16_16
+# 
+# Top level modules:
+# 	mux16_16
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v 
+# -- Compiling module mux2_16
+# 
+# Top level modules:
+# 	mux2_16
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/register.v 
+# -- Compiling module register
+# 
+# Top level modules:
+# 	register
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v 
+# -- Compiling module regbank
+# 
+# Top level modules:
+# 	regbank
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v 
+# -- Compiling module decoder_4_16
+# 
+# Top level modules:
+# 	decoder_4_16
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v 
+# -- Compiling module alu_datapath
+# 
+# Top level modules:
+# 	alu_datapath
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v 
+# -- Compiling module driver_fsm
+# 
+# Top level modules:
+# 	driver_fsm
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v 
+# -- Compiling module alu
+# 
+# Top level modules:
+# 	alu
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# 
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v 
+# -- Compiling module cpu_top
+# 
+# Top level modules:
+# 	cpu_top
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v 
+# -- Compiling module driver_fsm
+# 
+# Top level modules:
+# 	driver_fsm
+# End time: 16:48:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v 
+# -- Compiling module regbank
+# 
+# Top level modules:
+# 	regbank
+# End time: 16:48:04 on Nov 13,2025, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:04 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v 
+# -- Compiling module alu
+# 
+# Top level modules:
+# 	alu
+# End time: 16:48:04 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:04 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v 
+# -- Compiling module alu_datapath
+# 
+# Top level modules:
+# 	alu_datapath
+# End time: 16:48:04 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:04 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v 
+# -- Compiling module decoder_4_16
+# 
+# Top level modules:
+# 	decoder_4_16
+# End time: 16:48:04 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_1.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:04 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_1.v 
+# -- Compiling module mux2_1
+# 
+# Top level modules:
+# 	mux2_1
+# End time: 16:48:04 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:04 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v 
+# -- Compiling module mux2_16
+# 
+# Top level modules:
+# 	mux2_16
+# End time: 16:48:04 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:04 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v 
+# -- Compiling module mux16_16
+# 
+# Top level modules:
+# 	mux16_16
+# End time: 16:48:04 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:04 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v 
+# -- Compiling module dual_port_ram
+# 
+# Top level modules:
+# 	dual_port_ram
+# End time: 16:48:04 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/generic_register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:48:04 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/generic_register.v 
+# ** Error: (vlog-7) Failed to open design unit file "/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/generic_register.v" in read mode.
+# No such file or directory. (errno = ENOENT)
+# End time: 16:48:04 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 1, Warnings: 0
+# ** Error: /nix/store/f3d877m6fywsbafjbrdnygzmyc21j3pk-quartus-prime-lite-unwrapped-23.1std.1.993/questa_fse/linux_x86_64/vlog failed.
+# Error in macro ././simulation/questa/InvisibleSalamandersProject_run_msim_rtl_verilog.do line 33
+# /nix/store/f3d877m6fywsbafjbrdnygzmyc21j3pk-quartus-prime-lite-unwrapped-23.1std.1.993/questa_fse/linux_x86_64/vlog failed.
+#     while executing
+# "vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Docum..."
+do ./simulation/questa/InvisibleSalamandersProject_run_msim_rtl_verilog.do
+# if {[file exists rtl_work]} {
+# 	vdel -lib rtl_work -all
+# }
+# vlib rtl_work
+# vmap work rtl_work
+# Questa Intel Starter FPGA Edition-64 vmap 2023.3 Lib Mapping Utility 2023.07 Jul 17 2023
+# vmap work rtl_work 
+# Modifying modelsim.ini
+# 
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:28 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v 
+# -- Compiling module generic_register
+# 
+# Top level modules:
+# 	generic_register
+# End time: 16:49:28 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/load_and_store_demo.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:28 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/load_and_store_demo.v 
+# -- Compiling module load_and_store_demo
+# 
+# Top level modules:
+# 	load_and_store_demo
+# End time: 16:49:28 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:28 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v 
+# -- Compiling module bch_to_sev_seg
+# 
+# Top level modules:
+# 	bch_to_sev_seg
+# End time: 16:49:28 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:28 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v 
+# -- Compiling module dual_port_ram
+# 
+# Top level modules:
+# 	dual_port_ram
+# End time: 16:49:28 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:28 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v 
+# -- Compiling module cpu_top
+# 
+# Top level modules:
+# 	cpu_top
+# End time: 16:49:28 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc/program_counter.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:28 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc/program_counter.v 
+# -- Compiling module program_counter
+# 
+# Top level modules:
+# 	program_counter
+# End time: 16:49:28 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:28 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v 
+# -- Compiling module mux16_16
+# 
+# Top level modules:
+# 	mux16_16
+# End time: 16:49:28 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:28 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v 
+# -- Compiling module mux2_16
+# 
+# Top level modules:
+# 	mux2_16
+# End time: 16:49:28 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/register.v 
+# -- Compiling module register
+# 
+# Top level modules:
+# 	register
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v 
+# -- Compiling module regbank
+# 
+# Top level modules:
+# 	regbank
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v 
+# -- Compiling module decoder_4_16
+# 
+# Top level modules:
+# 	decoder_4_16
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v 
+# -- Compiling module alu_datapath
+# 
+# Top level modules:
+# 	alu_datapath
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v 
+# -- Compiling module driver_fsm
+# 
+# Top level modules:
+# 	driver_fsm
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v 
+# -- Compiling module alu
+# 
+# Top level modules:
+# 	alu
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# 
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v 
+# -- Compiling module cpu_top
+# 
+# Top level modules:
+# 	cpu_top
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v 
+# -- Compiling module driver_fsm
+# 
+# Top level modules:
+# 	driver_fsm
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v 
+# -- Compiling module regbank
+# 
+# Top level modules:
+# 	regbank
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v 
+# -- Compiling module alu
+# 
+# Top level modules:
+# 	alu
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v 
+# -- Compiling module alu_datapath
+# 
+# Top level modules:
+# 	alu_datapath
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v 
+# -- Compiling module decoder_4_16
+# 
+# Top level modules:
+# 	decoder_4_16
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_1.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_1.v 
+# -- Compiling module mux2_1
+# 
+# Top level modules:
+# 	mux2_1
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v 
+# -- Compiling module mux2_16
+# 
+# Top level modules:
+# 	mux2_16
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v 
+# -- Compiling module mux16_16
+# 
+# Top level modules:
+# 	mux16_16
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v 
+# -- Compiling module dual_port_ram
+# 
+# Top level modules:
+# 	dual_port_ram
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/generic_register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:49:29 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/generic_register.v 
+# ** Error: (vlog-7) Failed to open design unit file "/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/generic_register.v" in read mode.
+# No such file or directory. (errno = ENOENT)
+# End time: 16:49:29 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 1, Warnings: 0
+# ** Error: /nix/store/f3d877m6fywsbafjbrdnygzmyc21j3pk-quartus-prime-lite-unwrapped-23.1std.1.993/questa_fse/linux_x86_64/vlog failed.
+# Error in macro ././simulation/questa/InvisibleSalamandersProject_run_msim_rtl_verilog.do line 33
+# /nix/store/f3d877m6fywsbafjbrdnygzmyc21j3pk-quartus-prime-lite-unwrapped-23.1std.1.993/questa_fse/linux_x86_64/vlog failed.
+#     while executing
+# "vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Docum..."
+do ./simulation/questa/InvisibleSalamandersProject_run_msim_rtl_verilog.do
+# if {[file exists rtl_work]} {
+# 	vdel -lib rtl_work -all
+# }
+# vlib rtl_work
+# vmap work rtl_work
+# Questa Intel Starter FPGA Edition-64 vmap 2023.3 Lib Mapping Utility 2023.07 Jul 17 2023
+# vmap work rtl_work 
+# Modifying modelsim.ini
+# 
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:02 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v 
+# -- Compiling module generic_register
+# 
+# Top level modules:
+# 	generic_register
+# End time: 16:50:02 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/load_and_store_demo.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:02 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/load_and_store_demo.v 
+# -- Compiling module load_and_store_demo
+# 
+# Top level modules:
+# 	load_and_store_demo
+# End time: 16:50:02 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:02 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v 
+# -- Compiling module bch_to_sev_seg
+# 
+# Top level modules:
+# 	bch_to_sev_seg
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v 
+# -- Compiling module dual_port_ram
+# 
+# Top level modules:
+# 	dual_port_ram
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v 
+# -- Compiling module cpu_top
+# 
+# Top level modules:
+# 	cpu_top
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc/program_counter.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/pc/program_counter.v 
+# -- Compiling module program_counter
+# 
+# Top level modules:
+# 	program_counter
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v 
+# -- Compiling module mux16_16
+# 
+# Top level modules:
+# 	mux16_16
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v 
+# -- Compiling module mux2_16
+# 
+# Top level modules:
+# 	mux2_16
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/register.v 
+# -- Compiling module register
+# 
+# Top level modules:
+# 	register
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v 
+# -- Compiling module regbank
+# 
+# Top level modules:
+# 	regbank
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v 
+# -- Compiling module decoder_4_16
+# 
+# Top level modules:
+# 	decoder_4_16
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v 
+# -- Compiling module alu_datapath
+# 
+# Top level modules:
+# 	alu_datapath
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v 
+# -- Compiling module driver_fsm
+# 
+# Top level modules:
+# 	driver_fsm
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v 
+# -- Compiling module alu
+# 
+# Top level modules:
+# 	alu
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# 
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v 
+# -- Compiling module cpu_top
+# 
+# Top level modules:
+# 	cpu_top
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/driver_fsm.v 
+# -- Compiling module driver_fsm
+# 
+# Top level modules:
+# 	driver_fsm
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/regbank.v 
+# -- Compiling module regbank
+# 
+# Top level modules:
+# 	regbank
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu.v 
+# -- Compiling module alu
+# 
+# Top level modules:
+# 	alu
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/alu_datapath.v 
+# -- Compiling module alu_datapath
+# 
+# Top level modules:
+# 	alu_datapath
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/alu/decoder_4_16.v 
+# -- Compiling module decoder_4_16
+# 
+# Top level modules:
+# 	decoder_4_16
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_1.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_1.v 
+# -- Compiling module mux2_1
+# 
+# Top level modules:
+# 	mux2_1
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux2_16.v 
+# -- Compiling module mux2_16
+# 
+# Top level modules:
+# 	mux2_16
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/mux/mux16_16.v 
+# -- Compiling module mux16_16
+# 
+# Top level modules:
+# 	mux16_16
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/memory/dual_port_ram.v 
+# -- Compiling module dual_port_ram
+# 
+# Top level modules:
+# 	dual_port_ram
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/components/registers/generic_register.v 
+# -- Compiling module generic_register
+# 
+# Top level modules:
+# 	generic_register
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/util/bch_to_sev_seg.v 
+# -- Compiling module bch_to_sev_seg
+# 
+# Top level modules:
+# 	bch_to_sev_seg
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/reg_to_reg_demo_tb.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/reg_to_reg_demo_tb.v 
+# -- Compiling module reg_to_reg_demo_tb
+# 
+# Top level modules:
+# 	reg_to_reg_demo_tb
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vlog -vlog01compat -work work +incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing {/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/reg_to_reg_demo.v}
+# Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023
+# Start time: 16:50:03 on Nov 13,2025
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing" /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/reg_to_reg_demo.v 
+# -- Compiling module reg_to_reg_demo
+# 
+# Top level modules:
+# 	reg_to_reg_demo
+# End time: 16:50:03 on Nov 13,2025, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# 
+# vsim -t 1ps -L altera_ver -L lpm_ver -L sgate_ver -L altera_mf_ver -L altera_lnsim_ver -L cyclonev_ver -L cyclonev_hssi_ver -L cyclonev_pcie_hip_ver -L rtl_work -L work -voptargs="+acc"  reg_to_reg_demo_tb
+# vsim -t 1ps -L altera_ver -L lpm_ver -L sgate_ver -L altera_mf_ver -L altera_lnsim_ver -L cyclonev_ver -L cyclonev_hssi_ver -L cyclonev_pcie_hip_ver -L rtl_work -L work -voptargs=""+acc"" reg_to_reg_demo_tb 
+# Start time: 16:50:03 on Nov 13,2025
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility.
+# ** Note: (vopt-143) Recognized 1 FSM in module "driver_fsm(fast)".
+# ** Warning: /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v(45): (vopt-2685) [TFMPC] - Too few port connections for 'driver_instance'.  Expected 14, found 13.
+# ** Warning: /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v(45): (vopt-2718) [TFMPC] - Missing connection for port 'flags_cmp_value'.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=3.
+# Loading work.reg_to_reg_demo_tb(fast)
+# Loading work.reg_to_reg_demo(fast)
+# Loading work.dual_port_ram(fast)
+# Loading work.cpu_top(fast)
+# Loading work.driver_fsm(fast)
+# Loading work.decoder_4_16(fast)
+# Loading work.register(fast)
+# Loading work.program_counter(fast)
+# Loading work.generic_register(fast)
+# Loading work.mux2_16(fast)
+# Loading work.alu_datapath(fast)
+# Loading work.regbank(fast)
+# Loading work.mux16_16(fast)
+# Loading work.alu(fast)
+# Loading work.bch_to_sev_seg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (24) for port 'register_debug_data'. The port definition is at: /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v(13).
+#    Time: 0 ps  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal File: /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/reg_to_reg_demo.v Line: 68
+# 
+# add wave *
+# view structure
+# .main_pane.structure.interior.cs.body.struct
+# view signals
+# .main_pane.objects.interior.cs.body.tree
+# run -all
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00001010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00001010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+add wave -position insertpoint sim:/reg_to_reg_demo_tb/uut/cpu_internal/*
+restart
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=3.
+# Loading work.reg_to_reg_demo_tb(fast)
+# Loading work.reg_to_reg_demo(fast)
+# Loading work.dual_port_ram(fast)
+# Loading work.cpu_top(fast)
+# Loading work.driver_fsm(fast)
+# Loading work.decoder_4_16(fast)
+# Loading work.register(fast)
+# Loading work.program_counter(fast)
+# Loading work.generic_register(fast)
+# Loading work.mux2_16(fast)
+# Loading work.alu_datapath(fast)
+# Loading work.regbank(fast)
+# Loading work.mux16_16(fast)
+# Loading work.alu(fast)
+# Loading work.bch_to_sev_seg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (24) for port 'register_debug_data'. The port definition is at: /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v(13).
+#    Time: 0 ps  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal File: /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/reg_to_reg_demo.v Line: 68
+run
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00001010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00001010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# Can't move the Now cursor.
+run
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+restart
+add wave -position insertpoint sim:/reg_to_reg_demo_tb/uut/cpu_internal/driver_instance/*
+restart
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=3.
+# Loading work.reg_to_reg_demo_tb(fast)
+# Loading work.reg_to_reg_demo(fast)
+# Loading work.dual_port_ram(fast)
+# Loading work.cpu_top(fast)
+# Loading work.driver_fsm(fast)
+# Loading work.decoder_4_16(fast)
+# Loading work.register(fast)
+# Loading work.program_counter(fast)
+# Loading work.generic_register(fast)
+# Loading work.mux2_16(fast)
+# Loading work.alu_datapath(fast)
+# Loading work.regbank(fast)
+# Loading work.mux16_16(fast)
+# Loading work.alu(fast)
+# Loading work.bch_to_sev_seg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (24) for port 'register_debug_data'. The port definition is at: /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_top.v(13).
+#    Time: 0 ps  Iteration: 0  Instance: /reg_to_reg_demo_tb/uut/cpu_internal File: /home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced/cpu/cpu_testing/reg_to_reg_demo.v Line: 68
+run
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00001010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00001010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11111111, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 00010000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 01100000, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0
+# button advance: 0
+# instruction: 11110010, stor: 00000111, load: 00001111
+# button advance: 0
+# button advance: 0

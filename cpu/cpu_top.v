@@ -76,7 +76,7 @@ module cpu_top (
         .reset(reset),
         .increment_enable(pc_increment_enable),
         .pc_mux_sel(pc_mux_sel),
-        .next_pc_offset(r_dest_data), // for jumps/branches
+        .next_pc_offset(r_source_data), // for jumps/branches
         .current_pc(current_pc)
     );
 
