@@ -4,15 +4,110 @@
 
 ** 1: Lexing
 
-   This is a simple step that turns strings into specific types that can be ingested. Maps to types such as: identifier, if, number, etc.
+   This is a simple step that turns strings into specific types that can be ingested. Maps to types such as: identifier, if, number, etc. This is solely to make parsing the actual language structure easy.
 
-** 2: First Phase
+** 2: AST
+
+   Abstract syntax tree step. This is where we take our results from the lexer and construct the entire language. (There is a more "formal" way to write out the parser, but I don't think that's needed to understand most things right now).
+
+*** Top
+
+    This is the "default" mode of the parser. The AST is made up of lists of Top.
+
+    - Functions
+    - Inline functions
+    - Consts
+    - Stores
+
+*** Actions
+
+    The fundamental "instruction" type. These can expand into any amount of machine code (even 0). i.e. `add $1 $0` -> `0000000000000001`.
+
+    Also worth noting for instructions and registers, the values are capped and will throw an error if they're out of bands. (i.e. register has to be within 0-15). There's the `%` binary operator and bit masking if needed.
+
+    - R instruction
+    -- `identifier $NumExpr $NumExpr`
+    - I instruction
+    -- `identifier $NumExpr NumExpr`
+    - S instruction (single register instructions) (like jmpa)
+    -- `identifier $NumExpr`
+    - N instruction (no register instructions, like nop)
+    -- identifier
+    - Let keyword
+    -- `let identifier = NumExpr`
+    -- this declares a local variable, and can overwrite one that exists in the same scope
+    -- the variable *cannot* be a name of a function, inline, const, or store.
+    - Inline function call
+    -- `#identifier(NumExpr/$NumExpr...)`
+    -- `set ($NumExpr...) = #identifier(NumExpr/$NumExpr...)`
+    -- `set $NumExpr = #identifier(NumExpr/$NumExpr...)`
+    -- 3 different ways to call. If the inline function specifies return values, the second or third form must be used.
+    -- Since these are compile time inline functions, the return values are only registers
+    -- This call literally expands into some amount of assembly in place
+    - Normal function call
+    -- `@identifier($NumExpr...)|[$NumExpr...]`
+    -- `@identifier($NumExpr...)`
+    -- The input arguments cannot be runtime, they have to have exact register numbers. Any register that the function uses that needs to be store will automatically be handled, and the `\|[$NumExpr...]` syntax handles pushing to stack local registers that the function has the right to modify. (In the future this extra syntax may be deprecated if look ahead analysis is used...)
+    -- A normal function call expands into a small epilogue, jmp, and prologue.
+
+*** Num Expression
+
+    These are compile-time arithmetic and stuff. These *have* to be known at compile time. So things such as `(5 + var2 - (3 * (5 << 1)))` is one number expression. It's recursive, so a binary operator (like add) has one expression on the left and right.
+
+    Parsing is slightly weird since there should be no ambiguity what should parse. Example: `addi $5 -1`. Should that be `addi $(5) (-1)` or `addi $(5 - 1)`. For this reason, immediates/registers cannot have any operators /except/ unary operators on it. You can ofc surround in parenthesis to get a full expression.
+
+    Since these have to be known at compile time, they must /always/ simplify into just a value. For ease of use, values are currently signed 64 bit integers internally.
+
+    - Value: (just a number)
+    -- Base value can have a context attached with it, such as "Sizing" or "Final". This is so that if compile-time branching becomes a future in the future (likely), values that are tagged "Sizing" (i.e., use a memory address only known at compile time) are illegal to use with compile time branching, since they can technically affect the size of a function that the first pass would be unable to catch.
+    - Varaible: (identifier)
+    - Binary op: NumExpr BinaryOp NumExpr
+    - Unary: UnaryOp NumExpr
+    - NumExpr delimited by ()
+
+*** Reg Expression
+
+    These are just a regular NumExpr, except that they are prefixed with a `$` sigil. In arguments to functions/inline functions, if you declare `inline test($one, two)`. When you call it with `#test($1, 2)`. You *must* match the `$`'s. Other than that, they are identical internally.
+
+*** Store Expression
+
+    The code binary is technically RAM, so we can statically "allocate" a location in the binary and do stuff with it.
+
+    `store identifier = [NumExpr...]`
+
+    Important to note that the CPU has no obligation of restoring this value on reset, so creating an `init` function may be useful. If `identifier` is referenced as a variable in the code somewhere, it will be expanded into it's final address.
+
+*** Const Expression
+
+    This is like a `let` action, but is top level. These can never be changed or shadowed.
+
+    `const identifier = NumExpr`
+
+    Important to note that store expressions can use const expressions, but not the other way around. Const expressions are evaluated in declaration order.
+
+*** Inline function
+
+    - `inline identifier($identifier/identifier...) { Action... }`
+    - `inline identifier($identifier/identifier...) -> ($identifier...) { Action... }`
+
+    Since there is no inherit purity in this language, the second way to declare doesn't make anything else possible, it is solely there to make the code easier to read and understand side effects. When calling with an action (see {*** Actions}), the amount of variables in `set` must match the amount of output variables (the `-> ($identifier...)`). Again, solely for looks, but helps understand the intended "return" values.
+
+*** Actual function 
+
+    `fn identifier($NumExpr...) { Action... }`
+    `fn identifier($NumExpr...) -> ($NumExpr...) { Action... }`
+
+    Similar to inline functions, but there *are no* argument "variables". The "arguments" are exact registers, and when calling the exact registers *must* be used. This forces understanding on some side effects and makes code easier to read.
+
+** 3: First Walkthrough
 
    The layout of memory isn't known beforehand. A function could be of size 10, or could be 100. We need to be able to keep track of symbols (variables) and how they are being used.
 
-   This pass focuses on building a table of information known about symbols. Everything should have a known size as this step. So we essentially compile but keep track of everything.
+   This pass focuses on building a table of information known about symbols. Everything should have a known size as this step. So we essentially compile but keep track of sizes of things. (Internally when compiling, all the top-level "symbols" are set as 0, and the context tagging flags violations)
+
+   This is technically slightly inefficient since we are compiling "twice". But the language is light enough this doesn't really matter, and there aren't any further complicated steps like optimizations.
 
 ** 3: Full Compile
 
-   The stuff in memory gets placed, then everything is compiled for real and uses true memory addresses.
+   The stuff in memory gets placed, then everything is compiled for real and uses true memory addresses. Top level addresses are now propogated.
 
