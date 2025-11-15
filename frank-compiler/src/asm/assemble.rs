@@ -143,11 +143,18 @@ mod tests {
     fn single_instruction() {
         let filename = "single_instruction";
         let src = r#"
+            inline init() {}
+
             fn main() {
+                #init();
                 add $1 $0;
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0000000000000001u16];
         assert_eq!(code, expected);
     }
@@ -156,12 +163,19 @@ mod tests {
     fn let_keyword() {
         let filename = "single_instruction";
         let src = r#"
+            inline init() {}
+
             fn main() {
+                #init();
                 let var = 1 + 2;
                 add $var $0;
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0000000000000011u16];
         assert_eq!(code, expected);
     }
@@ -170,13 +184,19 @@ mod tests {
     fn let_multiple_keyword() {
         let filename = "single_instruction";
         let src = r#"
+            inline init() {}
             fn main() {
+                #init();
                 let var = 1 + 2;
                 let var2 = var + 2;
                 add $var2 $0;
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0000000000000101u16];
         assert_eq!(code, expected);
     }
@@ -185,13 +205,19 @@ mod tests {
     fn let_shadow() {
         let filename = "single_instruction";
         let src = r#"
+            inline init() {}
             fn main() {
+                #init();
                 let var = 1 + 2;
                 let var = var + 2;
                 add $var $0;
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0000000000000101u16];
         assert_eq!(code, expected);
     }
@@ -200,12 +226,18 @@ mod tests {
     fn store_keyword() {
         let filename = "single_instruction";
         let src = r#"
+            inline init() {}
             store in_binary = [0x0001, 0x002];
             fn main() {
+                #init();
                 addi $1 in_binary;
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0001000000010001u16, 1, 2];
         assert_eq!(code, expected);
     }
@@ -214,12 +246,19 @@ mod tests {
     fn const_keyword() {
         let filename = "const_keyword";
         let src = r#"
+            inline init() {}
+
             const const_var = 2;
             fn main() {
+                #init();
                 add $const_var $0;
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0000000000000010u16];
         assert_eq!(code, expected);
     }
@@ -228,15 +267,22 @@ mod tests {
     fn inline_simple() {
         let filename = "inline_simple";
         let src = r#"
+            inline init() {}
+
             inline simple() {
                 add $1 $2;
             }
 
             fn main() {
+                #init();
                 #simple();
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0000000000100001u16];
         assert_eq!(code, expected);
     }
@@ -245,15 +291,21 @@ mod tests {
     fn inline_args() {
         let filename = "inline_args";
         let src = r#"
+            inline init() {}
             inline simple(imm) {
                 addi $1 imm;
             }
 
             fn main() {
+                #init();
                 #simple(5);
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0001000001010001u16];
         assert_eq!(code, expected);
     }
@@ -262,15 +314,21 @@ mod tests {
     fn inline_reg() {
         let filename = "inline_args";
         let src = r#"
+            inline init() {}
             inline simple($dest, imm) {
                 addi $dest imm;
             }
 
             fn main() {
+                #init();
                 #simple($1, 5);
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0001000001010001u16];
         assert_eq!(code, expected);
     }
@@ -279,16 +337,23 @@ mod tests {
     fn inline_out() {
         let filename = "inline_args";
         let src = r#"
+            inline init() {}
+
             inline simple(imm) -> $dest {
                 addi $dest imm;
             }
 
             fn main() {
+                #init();
                 set $1 = #simple(5);
                 nop;
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0001000001010001u16, 0b0000111000000000u16];
         assert_eq!(code, expected);
     }
@@ -297,16 +362,23 @@ mod tests {
     fn inline_multiple() {
         let filename = "inline_multiple";
         let src = r#"
+            inline init() {}
+
             inline simple(imm) -> ($dest, $dest2) {
                 addi $dest imm;
                 addi $dest2 imm;
             }
 
             fn main() {
+                #init();
                 set ($1, $2) = #simple(5);
             }
         "#;
-        let code = assemble(filename.to_string(), src.to_string()).unwrap();
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
         let expected = vec![0b0001000001010001u16, 0b0001000001010010u16];
         assert_eq!(code, expected);
     }

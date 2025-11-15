@@ -96,6 +96,7 @@ fn build_table<'src>(top: &Top<'src>) -> Result<SymbolTable<'src>, Error> {
         let table = SymbolTable { symbols };
         size += eval_function(
             function,
+            Some(name),
             &table,
             &top.consts,
             EvalContext::Sizing,
@@ -144,8 +145,14 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
 
     for (name, func) in top.functions {
         let symbol = table.symbols.get(name).expect("Function should be indexed");
-        let function_instructions =
-            eval_function(&func, &table, &top.consts, EvalContext::Final, &top.inline)?;
+        let function_instructions = eval_function(
+            &func,
+            Some(name),
+            &table,
+            &top.consts,
+            EvalContext::Final,
+            &top.inline,
+        )?;
         instructions.push((symbol.location.unwrap(), function_instructions));
     }
 
@@ -216,7 +223,7 @@ mod tests {
         let filename = "basic_sizing";
         let lex = lexer();
 
-        let src = r#"store memory_value = [0xFFFF]; fn main() {}"#;
+        let src = r#"store memory_value = [0xFFFF]; fn main() { #init(); } inline init() {}"#;
 
         let tokens = lex.parse(src).into_output().unwrap();
         let (top, errs) = top_parser()
@@ -271,7 +278,7 @@ mod tests {
         let filename = "basic_sizing";
         let lex = lexer();
 
-        let src = r#"store memory_value = [0xFFFF, 0xF0F0, 0x0000]; fn main() {}"#;
+        let src = r#"store memory_value = [0xFFFF, 0xF0F0, 0x0000]; fn main() { #init(); } inline init() {} "#;
 
         let tokens = lex.parse(src).into_output().unwrap();
         let (top, errs) = top_parser()
@@ -327,9 +334,11 @@ mod tests {
         let lex = lexer();
 
         let src = r#"fn main() {
+            #init();
             add $0 $1;
             add $1 $2;
-        }"#;
+        } 
+        inline init() {} "#;
 
         let tokens = lex.parse(src).into_output().unwrap();
         let (top, errs) = top_parser()

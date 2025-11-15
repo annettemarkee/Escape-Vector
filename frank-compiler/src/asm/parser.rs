@@ -34,7 +34,7 @@ pub(super) struct AutomaticStore<'src> {
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Function<'src> {
-    pub(super) args: Vec<&'src str>,
+    pub(super) args: Vec<ArgumentExpr<'src>>,
     pub(super) span: Span,
     pub(super) out: Vec<&'src str>,
     pub(super) body: Vec<Spanned<Action<'src>>>,
@@ -75,6 +75,10 @@ pub(super) enum Action<'src> {
         name: Spanned<&'src str>,
         args: Vec<ArgumentExpr<'src>>,
         outs: Vec<ArgumentExpr<'src>>,
+    },
+    Function {
+        name: Spanned<&'src str>,
+        args: Vec<ArgumentExpr<'src>>,
     },
     Error,
 }
@@ -372,8 +376,19 @@ where
     // Token::Ident
     let ident = select! { Token::Ident(ident) => ident };
 
+    let arg = just(Token::Ctrl("$"))
+        .or_not()
+        .then(num_expr_parser())
+        .map(|(r, n)| {
+            if r.is_some() {
+                ArgumentExpr::Reg(n)
+            } else {
+                ArgumentExpr::Num(n)
+            }
+        });
+
     // List of Token::Ident
-    let args = ident
+    let args = arg
         .separated_by(just(Token::Ctrl(",")))
         .allow_trailing()
         .collect()

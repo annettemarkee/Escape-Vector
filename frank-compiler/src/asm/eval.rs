@@ -100,6 +100,14 @@ fn eval_action<'src>(
     let mut instrs: Vec<MachineCode> = vec![];
     match &action.0 {
         Action::Error => unreachable!(),
+        Action::Function { name, args } => {
+            // Function goes:
+            // <prologue stack pushing>
+            // push return to stack
+            // jump to function
+            // <pop off saved stuff on stack>
+            let stack_reg = fields.parameters.stack_reg;
+        }
         Action::Inline {
             name,
             args,
@@ -330,6 +338,7 @@ pub(super) fn eval_consts<'src>(
 
 pub(super) fn eval_function<'src>(
     func: &Function<'src>,
+    name: Option<&'src str>,
     symbols: &SymbolTable,
     consts: &IndexMap<&'src str, Spanned<NumExpr<'src>>>,
     context: EvalContext,
@@ -345,11 +354,27 @@ pub(super) fn eval_function<'src>(
         context,
         inline_functions,
     };
+
+    let main = Some("main") == name;
+    let mut init = false;
+
     let mut modified_regs = Vec::new();
     for spanned_action in &func.body {
+        init = main
+            && (init
+                || match spanned_action.0 {
+                    Action::Inline { name, .. } => name.0 == "init",
+                    _ => false,
+                });
         let mut evaluated =
             eval_action(spanned_action, &mut variables, &fields, &mut modified_regs)?;
         code.append(&mut evaluated);
+    }
+    if main && !init {
+        return Err(Error {
+            span: func.span,
+            msg: "'main' function requires call to inline function 'init'".to_string(),
+        });
     }
     Ok(code)
 }
@@ -373,7 +398,7 @@ mod tests {
 
         let machine = eval_action_simple(filename, src);
 
-        assert_eq!(machine, vec![MachineCode(0b0000000001000011u16)])
+        assert_eq!(machine, vec![0b0000000001000011u16])
     }
 
     #[test]
@@ -383,7 +408,7 @@ mod tests {
 
         let machine = eval_action_simple(filename, src);
 
-        assert_eq!(machine, vec![MachineCode(0b0000000001000011u16)])
+        assert_eq!(machine, vec![0b0000000001000011u16])
     }
 
     #[test]
@@ -393,7 +418,7 @@ mod tests {
 
         let machine = eval_action_simple(filename, src);
 
-        assert_eq!(machine, vec![MachineCode(0b0000000001100011u16)])
+        assert_eq!(machine, vec![0b0000000001100011u16])
     }
 
     #[test]
@@ -403,7 +428,7 @@ mod tests {
 
         let machine = eval_action_simple(filename, src);
 
-        assert_eq!(machine, vec![MachineCode(0b0001000001000011u16)])
+        assert_eq!(machine, vec![0b0001000001000011u16])
     }
 
     #[test]
@@ -413,7 +438,7 @@ mod tests {
 
         let machine = eval_action_simple(filename, src);
 
-        assert_eq!(machine, vec![MachineCode(0b0001111111110011u16)])
+        assert_eq!(machine, vec![0b0001111111110011u16])
     }
 
     #[test]
@@ -461,7 +486,7 @@ mod tests {
         )
     }
 
-    fn eval_action_simple(name: &'static str, src: &'static str) -> Vec<MachineCode> {
+    fn eval_action_simple(name: &'static str, src: &'static str) -> Vec<u16> {
         let lex = lexer();
 
         let tokens = lex.parse(src).into_output().unwrap();
@@ -492,7 +517,8 @@ mod tests {
             .unwrap()
             .into_iter()
             .flatten()
-            .collect::<Vec<MachineCode>>()
+            .map(u16::from)
+            .collect::<Vec<u16>>()
     }
 
     fn eval_expr_simple(name: &'static str, src: &'static str) -> Value {
