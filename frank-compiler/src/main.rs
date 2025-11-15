@@ -105,8 +105,8 @@ fn main() -> Result<()> {
                         writeln!(writer, "ram[{}] = 16'b{:016b};", i, u16::from(line))?
                     }
                 } else if pretty {
-                    for line in code {
-                        writeln!(writer, "{}", line)?
+                    for (i, line) in code.into_iter().enumerate() {
+                        writeln!(writer, "{:03X} {}", i, line)?
                     }
                 } else {
                     for line in code {

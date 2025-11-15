@@ -1,0 +1,115 @@
+const tmp = 14;
+
+// --------------------
+// BEGIN HELPER FUNCTIONS
+// --------------------
+
+// 0's out the contents of a register
+inline clear($reg) {
+    xor $reg $reg;
+}
+
+// Moves an immediate into a register (up to 16 bits)
+inline move16i(imm) -> $reg {
+    xor $reg $reg;
+    addui $reg (imm >> 8);
+    lshi $reg 8;
+    addui $reg (imm & 0xFF);
+}
+
+// Stores an immediate into $dest (up to 16 bits)
+inline store_imm($dest, imm) {
+    set $tmp = #move16i(imm);
+    // stor <value> <target>
+    stor $tmp $dest;
+}
+
+// Loads an item from address in $src into $dest
+inline load_reg($src) -> $dest {
+    load $dest $src;
+}
+
+// Pushes an immediate to the stack
+inline pushi($sp, imm) {
+    subi $sp 1;
+    #store_imm($sp, imm);
+}
+
+// Pops a value from the stack
+inline pop($sp) -> $out {
+    set $out = #load_reg($sp);
+    addi $sp 1;
+}
+
+
+// --------------------
+// BEGIN COMPILER REQUIRED FUNCTIONS
+// --------------------
+
+inline init() {
+    // Initialize stack pointer
+    #clear($sp);
+    addi $sp 0xFF;
+}
+
+inline stack_push_address($sp, address) {
+    #pushi($sp, address);
+}
+
+inline jump_address(address) {
+    set $tmp = #move16i(address);
+    jmpa $tmp;
+}
+
+inline jump_from_stack($sp) {
+    set $tmp = #pop($sp);
+    jmpa $tmp;
+}
+
+// ----------
+
+inline weird($target) {
+    set $tmp = #move16i(0b10101010);
+    xor $target $tmp;
+    addi $target 1;
+}
+
+fn cool_op($3) {
+    add $3 $2;
+    sub $3 $1;
+    addi $3 1;
+    #weird($3);
+}
+
+fn clear_display() {
+    #clear($0);
+    #clear($1);
+    #clear($2);
+    #clear($3);
+}
+
+fn init_display() {
+    @clear_display();
+    addi $0 1;
+    addi $1 2;
+    addi $2 3;
+    addi $3 4;
+}
+
+fn main() {
+    #init();
+
+    addi $0 1;
+    lshi $0 1;
+    lshi $0 1;
+
+    @init_display();
+    @cool_op($3);
+    @clear_display();
+
+    addi $0 9;
+    addi $1 8;
+
+    halt;
+}
+

@@ -111,6 +111,13 @@ impl<'src> ArgumentExpr<'src> {
             ArgumentExpr::Num(e) => e.1,
         }
     }
+
+    pub fn expr(&self) -> &Spanned<NumExpr<'_>> {
+        match self {
+            ArgumentExpr::Reg(e) => e,
+            ArgumentExpr::Num(e) => e,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -162,6 +169,13 @@ impl Value {
         Value {
             num,
             depends: ValueDepends::Normal,
+        }
+    }
+
+    pub fn memory(num: i64) -> Value {
+        Value {
+            num,
+            depends: ValueDepends::Memory,
         }
     }
 
@@ -345,7 +359,10 @@ where
             just(Token::Ctrl("#"))
                 .ignore_then(ident)
                 .map_with(|n, e| (n, e.span()))
-                .then(args.delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))),
+                .then(
+                    args.clone()
+                        .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))),
+                ),
         )
         .map(|(outs, (name, args))| Action::Inline {
             name,
@@ -353,12 +370,21 @@ where
             outs: outs.unwrap_or(Vec::new()),
         });
 
-    let action = rtype
-        .or(itype)
-        .or(ntype)
-        .or(let_action)
-        .or(inline_function)
-        .or(stype);
+    let normal_function = just(Token::Ctrl("@"))
+        .ignore_then(ident)
+        .map_with(|n, e| (n, e.span()))
+        .then(args.delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))))
+        .map(|(name, args)| Action::Function { name, args });
+
+    let action = choice((
+        rtype,
+        itype,
+        ntype,
+        stype,
+        let_action,
+        inline_function,
+        normal_function,
+    ));
 
     action
         .map_with(|expr, e| (expr, e.span()))

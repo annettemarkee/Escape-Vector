@@ -382,4 +382,51 @@ mod tests {
         let expected = vec![0b0001000001010001u16, 0b0001000001010010u16];
         assert_eq!(code, expected);
     }
+
+    #[test]
+    fn simple_functioncall() {
+        let filename = "simple_functioncall";
+        let src = r#"
+            const tmp = 14;
+            const val_reg = 1;
+
+            inline init() {
+                // Initialize stack pointer
+                xor $sp $sp;
+                addi $sp 0xFF;
+            }
+
+            // ----------
+            // Used by compiler. No need to call manually;
+            inline stack_push_address($sp, address) {
+                xor $tmp $tmp;
+                addi $tmp address;
+                subi $sp 1;
+                stor $sp $tmp;
+            }
+
+            inline jump_address(address) {
+                xor $tmp $tmp;
+                addi $tmp address;
+                jmpa $tmp;
+            }
+            // ----------
+
+            fn easy($val_reg) {
+                addi $val_reg 1;
+            }
+
+            fn main() {
+                addi $val_reg 2;
+                @easy($4);
+            }
+        "#;
+        let code: Vec<_> = assemble(filename.to_string(), src.to_string())
+            .unwrap()
+            .into_iter()
+            .map(u16::from)
+            .collect();
+        let expected = vec![0b0001000001010001u16, 0b0001000001010010u16];
+        assert_eq!(code, expected);
+    }
 }

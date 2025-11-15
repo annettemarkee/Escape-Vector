@@ -89,10 +89,12 @@ pub(super) struct EvalFields<'src> {
     pub(super) const_variables: &'src HashMap<&'src str, Value>,
     pub(super) context: EvalContext,
     pub(super) inline_functions: &'src IndexMap<&'src str, Inline<'src>>,
+    pub(super) functions: &'src HashMap<&'src str, Function<'src>>,
 }
 
 fn eval_action<'src>(
     action: &Spanned<Action<'src>>,
+    current_address: usize,
     variables: &mut HashMap<&'src str, Value>,
     fields: &EvalFields<'src>,
     modified_regs: &mut Vec<u8>,
@@ -107,6 +109,159 @@ fn eval_action<'src>(
             // jump to function
             // <pop off saved stuff on stack>
             let stack_reg = fields.parameters.stack_reg;
+
+            let function_symbol = fields.table.symbols.get(name.0);
+
+            let Some(function_val) = function_symbol else {
+                return Err(Error {
+                    span: name.1,
+                    msg: format!("Function '{}' does not exist", name.0),
+                });
+            };
+
+            let function_def = fields.functions.get(name.0).unwrap();
+
+            if args.len() != function_def.args.len() {
+                return Err(Error {
+                    span: action.1,
+                    msg: format!(
+                        "Incorrect number of arguments. Expected {} inputs, got {}.",
+                        function_def.args.len(),
+                        args.len()
+                    ),
+                });
+            }
+
+            for (i, arg) in args.iter().enumerate() {
+                match arg {
+                    ArgumentExpr::Num(e) => {
+                        return Err(Error {
+                            msg: "Function arguments have to be registers".to_string(),
+                            span: e.1,
+                        });
+                    }
+                    ArgumentExpr::Reg(e) => {
+                        let target = eval_num_expr(e, &HashMap::new(), fields)?.num(e.1)?;
+                        let defined_arg = function_def.args.get(i).unwrap();
+                        let defined = eval_num_expr(defined_arg.expr(), &HashMap::new(), fields)?
+                            .num(defined_arg.span())?;
+                        if target != defined {
+                            return Err(Error {
+                                msg: format!(
+                                    "Registers must be the same, got {}, expected {}",
+                                    target, defined
+                                ),
+                                span: e.1,
+                            });
+                        }
+                    }
+                }
+            }
+
+            let function_address = function_val.location.unwrap_or(0);
+
+            if !fields.inline_functions.contains_key("stack_push_address") {
+                return Err(Error {
+                    msg: "When using function calls, inline function 'stack_push_address($sp, address)' required".to_string(),
+                    span: name.1,
+                });
+            }
+            if !fields.inline_functions.contains_key("jump_address") {
+                return Err(Error {
+                    msg: "When using function calls, inline function 'jump_address(address)' required".to_string(),
+                    span: name.1,
+                });
+            }
+
+            let push_size = eval_action(
+                &(
+                    Action::Inline {
+                        name: ("stack_push_address", name.1),
+                        args: vec![
+                            ArgumentExpr::Reg((
+                                NumExpr::Value(Value::normal(stack_reg.into())),
+                                name.1,
+                            )),
+                            ArgumentExpr::Num((NumExpr::Value(Value::memory(0)), name.1)),
+                        ],
+                        outs: Vec::new(),
+                    },
+                    name.1,
+                ),
+                current_address,
+                variables,
+                fields,
+                modified_regs,
+            )?
+            .len();
+
+            let jump_address_size = eval_action(
+                &(
+                    Action::Inline {
+                        name: ("jump_address", name.1),
+                        args: vec![ArgumentExpr::Num((
+                            NumExpr::Value(Value::memory(function_address as i64)),
+                            name.1,
+                        ))],
+                        outs: Vec::new(),
+                    },
+                    name.1,
+                ),
+                current_address,
+                variables,
+                fields,
+                modified_regs,
+            )?
+            .len();
+
+            let mut push = eval_action(
+                &(
+                    Action::Inline {
+                        name: ("stack_push_address", name.1),
+                        args: vec![
+                            ArgumentExpr::Reg((
+                                NumExpr::Value(Value::normal(stack_reg.into())),
+                                name.1,
+                            )),
+                            ArgumentExpr::Num((
+                                NumExpr::Value(Value::memory(
+                                    (current_address as i64)
+                                        + (push_size as i64)
+                                        + (jump_address_size as i64),
+                                )),
+                                name.1,
+                            )),
+                        ],
+                        outs: Vec::new(),
+                    },
+                    name.1,
+                ),
+                current_address,
+                variables,
+                fields,
+                modified_regs,
+            )?;
+
+            let mut jump_address = eval_action(
+                &(
+                    Action::Inline {
+                        name: ("jump_address", name.1),
+                        args: vec![ArgumentExpr::Num((
+                            NumExpr::Value(Value::memory(function_address as i64)),
+                            name.1,
+                        ))],
+                        outs: Vec::new(),
+                    },
+                    name.1,
+                ),
+                current_address,
+                variables,
+                fields,
+                modified_regs,
+            )?;
+
+            instrs.append(&mut push);
+            instrs.append(&mut jump_address);
         }
         Action::Inline {
             name,
@@ -192,13 +347,18 @@ fn eval_action<'src>(
                 }
             }
 
+            let mut address = current_address;
+
             for action in &inline.body {
-                instrs.append(&mut eval_action(
+                let mut actions = eval_action(
                     action,
+                    address,
                     &mut inline_variables,
                     fields,
                     modified_regs,
-                )?);
+                )?;
+                address += actions.len();
+                instrs.append(&mut actions);
             }
         }
         Action::Let {
@@ -311,7 +471,7 @@ fn eval_action<'src>(
                 (opcode << 12) | (((num_imm as u16) & 0xFF) << 4) | ((num_dest as u16) & 0xF);
             instrs.push(MachineCode::new(
                 binary_instruction,
-                format!("i-instr: {} ${} {}", instr, num_dest, num_imm),
+                format!("i-instr: {} ${} 0x{:x}", instr, num_dest, num_imm),
             ));
         }
     }
@@ -320,8 +480,19 @@ fn eval_action<'src>(
 
 pub(super) fn eval_consts<'src>(
     consts: &IndexMap<&'src str, Spanned<NumExpr<'src>>>,
+    parameters: &Parameters,
 ) -> Result<HashMap<&'src str, Value>, Error> {
     let mut const_variables = HashMap::new();
+
+    // Put in stack pointer
+    const_variables.insert(
+        "sp",
+        Value {
+            num: parameters.stack_reg as i64,
+            depends: ValueDepends::Normal,
+        },
+    );
+
     let variables = HashMap::new();
     for (name, expr) in consts {
         let fields = EvalFields {
@@ -330,6 +501,7 @@ pub(super) fn eval_consts<'src>(
             const_variables: &const_variables,
             context: EvalContext::Final,
             inline_functions: &IndexMap::new(),
+            functions: &HashMap::new(),
         };
         const_variables.insert(*name, eval_num_expr(expr, &variables, &fields)?);
     }
@@ -343,20 +515,27 @@ pub(super) fn eval_function<'src>(
     consts: &IndexMap<&'src str, Spanned<NumExpr<'src>>>,
     context: EvalContext,
     inline_functions: &'src IndexMap<&'src str, Inline<'src>>,
+    functions: &'src HashMap<&'src str, Function<'src>>,
 ) -> Result<Vec<MachineCode>, Error> {
+    let parameters = Parameters::default();
     let mut code = Vec::new();
     let mut variables = HashMap::new();
-    let const_variables = eval_consts(consts)?;
+    let const_variables = eval_consts(consts, &parameters)?;
     let fields = EvalFields {
-        parameters: &Parameters::default(),
+        parameters: &parameters,
         table: symbols,
         const_variables: &const_variables,
         context,
         inline_functions,
+        functions,
     };
 
     let main = Some("main") == name;
     let mut init = false;
+
+    let mut current_address = name
+        .map(|n| symbols.symbols.get(n).unwrap().location.unwrap_or(0))
+        .unwrap_or(0);
 
     let mut modified_regs = Vec::new();
     for spanned_action in &func.body {
@@ -366,8 +545,14 @@ pub(super) fn eval_function<'src>(
                     Action::Inline { name, .. } => name.0 == "init",
                     _ => false,
                 });
-        let mut evaluated =
-            eval_action(spanned_action, &mut variables, &fields, &mut modified_regs)?;
+        let mut evaluated = eval_action(
+            spanned_action,
+            current_address,
+            &mut variables,
+            &fields,
+            &mut modified_regs,
+        )?;
+        current_address += evaluated.len();
         code.append(&mut evaluated);
     }
     if main && !init {
@@ -376,7 +561,39 @@ pub(super) fn eval_function<'src>(
             msg: "'main' function requires call to inline function 'init'".to_string(),
         });
     }
-    Ok(code)
+    if !main {
+        // We need to return
+        if !fields.inline_functions.contains_key("jump_from_stack") {
+            return Err(Error {
+                msg: "When using function calls, inline function 'jump_from_stack($sp)' required"
+                    .to_string(),
+                span: func.span,
+            });
+        }
+        let stack_reg = parameters.stack_reg;
+        let mut jump_back = eval_action(
+            &(
+                Action::Inline {
+                    name: ("jump_from_stack", func.span),
+                    args: vec![ArgumentExpr::Reg((
+                        NumExpr::Value(Value::normal(stack_reg.into())),
+                        func.span,
+                    ))],
+                    outs: Vec::new(),
+                },
+                func.span,
+            ),
+            current_address,
+            &mut variables,
+            &fields,
+            &mut modified_regs,
+        )?;
+        code.append(&mut jump_back);
+    }
+    Ok(code
+        .into_iter()
+        .map(|c| c.with_context(name.unwrap_or("<anonymous>").to_string()))
+        .collect())
 }
 
 #[cfg(test)]
@@ -508,11 +725,12 @@ mod tests {
             const_variables: &HashMap::new(),
             context: EvalContext::Final,
             inline_functions: &IndexMap::new(),
+            functions: &HashMap::new(),
         };
 
         let expr = spanned_expr.unwrap();
         expr.iter()
-            .map(|a| eval_action(a, &mut HashMap::new(), &fields, &mut Vec::new()))
+            .map(|a| eval_action(a, 0, &mut HashMap::new(), &fields, &mut Vec::new()))
             .collect::<Result<Vec<_>, Error>>()
             .unwrap()
             .into_iter()
@@ -544,6 +762,7 @@ mod tests {
             const_variables: &HashMap::new(),
             context: EvalContext::Final,
             inline_functions: &IndexMap::new(),
+            functions: &HashMap::new(),
         };
         eval_num_expr(&expr, &HashMap::new(), &fields).unwrap()
     }

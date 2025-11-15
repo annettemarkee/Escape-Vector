@@ -28,17 +28,34 @@ pub(super) struct Identifier<'src> {
 pub struct MachineCode {
     pub code: u16,
     repr: String,
+    context: Option<String>,
 }
 
 impl MachineCode {
     pub fn new(code: u16, repr: String) -> MachineCode {
-        MachineCode { code, repr }
+        MachineCode {
+            code,
+            repr,
+            context: None,
+        }
+    }
+
+    pub fn with_context(self, context: String) -> MachineCode {
+        MachineCode {
+            context: Some(context),
+            ..self
+        }
     }
 }
 
 impl Display for MachineCode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.repr)
+        write!(
+            f,
+            "{} {}",
+            self.context.clone().unwrap_or("".to_string()),
+            self.repr
+        )
     }
 }
 
@@ -101,6 +118,7 @@ fn build_table<'src>(top: &Top<'src>) -> Result<SymbolTable<'src>, Error> {
             &top.consts,
             EvalContext::Sizing,
             &top.inline,
+            &top.functions,
         )?
         .len();
 
@@ -143,20 +161,23 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
 
     let mut instructions: Vec<(usize, Vec<MachineCode>)> = Vec::new();
 
-    for (name, func) in top.functions {
+    let parameters = Parameters::default();
+
+    for (name, func) in &top.functions {
         let symbol = table.symbols.get(name).expect("Function should be indexed");
         let function_instructions = eval_function(
-            &func,
+            func,
             Some(name),
             &table,
             &top.consts,
             EvalContext::Final,
             &top.inline,
+            &top.functions,
         )?;
         instructions.push((symbol.location.unwrap(), function_instructions));
     }
 
-    let consts = eval_consts(&top.consts)?;
+    let consts = eval_consts(&top.consts, &parameters)?;
     for store in top.stores {
         let symbol = table
             .symbols
@@ -166,11 +187,12 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
         let mut memory_contents = Vec::new();
         for content in store.contents {
             let fields = EvalFields {
-                parameters: &Parameters::default(),
+                parameters: &parameters,
                 table: &SymbolTable::empty(),
                 const_variables: &consts,
                 context: EvalContext::Final,
                 inline_functions: &IndexMap::new(),
+                functions: &HashMap::new(),
             };
 
             let memory = eval_num_expr(&content, &HashMap::new(), &fields).unwrap();
@@ -178,6 +200,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
             memory_contents.push(MachineCode {
                 code: num as u16,
                 repr: format!("store: {}", num),
+                context: None,
             });
         }
         instructions.push((symbol.location.unwrap(), memory_contents));
@@ -193,6 +216,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
             constructed_code.push(MachineCode {
                 code: 0u16,
                 repr: "filler".to_string(),
+                context: None,
             });
             last_index += 1;
         }
