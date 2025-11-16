@@ -161,7 +161,7 @@ impl fmt::Display for Value {
 }
 
 impl Value {
-    pub fn num(self, span: Span) -> Result<i64, Error> {
+    pub fn num(self, _span: Span) -> Result<i64, Error> {
         Ok(self.num)
     }
 
@@ -194,13 +194,15 @@ fn unary_wrap_parser<'tokens, 'src: 'tokens, I, P>(
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
     P: Parser<'tokens, I, Spanned<NumExpr<'src>>, extra::Err<Rich<'tokens, Token<'src>, Span>>>
-        + Clone,
+        + Clone
+        + 'tokens,
 {
     let pos = just(Token::Op("+")).ignore_then(inner.clone());
     let neg = just(Token::Op("-"))
         .ignore_then(inner.clone())
         .map_with(|exp, e| (NumExpr::Neg(Box::new(exp)), e.span()));
-    inner.or(pos).or(neg)
+
+    choice((inner, pos, neg)).boxed()
 }
 
 fn single_val_parser<'tokens, 'src: 'tokens, I>()
@@ -218,7 +220,7 @@ where
     }
     .labelled("variable");
 
-    unary_wrap_parser(num.or(variable).map_with(|expr, e| (expr, e.span())))
+    unary_wrap_parser(num.or(variable).map_with(|expr, e| (expr, e.span()))).boxed()
 }
 
 pub(super) fn num_expr_parser<'tokens, 'src: 'tokens, I>()
@@ -228,6 +230,7 @@ where
 {
     recursive(|expr| {
         let val = single_val_parser();
+
         let atom = val
             .or(expr
                 .clone()
@@ -252,18 +255,21 @@ where
             .clone()
             .foldl_with(op.then(unary).repeated(), |a, (op, b), e| {
                 (NumExpr::Binary(Box::new(a), op, Box::new(b)), e.span())
-            });
+            })
+            .boxed();
 
-        let op = just(Token::Op("*"))
-            .to(BinaryOp::Mul)
-            .or(just(Token::Op("/")).to(BinaryOp::Div))
-            .or(just(Token::Op("%")).to(BinaryOp::Mod));
+        let op = choice((
+            just(Token::Op("*")).to(BinaryOp::Mul),
+            just(Token::Op("/")).to(BinaryOp::Div),
+            just(Token::Op("%")).to(BinaryOp::Mod),
+        ));
 
         let product = shift
             .clone()
             .foldl_with(op.then(shift).repeated(), |a, (op, b), e| {
                 (NumExpr::Binary(Box::new(a), op, Box::new(b)), e.span())
-            });
+            })
+            .boxed();
 
         let op = just(Token::Op("+"))
             .to(BinaryOp::Add)
@@ -299,7 +305,8 @@ where
             instr: s,
             dest: v1,
             src: v2,
-        });
+        })
+        .boxed();
 
     let itype = select! { Token::Instr(InstrType::IType, x) => x }
         .then_ignore(just(Token::Ctrl("$")))
@@ -309,7 +316,8 @@ where
             instr: s,
             dest: v1,
             imm: v2,
-        });
+        })
+        .boxed();
 
     let stype = select! { Token::Instr(InstrType::SType, x) => x }
         .then_ignore(just(Token::Ctrl("$")))
@@ -326,7 +334,8 @@ where
         .map(|(s, e)| Action::Let {
             variable: s,
             expression: e,
-        });
+        })
+        .boxed();
 
     let arg = just(Token::Ctrl("$"))
         .or_not()
@@ -337,13 +346,15 @@ where
             } else {
                 ArgumentExpr::Num(n)
             }
-        });
+        })
+        .boxed();
 
     let args = arg
         .clone()
         .separated_by(just(Token::Ctrl(",")))
         .allow_trailing()
-        .collect();
+        .collect()
+        .boxed();
 
     let single_arg = arg.map(|i| vec![i]);
 
@@ -368,13 +379,15 @@ where
             name,
             args,
             outs: outs.unwrap_or(Vec::new()),
-        });
+        })
+        .boxed();
 
     let normal_function = just(Token::Ctrl("@"))
         .ignore_then(ident)
         .map_with(|n, e| (n, e.span()))
         .then(args.delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))))
-        .map(|(name, args)| Action::Function { name, args });
+        .map(|(name, args)| Action::Function { name, args })
+        .boxed();
 
     let action = choice((
         rtype,
@@ -411,7 +424,8 @@ where
             } else {
                 ArgumentExpr::Num(n)
             }
-        });
+        })
+        .boxed();
 
     // List of Token::Ident
     let args = arg
@@ -419,7 +433,8 @@ where
         .allow_trailing()
         .collect()
         .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))
-        .labelled("function args");
+        .labelled("function args")
+        .boxed();
 
     just(Token::Fn)
         .ignore_then(
@@ -457,7 +472,8 @@ where
         .map_with(|i, e| (Argument::Num(i), e.span()))
         .or(just(Token::Ctrl("$"))
             .ignore_then(ident)
-            .map_with(|i, e| (Argument::Reg(i), e.span())));
+            .map_with(|i, e| (Argument::Reg(i), e.span())))
+        .boxed();
 
     // List of Token::Ident
     let args = arg
@@ -466,7 +482,8 @@ where
         .allow_trailing()
         .collect()
         .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))
-        .labelled("inline args");
+        .labelled("inline args")
+        .boxed();
 
     let single_out = arg.map(|i| vec![i]);
 
@@ -512,7 +529,8 @@ where
         .allow_trailing()
         .collect()
         .delimited_by(just(Token::Ctrl("[")), just(Token::Ctrl("]")))
-        .labelled("list of memory contents");
+        .labelled("list of memory contents")
+        .boxed();
 
     just(Token::Store)
         .ignore_then(ident)
