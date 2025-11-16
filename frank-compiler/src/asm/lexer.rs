@@ -75,7 +75,7 @@ fn num_lexer<'src>() -> impl Parser<'src, &'src str, Token<'src>, extra::Err<Ric
 
     let plain_num = int(10).from_str().unwrapped().map(Token::Num);
 
-    choice((hex_num, bin_num, oct_num, plain_num))
+    choice((hex_num, bin_num, oct_num, plain_num)).boxed()
 }
 
 pub(super) fn lexer<'src>()
@@ -109,9 +109,10 @@ pub(super) fn lexer<'src>()
     });
 
     let ctrl = choice(["(", ")", "[", "]", "{", "}", ";", ",", "$", "->", "@", "#"].map(just))
-        .map(Token::Ctrl);
+        .map(Token::Ctrl)
+        .boxed();
 
-    let token = num.or(ctrl).or(op).or(ident);
+    let token = choice((num, ctrl, op, ident)).boxed();
 
     let singleline_comment = just("//")
         .then(any().and_is(just("\n").not()).repeated())
@@ -134,6 +135,7 @@ pub(super) fn lexer<'src>()
         .recover_with(skip_then_retry_until(any().ignored(), end()))
         .repeated()
         .collect()
+        .boxed()
 }
 
 #[cfg(test)]
