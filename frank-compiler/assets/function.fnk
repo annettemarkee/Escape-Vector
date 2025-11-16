@@ -52,16 +52,16 @@ inline init() {
     addi $sp 0xFF;
 }
 
-inline stack_push_address($sp, address) {
+inline __push_addr($sp, address) {
     #pushi($sp, address);
 }
 
-inline jump_address(address) {
+inline __jump_addr(address) {
     set $tmp = #move16i(address);
     jmpa $tmp;
 }
 
-inline jump_from_stack($sp) {
+inline __jump_stack($sp) {
     set $tmp = #pop($sp);
     jmpa $tmp;
 }

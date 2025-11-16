@@ -4,7 +4,7 @@ use indexmap::IndexMap;
 
 use crate::asm::{
     Error, Span,
-    eval::{EvalContext, EvalFields, eval_consts, eval_function, eval_num_expr},
+    eval::{EvalFields, EvalType, eval_consts, eval_function, eval_num_expr},
     param::Parameters,
     parser::Top,
 };
@@ -116,7 +116,7 @@ fn build_table<'src>(top: &Top<'src>) -> Result<SymbolTable<'src>, Error> {
             Some(name),
             &table,
             &top.consts,
-            EvalContext::Sizing,
+            EvalType::Sizing,
             &top.inline,
             &top.functions,
         )?
@@ -170,7 +170,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
             Some(name),
             &table,
             &top.consts,
-            EvalContext::Final,
+            EvalType::Final,
             &top.inline,
             &top.functions,
         )?;
@@ -190,7 +190,7 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
                 parameters: &parameters,
                 table: &SymbolTable::empty(),
                 const_variables: &consts,
-                context: EvalContext::Final,
+                context: EvalType::Final,
                 inline_functions: &IndexMap::new(),
                 functions: &HashMap::new(),
             };

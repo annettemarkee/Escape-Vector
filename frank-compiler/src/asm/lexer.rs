@@ -6,10 +6,10 @@ use crate::asm::{Span, Spanned};
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum InstrType {
-    RType,
-    IType,
-    NType,
-    SType,
+    R,
+    I,
+    N,
+    S,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -90,12 +90,12 @@ pub(super) fn lexer<'src>()
 
     let ident = text::ascii::ident().map(|ident: &str| match ident {
         "add" | "addu" | "addcu" | "sub" | "cmp" | "and" | "or" | "xor" | "not" | "lsh" | "ash"
-        | "load" | "stor" => Token::Instr(InstrType::RType, ident),
+        | "load" | "stor" => Token::Instr(InstrType::R, ident),
         "addi" | "addui" | "addci" | "addcui" | "subi" | "cmpi" | "lshi" | "rshi" => {
-            Token::Instr(InstrType::IType, ident)
+            Token::Instr(InstrType::I, ident)
         }
-        "be" | "bne" | "jmpa" => Token::Instr(InstrType::SType, ident),
-        "nop" | "halt" => Token::Instr(InstrType::NType, ident),
+        "be" | "bne" | "jmpa" => Token::Instr(InstrType::S, ident),
+        "nop" | "halt" => Token::Instr(InstrType::N, ident),
         "if" => Token::If,
         "else" => Token::Else,
         "macro" => Token::Macro,
@@ -263,7 +263,7 @@ mod tests {
             .collect();
 
         let desired = vec![
-            Token::Instr(InstrType::IType, "addi"),
+            Token::Instr(InstrType::I, "addi"),
             Token::Num(10),
             Token::Num(5),
         ];
@@ -288,7 +288,7 @@ mod tests {
             .collect();
 
         let desired = vec![
-            Token::Instr(InstrType::RType, "add"),
+            Token::Instr(InstrType::R, "add"),
             Token::Ctrl("$"),
             Token::Num(10),
             Token::Num(5),
@@ -318,7 +318,7 @@ mod tests {
             .collect();
 
         let desired = vec![
-            Token::Instr(InstrType::RType, "add"),
+            Token::Instr(InstrType::R, "add"),
             Token::Ctrl("$"),
             Token::Num(10),
             Token::Num(5),

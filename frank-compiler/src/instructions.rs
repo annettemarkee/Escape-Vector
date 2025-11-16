@@ -1,7 +1,7 @@
 use enum_discriminant::discriminant;
 
 #[discriminant(u8)]
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum RInstruction {
     Add = 0b00000000u8,
     Addu = 0b00000001u8,
@@ -20,7 +20,7 @@ pub enum RInstruction {
 }
 
 #[discriminant(u8)]
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum IInstruction {
     Addi = 0b0001u8,
     Addui = 0b0010u8,
@@ -33,14 +33,14 @@ pub enum IInstruction {
 }
 
 #[discriminant(u16)]
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum NInstruction {
     Nop = 0b0000111000000000u16,
     Halt = 0b1111111100000000u16,
 }
 
 #[discriminant(u16)]
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum SInstruction {
     Jmpa = 0b111100000000u16,
     Be = 0b111100010010u16,

@@ -10,6 +10,7 @@ use crate::asm::{
     lexer::{InstrType, Token},
 };
 
+/// Top-level expression. This is the default "mode" of the parser.
 enum TopExpr<'src> {
     Func(Spanned<&'src str>, Function<'src>),
     Inline(Spanned<&'src str>, Inline<'src>),
@@ -17,6 +18,18 @@ enum TopExpr<'src> {
     Const(Spanned<&'src str>, Spanned<NumExpr<'src>>),
 }
 
+impl<'src> TopExpr<'src> {
+    fn name(&self) -> &Spanned<&'src str> {
+        match self {
+            TopExpr::Func(name, _) => name,
+            TopExpr::Inline(name, _) => name,
+            TopExpr::Store(store) => &store.name,
+            TopExpr::Const(name, _) => name,
+        }
+    }
+}
+
+/// A wrapper for all things at the top
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Top<'src> {
     pub(super) functions: HashMap<&'src str, Function<'src>>,
@@ -25,6 +38,7 @@ pub(super) struct Top<'src> {
     pub(super) inline: IndexMap<&'src str, Inline<'src>>,
 }
 
+/// The `store <ident> = [<contents...>]` data
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct AutomaticStore<'src> {
     pub(super) name: Spanned<&'src str>,
@@ -32,6 +46,7 @@ pub(super) struct AutomaticStore<'src> {
     pub(super) span: Span,
 }
 
+/// The data related to a function definition
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Function<'src> {
     pub(super) args: Vec<ArgumentExpr<'src>>,
@@ -40,6 +55,7 @@ pub(super) struct Function<'src> {
     pub(super) body: Vec<Spanned<Action<'src>>>,
 }
 
+/// The data related to an inline function definition
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Inline<'src> {
     pub(super) args: Vec<Spanned<Argument<'src>>>,
@@ -48,6 +64,7 @@ pub(super) struct Inline<'src> {
     pub(super) body: Vec<Spanned<Action<'src>>>,
 }
 
+/// A single "line" of code. These will transform to some amount of `MachineCode`.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum Action<'src> {
     RInstr {
@@ -83,6 +100,7 @@ pub(super) enum Action<'src> {
     Error,
 }
 
+/// An argument to a function (contains a name)
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum Argument<'src> {
     Reg(&'src str),
@@ -98,6 +116,7 @@ impl<'src> Argument<'src> {
     }
 }
 
+/// An argument that resolves into just a number
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum ArgumentExpr<'src> {
     Reg(Spanned<NumExpr<'src>>),
@@ -133,6 +152,8 @@ pub(super) enum BinaryOp {
     Or,
 }
 
+/// A classifier for a value. This will propagate through equations to keep track of if the value depends
+/// on things that will need to be placed/sized.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum ValueDepends {
     Normal,
@@ -296,7 +317,7 @@ where
     let expr = single_val_parser()
         .or(num_expr_parser().delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
 
-    let rtype = select! { Token::Instr(InstrType::RType, x) => x }
+    let rtype = select! { Token::Instr(InstrType::R, x) => x }
         .then_ignore(just(Token::Ctrl("$")))
         .then(expr.clone())
         .then_ignore(just(Token::Ctrl("$")))
@@ -308,7 +329,7 @@ where
         })
         .boxed();
 
-    let itype = select! { Token::Instr(InstrType::IType, x) => x }
+    let itype = select! { Token::Instr(InstrType::I, x) => x }
         .then_ignore(just(Token::Ctrl("$")))
         .then(expr.clone())
         .then(expr.clone())
@@ -319,12 +340,12 @@ where
         })
         .boxed();
 
-    let stype = select! { Token::Instr(InstrType::SType, x) => x }
+    let stype = select! { Token::Instr(InstrType::S, x) => x }
         .then_ignore(just(Token::Ctrl("$")))
         .then(expr)
         .map(|(s, v1)| Action::SInstr { instr: s, src: v1 });
 
-    let ntype = select! { Token::Instr(InstrType::NType, x) => Action::NInstr{ instr: x } };
+    let ntype = select! { Token::Instr(InstrType::N, x) => Action::NInstr{ instr: x } };
 
     let let_action = just(Token::Let)
         .ignore_then(ident)
@@ -623,63 +644,32 @@ where
         };
 
         for expr in fs {
+            let name = expr.name();
+
+            // Check if the value already exists
+            if let Some(err) = contains(
+                &inline,
+                &consts,
+                &automatic_stores,
+                &functions,
+                name.0,
+                name.1,
+            ) {
+                emitter.emit(err);
+            }
             match expr {
                 TopExpr::Func(name, func) => {
-                    if let Some(err) = contains(
-                        &inline,
-                        &consts,
-                        &automatic_stores,
-                        &functions,
-                        name.0,
-                        name.1,
-                    ) {
-                        emitter.emit(err);
-                    } else {
-                        functions.insert(name.0, func);
-                    }
+                    functions.insert(name.0, func);
                 }
                 TopExpr::Store(s) => {
                     let name = s.name;
-                    if let Some(err) = contains(
-                        &inline,
-                        &consts,
-                        &automatic_stores,
-                        &functions,
-                        name.0,
-                        name.1,
-                    ) {
-                        emitter.emit(err);
-                    } else {
-                        automatic_stores.insert(name.0, s);
-                    }
+                    automatic_stores.insert(name.0, s);
                 }
                 TopExpr::Const(name, expr) => {
-                    if let Some(err) = contains(
-                        &inline,
-                        &consts,
-                        &automatic_stores,
-                        &functions,
-                        name.0,
-                        name.1,
-                    ) {
-                        emitter.emit(err);
-                    } else {
-                        consts.insert(name.0, expr);
-                    }
+                    consts.insert(name.0, expr);
                 }
                 TopExpr::Inline(name, inline_func) => {
-                    if let Some(err) = contains(
-                        &inline,
-                        &consts,
-                        &automatic_stores,
-                        &functions,
-                        name.0,
-                        name.1,
-                    ) {
-                        emitter.emit(err);
-                    } else {
-                        inline.insert(name.0, inline_func);
-                    }
+                    inline.insert(name.0, inline_func);
                 }
             }
         }
