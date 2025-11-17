@@ -112,7 +112,7 @@ impl<'src> ActionResult<'src> {
     }
 }
 
-fn helper_eval_inline<'src>(
+pub fn helper_eval_inline<'src>(
     name: Spanned<&'src str>,
     args: Vec<ArgumentExpr<'src>>,
     ctx: &ActionContext<'src>,
@@ -252,7 +252,7 @@ fn eval_action_function<'src, 'a>(
 }
 
 pub fn eval_action_inline<'src, 'a>(
-    name: &'a Spanned<&'src str>,
+    name: &Spanned<&'src str>,
     action_span: Span,
     args: &'a [ArgumentExpr<'src>],
     out: &'a [ArgumentExpr<'src>],
@@ -338,25 +338,9 @@ pub fn eval_action_inline<'src, 'a>(
         }
     }
 
-    let mut result = ActionResult::empty();
-    let mut new_context = ActionContext {
-        fields: ctx.fields.clone(),
-        current_address: ctx.current_address,
-        variables: inline_variables,
-    };
-
-    for action in &inline.body {
-        let action = eval_action(action, &new_context)?;
-
-        new_context = ActionContext {
-            fields: new_context.fields,
-            current_address: new_context.current_address + action.code_len(),
-            variables: action.append_variables(&new_context.variables),
-        };
-
-        result.merge(action);
-    }
-
+    let mut result = eval_block(&inline.body, ctx, Some(inline_variables))?;
+    // Clear variables from result
+    result.variables.take();
     Ok(result)
 }
 
@@ -521,6 +505,34 @@ fn eval_action_iinstr<'src, 'a>(
         variables: None,
         instructions: Some(vec![code]),
     })
+}
+
+pub fn eval_block<'src, 'a>(
+    actions: &'a [Spanned<Action<'src>>],
+    ctx: &'a ActionContext<'src>,
+    variables: Option<HashMap<&'src str, Value>>,
+) -> Result<ActionResult<'src>, Error> {
+    let mut final_result = ActionResult::empty();
+
+    let mut new_context = ActionContext {
+        fields: ctx.fields.clone(),
+        current_address: ctx.current_address,
+        variables: variables.unwrap_or_else(|| ctx.variables.clone()),
+    };
+
+    for action in actions {
+        let action = eval_action(action, &new_context)?;
+
+        new_context = ActionContext {
+            fields: new_context.fields,
+            current_address: new_context.current_address + action.code_len(),
+            variables: action.append_variables(&new_context.variables),
+        };
+
+        final_result.merge(action);
+    }
+
+    Ok(final_result)
 }
 
 pub fn eval_action<'src, 'a>(

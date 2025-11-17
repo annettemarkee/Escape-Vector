@@ -14,6 +14,15 @@ pub enum EvalType {
     Sizing,
 }
 
+impl EvalType {
+    pub fn if_not_sizing(&self, new_type: EvalType) -> EvalType {
+        match self {
+            EvalType::Sizing => EvalType::Sizing,
+            _ => new_type,
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct EvalFields<'src> {
     pub parameters: &'src Parameters,

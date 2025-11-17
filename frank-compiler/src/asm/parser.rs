@@ -152,6 +152,44 @@ pub(super) enum BinaryOp {
     Or,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum BooleanOp {
+    Equals,
+    NotEquals,
+    LessThan,
+    GreaterThan,
+    LessThanEquals,
+    GreaterThanEquals,
+}
+
+impl BooleanOp {
+    pub fn swap<'src, 'a>(
+        lhs: &'a ArgumentExpr<'src>,
+        op: &BooleanOp,
+        rhs: &'a ArgumentExpr<'src>,
+    ) -> (&'a ArgumentExpr<'src>, BooleanOp, &'a ArgumentExpr<'src>) {
+        match op {
+            BooleanOp::Equals => (rhs, BooleanOp::Equals, lhs),
+            BooleanOp::NotEquals => (rhs, BooleanOp::NotEquals, lhs),
+            BooleanOp::LessThan => (rhs, BooleanOp::GreaterThan, lhs),
+            BooleanOp::GreaterThan => (rhs, BooleanOp::LessThan, lhs),
+            BooleanOp::LessThanEquals => (rhs, BooleanOp::GreaterThanEquals, lhs),
+            BooleanOp::GreaterThanEquals => (rhs, BooleanOp::LessThanEquals, lhs),
+        }
+    }
+
+    pub fn invert(op: &BooleanOp) -> BooleanOp {
+        match op {
+            BooleanOp::Equals => BooleanOp::NotEquals,
+            BooleanOp::NotEquals => BooleanOp::Equals,
+            BooleanOp::LessThan => BooleanOp::GreaterThanEquals,
+            BooleanOp::GreaterThanEquals => BooleanOp::LessThan,
+            BooleanOp::GreaterThan => BooleanOp::LessThanEquals,
+            BooleanOp::LessThanEquals => BooleanOp::GreaterThan,
+        }
+    }
+}
+
 /// A classifier for a value. This will propagate through equations to keep track of if the value depends
 /// on things that will need to be placed/sized.
 #[derive(Clone, Debug, PartialEq)]

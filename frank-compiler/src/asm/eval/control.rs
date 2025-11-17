@@ -1,0 +1,208 @@
+use crate::asm::{
+    Error, Span, Spanned,
+    eval::{EvalFields, EvalType, action::{ActionContext, ActionResult, eval_action_inline, eval_block, helper_eval_inline}},
+    parser::{Action, ArgumentExpr, BooleanOp, NumExpr, Value},
+};
+
+#[derive(Debug, Clone, Copy)]
+enum ArgumentPair {
+    RegReg,
+    RegImm,
+}
+
+fn get_compiler_function(argument_pair: &ArgumentPair, op: &BooleanOp) -> &'static str {
+    match (op, argument_pair) {
+        (BooleanOp::Equals, ArgumentPair::RegReg) => "__be",
+        (BooleanOp::Equals, ArgumentPair::RegImm) => "__be_i",
+        (BooleanOp::NotEquals, ArgumentPair::RegReg) => "__bne",
+        (BooleanOp::NotEquals, ArgumentPair::RegImm) => "__bne_i",
+        (BooleanOp::LessThan, ArgumentPair::RegReg) => "__blt",
+        (BooleanOp::LessThan, ArgumentPair::RegImm) => "__blt_i",
+        (BooleanOp::LessThanEquals, ArgumentPair::RegReg) => "__blte",
+        (BooleanOp::LessThanEquals, ArgumentPair::RegImm) => "__blte_i",
+        (BooleanOp::GreaterThan, ArgumentPair::RegReg) => "__bgt",
+        (BooleanOp::GreaterThan, ArgumentPair::RegImm) => "__bgt_i",
+        (BooleanOp::GreaterThanEquals, ArgumentPair::RegReg) => "__bgte",
+        (BooleanOp::GreaterThanEquals, ArgumentPair::RegImm) => "__bgte_i",
+    }
+}
+
+pub fn eval_action_runtime_if<'src, 'a>(
+    lhs: &'a ArgumentExpr<'src>,
+    rhs: &'a ArgumentExpr<'src>,
+    op: BooleanOp,
+    span: Span,
+    true_actions: &'a [Spanned<Action<'src>>],
+    else_actions: &'a [Spanned<Action<'src>>],
+    ctx: &'a ActionContext<'src>,
+) -> Result<ActionResult<'src>, Error> {
+    // We need to swap, since we want to run the "false" condition first
+    let op = BooleanOp::invert(&op);
+
+    let (pair, lhs, op, rhs) = match (lhs, rhs) {
+        (ArgumentExpr::Reg(_), ArgumentExpr::Reg(_)) => (ArgumentPair::RegReg, lhs, op, rhs),
+        (ArgumentExpr::Reg(_), ArgumentExpr::Num(_)) => (ArgumentPair::RegImm, lhs, op, rhs),
+        (ArgumentExpr::Num(_), ArgumentExpr::Reg(_)) => {
+            let (n_lhs, n_op, n_rhs) = BooleanOp::swap(lhs, &op, rhs);
+            (ArgumentPair::RegImm, n_lhs, n_op, n_rhs)
+        }
+        (ArgumentExpr::Num(_), ArgumentExpr::Num(_)) => {
+            return Err(Error {
+                span,
+                msg: "Can't compare two immediates together in a runtime if. Try prefixing the if statement with a # if this is intended.".to_string()
+            })
+        }
+    };
+
+    if !ctx.fields.inline_functions.contains_key("__jump_addr") {
+        return Err(Error {
+            span,
+            msg: 
+            "This operator requires the inline function '__jump_addr($lhs, $rhs, address)' to be declared.".to_string()
+        });
+    }
+
+    let function = get_compiler_function(&pair, &op);
+    if !ctx.fields.inline_functions.contains_key(function) {
+        match pair {
+            ArgumentPair::RegReg => {
+                return Err(Error {
+                    span,
+                    msg: format!(
+                        "This operator requires the inline function '{function}($lhs, $rhs, address)' to be declared."
+                    ),
+                });
+            }
+            ArgumentPair::RegImm => {
+                return Err(Error {
+                    span,
+                    msg: format!(
+                        "This operator requires the inline function '{function}($lhs, rhs, address)' to be declared."
+                    ),
+                });
+            }
+        }
+    }
+
+
+    // We now get to assemble the code.
+    // The layout is as follows:
+    //   <comparison code>
+    //   <true code>
+    //   [if else code > 0]
+    //   | <jmp>
+    //   | <else code>
+
+    let mut sizing_ctx = ActionContext {
+        fields: EvalFields {
+            context: EvalType::Sizing,
+            ..ctx.fields
+        },
+        current_address: 0,
+        variables: ctx.variables.clone(),
+    };
+
+    let inline_res_size = eval_action_inline(
+        &(function, span),
+        span,
+        &[
+            lhs.clone(),
+            rhs.clone(),
+            ArgumentExpr::Num((NumExpr::Value(Value::memory(0)), span)),
+        ],
+        &[],
+        &sizing_ctx,
+    )?
+    .code_len();
+
+    let mut new_ctx = ActionContext {
+        fields: ctx.fields.clone(),
+        current_address: ctx.current_address + inline_res_size,
+        variables: ctx.variables.clone(),
+    };
+
+    if else_actions.is_empty() {
+        let mut true_result = eval_block(true_actions, &new_ctx, None)?;
+
+        let mut inline_res = eval_action_inline(
+            &(function, span),
+            span,
+            &[
+                lhs.clone(),
+                rhs.clone(),
+                ArgumentExpr::Num((NumExpr::Value(Value::memory((ctx.current_address + inline_res_size + true_result.code_len()) as i64)), span)),
+            ],
+            &[],
+            &sizing_ctx,
+        )?;
+
+
+        sizing_ctx.current_address += true_result.code_len();
+
+        // drain variables
+        inline_res.variables.take();
+        true_result.variables.take();
+
+        inline_res.merge(true_result);
+        Ok(inline_res)
+    } else {
+        // Evaluate true block
+        let mut true_result = eval_block(true_actions, &new_ctx, None)?;
+
+        // Evaluate the size of the end of true
+        let return_size = eval_action_inline(
+            &("__jump_addr", span),
+            span,
+            &[
+                ArgumentExpr::Num((NumExpr::Value(Value::memory(0)), span)),
+            ],
+            &[],
+            &sizing_ctx,
+        )?.code_len();
+
+        let after_true_address = new_ctx.current_address + true_result.code_len();
+        new_ctx.current_address = after_true_address + return_size;
+
+        // Evaluate else, now that we know where it goes
+        let mut else_result = eval_block(else_actions, &new_ctx, None)?;
+        new_ctx.current_address = after_true_address;
+
+        // End of the entire statement
+        let out = (after_true_address + return_size + else_result.code_len()) as i64;
+
+        // We now know where result needs to point to
+        let mut return_result = eval_action_inline(
+            &("__jump_addr", span),
+            span,
+            &[
+                ArgumentExpr::Num((NumExpr::Value(Value::memory(out)), span)),
+            ],
+            &[],
+            &sizing_ctx,
+        )?;
+
+        // We now know where the branch needs to point to
+        let mut inline_res = eval_action_inline(
+            &(function, span),
+            span,
+            &[
+                lhs.clone(),
+                rhs.clone(),
+                ArgumentExpr::Num((NumExpr::Value(Value::memory(out)), span)),
+            ],
+            &[],
+            &sizing_ctx,
+        )?;
+
+
+        // drain variables
+        inline_res.variables.take();
+        true_result.variables.take();
+        return_result.variables.take();
+        else_result.variables.take();
+
+        // Combine all of them
+        let res = ActionResult::merge_all([inline_res, true_result, return_result, else_result]);
+        Ok(res)
+    }
+}
