@@ -1,6 +1,9 @@
 use crate::asm::{
     Error, Span, Spanned,
-    eval::{EvalFields, EvalType, action::{ActionContext, ActionResult, eval_action_inline, eval_block, helper_eval_inline}},
+    eval::{
+        EvalFields, EvalType,
+        action::{ActionContext, ActionResult, eval_action_inline, eval_block, helper_eval_inline},
+    },
     parser::{Action, ArgumentExpr, BooleanOp, NumExpr, Value},
 };
 
@@ -57,8 +60,8 @@ pub fn eval_action_runtime_if<'src, 'a>(
     if !ctx.fields.inline_functions.contains_key("__jump_addr") {
         return Err(Error {
             span,
-            msg: 
-            "This operator requires the inline function '__jump_addr($lhs, $rhs, address)' to be declared.".to_string()
+            msg: "If conditionals require the inline function '__jump_addr(addr)' to be declared."
+                .to_string(),
         });
     }
 
@@ -77,13 +80,12 @@ pub fn eval_action_runtime_if<'src, 'a>(
                 return Err(Error {
                     span,
                     msg: format!(
-                        "This operator requires the inline function '{function}($lhs, rhs, address)' to be declared."
+                        "This operator requires the inline function '{function}($lhs, rhs_imm, address)' to be declared."
                     ),
                 });
             }
         }
     }
-
 
     // We now get to assemble the code.
     // The layout is as follows:
@@ -130,12 +132,16 @@ pub fn eval_action_runtime_if<'src, 'a>(
             &[
                 lhs.clone(),
                 rhs.clone(),
-                ArgumentExpr::Num((NumExpr::Value(Value::memory((ctx.current_address + inline_res_size + true_result.code_len()) as i64)), span)),
+                ArgumentExpr::Num((
+                    NumExpr::Value(Value::memory(
+                        (ctx.current_address + inline_res_size + true_result.code_len()) as i64,
+                    )),
+                    span,
+                )),
             ],
             &[],
             &sizing_ctx,
         )?;
-
 
         sizing_ctx.current_address += true_result.code_len();
 
@@ -153,12 +159,11 @@ pub fn eval_action_runtime_if<'src, 'a>(
         let return_size = eval_action_inline(
             &("__jump_addr", span),
             span,
-            &[
-                ArgumentExpr::Num((NumExpr::Value(Value::memory(0)), span)),
-            ],
+            &[ArgumentExpr::Num((NumExpr::Value(Value::memory(0)), span))],
             &[],
             &sizing_ctx,
-        )?.code_len();
+        )?
+        .code_len();
 
         let after_true_address = new_ctx.current_address + true_result.code_len();
         new_ctx.current_address = after_true_address + return_size;
@@ -174,9 +179,10 @@ pub fn eval_action_runtime_if<'src, 'a>(
         let mut return_result = eval_action_inline(
             &("__jump_addr", span),
             span,
-            &[
-                ArgumentExpr::Num((NumExpr::Value(Value::memory(out)), span)),
-            ],
+            &[ArgumentExpr::Num((
+                NumExpr::Value(Value::memory(out)),
+                span,
+            ))],
             &[],
             &sizing_ctx,
         )?;
@@ -188,12 +194,16 @@ pub fn eval_action_runtime_if<'src, 'a>(
             &[
                 lhs.clone(),
                 rhs.clone(),
-                ArgumentExpr::Num((NumExpr::Value(Value::memory(out)), span)),
+                ArgumentExpr::Num((
+                    NumExpr::Value(Value::memory(
+                        (after_true_address + return_result.code_len()) as i64,
+                    )),
+                    span,
+                )),
             ],
             &[],
             &sizing_ctx,
         )?;
-
 
         // drain variables
         inline_res.variables.take();

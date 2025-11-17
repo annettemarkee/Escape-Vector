@@ -1,0 +1,67 @@
+const tmp = 14;
+
+inline init() {
+    set $sp = #move8(0xFF);
+}
+
+inline move8(imm) -> $out {
+    xor $out $out;
+    addi $out imm;
+}
+
+// ----------
+// Compiler functions
+// ----------
+
+inline __push_addr($sp, address) {
+    set $tmp = #move8(address);
+    subi $sp 1;
+    stor $tmp $sp;
+}
+
+inline __jump_stack($sp) {
+    load $tmp $sp;
+    addi $sp 1;
+    jmpa $tmp;
+}
+
+inline __jump_addr(addr) {
+    set $tmp = #move8(addr);
+    jmpa $tmp;
+}
+
+inline __bne_i($lhs, rhs_imm, addr) {
+    set $tmp = #move8(addr);
+    cmpi $lhs rhs_imm;
+    bne $tmp;
+}
+
+inline __be_i($lhs, rhs_imm, addr) {
+    set $tmp = #move8(addr);
+    cmpi $lhs rhs_imm;
+    be $tmp;
+}
+
+// ----------
+
+fn test() {
+    addi $0 1;
+    add $4 $0;
+}
+
+fn main() {
+    #init();
+    set $4 = #move8(5);
+    if $4 == 5 {
+        add $0 $4;
+    };
+    if $0 != 4 {
+        sub $0 $4;
+        addi $4 1;
+    } else {
+        addi $0 14;
+        @test();
+        subi $4 1;
+    };
+    halt;
+}

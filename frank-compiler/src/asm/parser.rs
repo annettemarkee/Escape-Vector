@@ -97,7 +97,7 @@ pub(super) enum Action<'src> {
         name: Spanned<&'src str>,
         args: Vec<ArgumentExpr<'src>>,
     },
-    If {
+    RuntimeIf {
         lhs: ArgumentExpr<'src>,
         rhs: ArgumentExpr<'src>,
         op: BooleanOp,
@@ -478,13 +478,15 @@ where
                     )
                     .or_not(),
             )
-            .map(|((((lhs, op), rhs), actions), else_actions)| Action::If {
-                lhs,
-                op,
-                rhs,
-                true_body: actions,
-                else_body: else_actions.unwrap_or_default(),
-            })
+            .map(
+                |((((lhs, op), rhs), actions), else_actions)| Action::RuntimeIf {
+                    lhs,
+                    op,
+                    rhs,
+                    true_body: actions,
+                    else_body: else_actions.unwrap_or_default(),
+                },
+            )
             .boxed();
 
         let action = choice((

@@ -551,7 +551,7 @@ pub fn eval_action<'src, 'a>(
             variable,
             expression,
         } => eval_action_let(variable, expression, ctx),
-        Action::If {
+        Action::RuntimeIf {
             lhs,
             rhs,
             op,
