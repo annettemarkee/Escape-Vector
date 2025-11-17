@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use crate::{
     asm::{
         Error, Span, Spanned,
-        eval::{data::EvalFields, eval_num_expr},
+        eval::{control::eval_action_runtime_if, data::EvalFields, eval_num_expr},
         parser::{Action, Argument, ArgumentExpr, NumExpr, Value},
         symbols::MachineCode,
     },
@@ -551,5 +551,20 @@ pub fn eval_action<'src, 'a>(
             variable,
             expression,
         } => eval_action_let(variable, expression, ctx),
+        Action::If {
+            lhs,
+            rhs,
+            op,
+            true_body,
+            else_body,
+        } => eval_action_runtime_if(
+            lhs,
+            rhs,
+            op.clone(),
+            lhs.span(), // TODO: do I need a good span?
+            true_body,
+            else_body,
+            ctx,
+        ),
     }
 }

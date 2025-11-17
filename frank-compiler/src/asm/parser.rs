@@ -97,6 +97,13 @@ pub(super) enum Action<'src> {
         name: Spanned<&'src str>,
         args: Vec<ArgumentExpr<'src>>,
     },
+    If {
+        lhs: ArgumentExpr<'src>,
+        rhs: ArgumentExpr<'src>,
+        op: BooleanOp,
+        true_body: Vec<Spanned<Action<'src>>>,
+        else_body: Vec<Spanned<Action<'src>>>,
+    },
     Error,
 }
 
@@ -350,120 +357,155 @@ pub(super) fn action_parser<'tokens, 'src: 'tokens, I>()
 where
     I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
 {
-    let ident = select! { Token::Ident(ident) => ident };
+    recursive(|action_p| {
+        let ident = select! { Token::Ident(ident) => ident };
 
-    let expr = single_val_parser()
-        .or(num_expr_parser().delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
+        let expr = single_val_parser()
+            .or(num_expr_parser().delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
 
-    let rtype = select! { Token::Instr(InstrType::R, x) => x }
-        .then_ignore(just(Token::Ctrl("$")))
-        .then(expr.clone())
-        .then_ignore(just(Token::Ctrl("$")))
-        .then(expr.clone())
-        .map(|((s, v1), v2)| Action::RInstr {
-            instr: s,
-            dest: v1,
-            src: v2,
-        })
+        let rtype = select! { Token::Instr(InstrType::R, x) => x }
+            .then_ignore(just(Token::Ctrl("$")))
+            .then(expr.clone())
+            .then_ignore(just(Token::Ctrl("$")))
+            .then(expr.clone())
+            .map(|((s, v1), v2)| Action::RInstr {
+                instr: s,
+                dest: v1,
+                src: v2,
+            })
+            .boxed();
+
+        let itype = select! { Token::Instr(InstrType::I, x) => x }
+            .then_ignore(just(Token::Ctrl("$")))
+            .then(expr.clone())
+            .then(expr.clone())
+            .map(|((s, v1), v2)| Action::IInstr {
+                instr: s,
+                dest: v1,
+                imm: v2,
+            })
+            .boxed();
+
+        let stype = select! { Token::Instr(InstrType::S, x) => x }
+            .then_ignore(just(Token::Ctrl("$")))
+            .then(expr)
+            .map(|(s, v1)| Action::SInstr { instr: s, src: v1 });
+
+        let ntype = select! { Token::Instr(InstrType::N, x) => Action::NInstr{ instr: x } };
+
+        let let_action = just(Token::Let)
+            .ignore_then(ident)
+            .map_with(|s, e| (s, e.span()))
+            .then_ignore(just(Token::Op("=")))
+            .then(num_expr_parser())
+            .map(|(s, e)| Action::Let {
+                variable: s,
+                expression: e,
+            })
+            .boxed();
+
+        let arg = just(Token::Ctrl("$"))
+            .or_not()
+            .then(num_expr_parser())
+            .map(|(r, n)| {
+                if r.is_some() {
+                    ArgumentExpr::Reg(n)
+                } else {
+                    ArgumentExpr::Num(n)
+                }
+            })
+            .boxed();
+
+        let args = arg
+            .clone()
+            .separated_by(just(Token::Ctrl(",")))
+            .allow_trailing()
+            .collect()
+            .boxed();
+
+        let single_arg = arg.clone().map(|i| vec![i]);
+
+        let inline_function = just(Token::Set)
+            .ignore_then(
+                args.clone()
+                    .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))
+                    .or(single_arg),
+            )
+            .then_ignore(just(Token::Op("=")))
+            .or_not()
+            .then(
+                just(Token::Ctrl("#"))
+                    .ignore_then(ident)
+                    .map_with(|n, e| (n, e.span()))
+                    .then(
+                        args.clone()
+                            .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))),
+                    ),
+            )
+            .map(|(outs, (name, args))| Action::Inline {
+                name,
+                args,
+                out: outs.unwrap_or(Vec::new()),
+            })
+            .boxed();
+
+        let normal_function = just(Token::Ctrl("@"))
+            .ignore_then(ident)
+            .map_with(|n, e| (n, e.span()))
+            .then(args.delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))))
+            .map(|(name, args)| Action::Function { name, args })
+            .boxed();
+
+        let bool_op = choice((
+            just(Token::Op("==")).to(BooleanOp::Equals),
+            just(Token::Op("!=")).to(BooleanOp::NotEquals),
+        ))
         .boxed();
 
-    let itype = select! { Token::Instr(InstrType::I, x) => x }
-        .then_ignore(just(Token::Ctrl("$")))
-        .then(expr.clone())
-        .then(expr.clone())
-        .map(|((s, v1), v2)| Action::IInstr {
-            instr: s,
-            dest: v1,
-            imm: v2,
-        })
+        let if_statement = just(Token::If)
+            .ignore_then(arg.clone())
+            .then(bool_op)
+            .then(arg)
+            .then(
+                action_p
+                    .clone()
+                    .delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))),
+            )
+            .then(
+                just(Token::Else)
+                    .ignore_then(
+                        action_p.delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))),
+                    )
+                    .or_not(),
+            )
+            .map(|((((lhs, op), rhs), actions), else_actions)| Action::If {
+                lhs,
+                op,
+                rhs,
+                true_body: actions,
+                else_body: else_actions.unwrap_or_default(),
+            })
+            .boxed();
+
+        let action = choice((
+            rtype,
+            itype,
+            ntype,
+            stype,
+            let_action,
+            inline_function,
+            normal_function,
+            if_statement,
+        ))
         .boxed();
 
-    let stype = select! { Token::Instr(InstrType::S, x) => x }
-        .then_ignore(just(Token::Ctrl("$")))
-        .then(expr)
-        .map(|(s, v1)| Action::SInstr { instr: s, src: v1 });
-
-    let ntype = select! { Token::Instr(InstrType::N, x) => Action::NInstr{ instr: x } };
-
-    let let_action = just(Token::Let)
-        .ignore_then(ident)
-        .map_with(|s, e| (s, e.span()))
-        .then_ignore(just(Token::Op("=")))
-        .then(num_expr_parser())
-        .map(|(s, e)| Action::Let {
-            variable: s,
-            expression: e,
-        })
-        .boxed();
-
-    let arg = just(Token::Ctrl("$"))
-        .or_not()
-        .then(num_expr_parser())
-        .map(|(r, n)| {
-            if r.is_some() {
-                ArgumentExpr::Reg(n)
-            } else {
-                ArgumentExpr::Num(n)
-            }
-        })
-        .boxed();
-
-    let args = arg
-        .clone()
-        .separated_by(just(Token::Ctrl(",")))
-        .allow_trailing()
-        .collect()
-        .boxed();
-
-    let single_arg = arg.map(|i| vec![i]);
-
-    let inline_function = just(Token::Set)
-        .ignore_then(
-            args.clone()
-                .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")")))
-                .or(single_arg),
-        )
-        .then_ignore(just(Token::Op("=")))
-        .or_not()
-        .then(
-            just(Token::Ctrl("#"))
-                .ignore_then(ident)
-                .map_with(|n, e| (n, e.span()))
-                .then(
-                    args.clone()
-                        .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))),
-                ),
-        )
-        .map(|(outs, (name, args))| Action::Inline {
-            name,
-            args,
-            out: outs.unwrap_or(Vec::new()),
-        })
-        .boxed();
-
-    let normal_function = just(Token::Ctrl("@"))
-        .ignore_then(ident)
-        .map_with(|n, e| (n, e.span()))
-        .then(args.delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))))
-        .map(|(name, args)| Action::Function { name, args })
-        .boxed();
-
-    let action = choice((
-        rtype,
-        itype,
-        ntype,
-        stype,
-        let_action,
-        inline_function,
-        normal_function,
-    ));
-
-    action
-        .map_with(|expr, e| (expr, e.span()))
-        .then_ignore(just(Token::Ctrl(";")))
-        .repeated()
-        .collect()
-        .boxed()
+        action
+            .map_with(|expr, e| (expr, e.span()))
+            .then_ignore(just(Token::Ctrl(";")))
+            .repeated()
+            .collect()
+            .boxed()
+    })
 }
 
 fn function_parser<'tokens, 'src: 'tokens, I>()
@@ -502,6 +544,7 @@ where
                 .labelled("function name"),
         )
         .then(args)
+        .boxed()
         .map_with(|start, e| (start, e.span()))
         .then(action_parser().delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))))
         .map(|(((name, args), span), body)| {
@@ -557,6 +600,7 @@ where
         )
         .then(args)
         .then(out.or_not())
+        .boxed()
         .map_with(|start, e| (start, e.span()))
         .then(action_parser().delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))))
         .map(|((((name, args), out), span), body)| {
@@ -595,6 +639,7 @@ where
         .ignore_then(ident)
         .map_with(|n, e| (n, e.span()))
         .then_ignore(just(Token::Op("=")))
+        .boxed()
         .then(list)
         .map_with(|start, e| (start, e.span()))
         .map(|((name, contents), span)| {
@@ -623,6 +668,7 @@ where
         .map_with(|n, e| (n, e.span()))
         .then_ignore(just(Token::Op("=")))
         .then(num)
+        .boxed()
         .map(|(name, contents)| TopExpr::Const(name, contents))
         .then_ignore(just(Token::Ctrl(";")))
         .labelled("memory store")
