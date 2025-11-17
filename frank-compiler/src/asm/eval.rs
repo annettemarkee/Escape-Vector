@@ -205,7 +205,7 @@ fn helper_eval_inline<'src>(
             Action::Inline {
                 name,
                 args,
-                outs: Vec::new(),
+                out: Vec::new(),
             },
             name.1,
         ),
@@ -443,6 +443,169 @@ fn eval_action_inline<'src, 'a>(
     Ok(result)
 }
 
+fn eval_action_let<'src, 'a>(
+    name: &'a Spanned<&'src str>,
+    expression: &'a Spanned<NumExpr<'src>>,
+    ctx: &'a ActionContext<'src>,
+) -> Result<ActionResult<'src>, Error> {
+    if ctx.fields.table.symbols.contains_key(name.0) {
+        return Err(Error {
+            span: name.1,
+            msg: format!("Variable '{}' cannot shadow a top-level variable", name.0),
+        });
+    }
+    let evalled = eval_num_expr(expression, &ctx.variables, &ctx.fields)?;
+    let mut vars = HashMap::new();
+    vars.insert(name.0, evalled);
+    Ok(ActionResult {
+        variables: Some(vars),
+        modified_regs: None,
+        instructions: None,
+    })
+}
+
+fn eval_action_ninstr<'src>(instr: &str) -> Result<ActionResult<'src>, Error> {
+    let instruction = NInstruction::try_from(instr).unwrap();
+    let opcode = instruction.opcode();
+    // Instruction is just the opcode
+    let code = MachineCode::new(opcode, format!("n-instr: {}", instr));
+    Ok(ActionResult {
+        modified_regs: None,
+        variables: None,
+        instructions: Some(vec![code]),
+    })
+}
+
+fn eval_action_rinstr<'src, 'a>(
+    instr: &'a str,
+    dest: &'a Spanned<NumExpr<'src>>,
+    src: &'a Spanned<NumExpr<'src>>,
+    ctx: &'a ActionContext<'src>,
+) -> Result<ActionResult<'src>, Error> {
+    let num_dest = eval_num_expr(dest, &ctx.variables, &ctx.fields)?.num(dest.1)?;
+    let num_src = eval_num_expr(src, &ctx.variables, &ctx.fields)?.num(src.1)?;
+
+    if !(0..=15).contains(&num_dest) {
+        return Err(Error {
+            msg: format!(
+                "Register must be between 0 and 15, but got '{num_dest}'. Hint: `'{num_dest}' % 16`"
+            ),
+            span: dest.1,
+        });
+    }
+
+    if !(0..=15).contains(&num_src) {
+        return Err(Error {
+            msg: format!(
+                "Register must be between 0 and 15, but got '{num_src}'. Hint: `'{num_src}' % 16`"
+            ),
+            span: src.1,
+        });
+    }
+
+    // [opcode 8] [src 4] [dest 4]
+    let instruction = RInstruction::try_from(instr).unwrap();
+    let opcode = instruction.opcode() as u16;
+
+    let mut modified_regs = None;
+
+    // Ignore store since it's the 1 R-instruction that doesn't modify a register
+    if instruction != RInstruction::Store {
+        modified_regs = Some(vec![num_dest as u8]);
+    }
+
+    let binary_instruction =
+        (opcode << 8) | (((num_src as u16) & 0xF) << 4) | ((num_dest & 0xF) as u16);
+    let code = MachineCode::new(
+        binary_instruction,
+        format!("r-instr: {} ${} ${}", instr, num_dest, num_src),
+    );
+    Ok(ActionResult {
+        modified_regs,
+        variables: None,
+        instructions: Some(vec![code]),
+    })
+}
+
+fn eval_action_sinstr<'src, 'a>(
+    instr: &'a str,
+    src: &'a Spanned<NumExpr<'src>>,
+    ctx: &'a ActionContext<'src>,
+) -> Result<ActionResult<'src>, Error> {
+    let num_src = eval_num_expr(src, &ctx.variables, &ctx.fields)?.num(src.1)?;
+
+    if !(0..=15).contains(&num_src) {
+        return Err(Error {
+            msg: format!(
+                "Register must be between 0 and 15, but got '{num_src}'. Hint: `'{num_src}' % 16`"
+            ),
+            span: src.1,
+        });
+    }
+
+    // [opcode 12] [dest 4]
+    let instruction = SInstruction::try_from(instr).unwrap();
+    let opcode = instruction.opcode();
+
+    let binary_instruction = (opcode << 4) | ((num_src & 0xF) as u16);
+    let code = MachineCode::new(
+        binary_instruction,
+        format!("s-instr: {} ${}", instr, num_src),
+    );
+
+    Ok(ActionResult {
+        modified_regs: None,
+        variables: None,
+        instructions: Some(vec![code]),
+    })
+}
+
+fn eval_action_iinstr<'src, 'a>(
+    instr: &'a str,
+    dest: &'a Spanned<NumExpr<'src>>,
+    imm: &'a Spanned<NumExpr<'src>>,
+    ctx: &'a ActionContext<'src>,
+) -> Result<ActionResult<'src>, Error> {
+    let num_dest = eval_num_expr(dest, &ctx.variables, &ctx.fields)?.num(dest.1)?;
+    let num_imm = eval_num_expr(imm, &ctx.variables, &ctx.fields)?.num(imm.1)?;
+
+    // [opcode 4] [imm 8] [dest]
+    if !(0..=15).contains(&num_dest) {
+        return Err(Error {
+            msg: format!(
+                "Register must be between 0 and 15, but got '{num_dest}'. Hint: `'{num_dest}' % 16`"
+            ),
+            span: dest.1,
+        });
+    }
+
+    if !(-2i64.pow(7)..=(2i64.pow(8) - 1)).contains(&num_imm) {
+        return Err(Error {
+            msg: format!(
+                "Immediate must be between -2^7 and (2^8 - 1), but got '{num_imm}'. Try using modulo."
+            ),
+            span: imm.1,
+        });
+    }
+
+    let instruction = IInstruction::try_from(instr).unwrap();
+    let opcode = instruction.opcode() as u16;
+
+    let modified_regs = Some(vec![num_dest as u8]);
+
+    let binary_instruction =
+        (opcode << 12) | (((num_imm as u16) & 0xFF) << 4) | ((num_dest as u16) & 0xF);
+    let code = MachineCode::new(
+        binary_instruction,
+        format!("i-instr: {} ${} 0x{:x}", instr, num_dest, num_imm),
+    );
+    Ok(ActionResult {
+        modified_regs,
+        variables: None,
+        instructions: Some(vec![code]),
+    })
+}
+
 fn eval_action<'src, 'a>(
     action: &'a Spanned<Action<'src>>,
     ctx: &'a ActionContext<'src>,
@@ -450,157 +613,15 @@ fn eval_action<'src, 'a>(
     match &action.0 {
         Action::Error => unreachable!(),
         Action::Function { name, args } => Ok(eval_action_function(name, action.1, args, ctx)?),
-        Action::Inline {
-            name,
-            args,
-            outs: out,
-        } => Ok(eval_action_inline(name, action.1, args, out, ctx)?),
+        Action::Inline { name, args, out } => eval_action_inline(name, action.1, args, out, ctx),
+        Action::NInstr { instr } => eval_action_ninstr(instr),
+        Action::RInstr { instr, dest, src } => eval_action_rinstr(instr, dest, src, ctx),
+        Action::SInstr { instr, src } => eval_action_sinstr(instr, src, ctx),
+        Action::IInstr { instr, dest, imm } => eval_action_iinstr(instr, dest, imm, ctx),
         Action::Let {
             variable,
             expression,
-        } => {
-            if ctx.fields.table.symbols.contains_key(variable.0) {
-                return Err(Error {
-                    span: variable.1,
-                    msg: format!(
-                        "Variable '{}' cannot shadow a top-level variable",
-                        variable.0
-                    ),
-                });
-            }
-            let evalled = eval_num_expr(expression, &ctx.variables, &ctx.fields)?;
-            let mut vars = HashMap::new();
-            vars.insert(variable.0, evalled);
-            Ok(ActionResult {
-                variables: Some(vars),
-                modified_regs: None,
-                instructions: None,
-            })
-        }
-        Action::NInstr { instr } => {
-            let instruction = NInstruction::try_from(*instr).unwrap();
-            let opcode = instruction.opcode();
-            // Instruction is just the opcode
-            let code = MachineCode::new(opcode, format!("n-instr: {}", instr));
-            Ok(ActionResult {
-                modified_regs: None,
-                variables: None,
-                instructions: Some(vec![code]),
-            })
-        }
-        Action::RInstr { instr, dest, src } => {
-            let num_dest = eval_num_expr(dest, &ctx.variables, &ctx.fields)?.num(dest.1)?;
-            let num_src = eval_num_expr(src, &ctx.variables, &ctx.fields)?.num(src.1)?;
-
-            if !(0..=15).contains(&num_dest) {
-                return Err(Error {
-                    msg: format!(
-                        "Register must be between 0 and 15, but got '{num_dest}'. Hint: `'{num_dest}' % 16`"
-                    ),
-                    span: dest.1,
-                });
-            }
-
-            if !(0..=15).contains(&num_src) {
-                return Err(Error {
-                    msg: format!(
-                        "Register must be between 0 and 15, but got '{num_src}'. Hint: `'{num_src}' % 16`"
-                    ),
-                    span: src.1,
-                });
-            }
-
-            // [opcode 8] [src 4] [dest 4]
-            let instruction = RInstruction::try_from(*instr).unwrap();
-            let opcode = instruction.opcode() as u16;
-
-            let mut modified_regs = None;
-
-            // Ignore store since it's the 1 R-instruction that doesn't modify a register
-            if instruction != RInstruction::Store {
-                modified_regs = Some(vec![num_dest as u8]);
-            }
-
-            let binary_instruction =
-                (opcode << 8) | (((num_src as u16) & 0xF) << 4) | ((num_dest & 0xF) as u16);
-            let code = MachineCode::new(
-                binary_instruction,
-                format!("r-instr: {} ${} ${}", instr, num_dest, num_src),
-            );
-            Ok(ActionResult {
-                modified_regs,
-                variables: None,
-                instructions: Some(vec![code]),
-            })
-        }
-        Action::SInstr { instr, src } => {
-            let num_src = eval_num_expr(src, &ctx.variables, &ctx.fields)?.num(src.1)?;
-
-            if !(0..=15).contains(&num_src) {
-                return Err(Error {
-                    msg: format!(
-                        "Register must be between 0 and 15, but got '{num_src}'. Hint: `'{num_src}' % 16`"
-                    ),
-                    span: src.1,
-                });
-            }
-
-            // [opcode 12] [dest 4]
-            let instruction = SInstruction::try_from(*instr).unwrap();
-            let opcode = instruction.opcode();
-
-            let binary_instruction = (opcode << 4) | ((num_src & 0xF) as u16);
-            let code = MachineCode::new(
-                binary_instruction,
-                format!("s-instr: {} ${}", instr, num_src),
-            );
-
-            Ok(ActionResult {
-                modified_regs: None,
-                variables: None,
-                instructions: Some(vec![code]),
-            })
-        }
-        Action::IInstr { instr, dest, imm } => {
-            let num_dest = eval_num_expr(dest, &ctx.variables, &ctx.fields)?.num(dest.1)?;
-            let num_imm = eval_num_expr(imm, &ctx.variables, &ctx.fields)?.num(imm.1)?;
-
-            // [opcode 4] [imm 8] [dest]
-            if !(0..=15).contains(&num_dest) {
-                return Err(Error {
-                    msg: format!(
-                        "Register must be between 0 and 15, but got '{num_dest}'. Hint: `'{num_dest}' % 16`"
-                    ),
-                    span: dest.1,
-                });
-            }
-
-            if !(-2i64.pow(7)..=(2i64.pow(8) - 1)).contains(&num_imm) {
-                return Err(Error {
-                    msg: format!(
-                        "Immediate must be between -2^7 and (2^8 - 1), but got '{num_imm}'. Try using modulo."
-                    ),
-                    span: imm.1,
-                });
-            }
-
-            let instruction = IInstruction::try_from(*instr).unwrap();
-            let opcode = instruction.opcode() as u16;
-
-            let modified_regs = Some(vec![num_dest as u8]);
-
-            let binary_instruction =
-                (opcode << 12) | (((num_imm as u16) & 0xFF) << 4) | ((num_dest as u16) & 0xF);
-            let code = MachineCode::new(
-                binary_instruction,
-                format!("i-instr: {} ${} 0x{:x}", instr, num_dest, num_imm),
-            );
-            Ok(ActionResult {
-                modified_regs,
-                variables: None,
-                instructions: Some(vec![code]),
-            })
-        }
+        } => eval_action_let(variable, expression, ctx),
     }
 }
 

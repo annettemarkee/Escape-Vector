@@ -91,7 +91,7 @@ pub(super) enum Action<'src> {
     Inline {
         name: Spanned<&'src str>,
         args: Vec<ArgumentExpr<'src>>,
-        outs: Vec<ArgumentExpr<'src>>,
+        out: Vec<ArgumentExpr<'src>>,
     },
     Function {
         name: Spanned<&'src str>,
@@ -399,7 +399,7 @@ where
         .map(|(outs, (name, args))| Action::Inline {
             name,
             args,
-            outs: outs.unwrap_or(Vec::new()),
+            out: outs.unwrap_or(Vec::new()),
         })
         .boxed();
 
