@@ -2,7 +2,7 @@ use crate::asm::{
     Error, Span, Spanned,
     eval::{
         EvalFields, EvalType,
-        action::{ActionContext, ActionResult, eval_action_inline, eval_block, helper_eval_inline},
+        action::{ActionContext, ActionResult, eval_action_inline, eval_block},
     },
     parser::{Action, ArgumentExpr, BooleanOp, NumExpr, Value},
 };
@@ -30,6 +30,106 @@ fn get_compiler_function(argument_pair: &ArgumentPair, op: &BooleanOp) -> &'stat
     }
 }
 
+pub fn eval_action_while<'src, 'a>(
+    lhs: &'a ArgumentExpr<'src>,
+    rhs: &'a ArgumentExpr<'src>,
+    op: BooleanOp,
+    span: Span,
+    actions: &'a [Spanned<Action<'src>>],
+    ctx: &'a ActionContext<'src>,
+) -> Result<ActionResult<'src>, Error> {
+    // We need to swap, since we only want to jump away when we're not meeting the condition
+    let op = BooleanOp::invert(&op);
+
+    let (pair, lhs, op, rhs) = match (lhs, rhs) {
+        (ArgumentExpr::Reg(_), ArgumentExpr::Reg(_)) => (ArgumentPair::RegReg, lhs, op, rhs),
+        (ArgumentExpr::Reg(_), ArgumentExpr::Num(_)) => (ArgumentPair::RegImm, lhs, op, rhs),
+        (ArgumentExpr::Num(_), ArgumentExpr::Reg(_)) => {
+            let (n_lhs, n_op, n_rhs) = BooleanOp::swap(lhs, &op, rhs);
+            (ArgumentPair::RegImm, n_lhs, n_op, n_rhs)
+        }
+        (ArgumentExpr::Num(_), ArgumentExpr::Num(_)) => {
+            return Err(Error {
+                span,
+                msg: "Can't compare two immediates together in a runtime if. Try prefixing the if statement with a # if this is intended.".to_string()
+            })
+        }
+    };
+
+    if !ctx.fields.inline_functions.contains_key("__jump_addr") {
+        return Err(Error {
+            span,
+            msg: "If conditionals require the inline function '__jump_addr(addr)' to be declared."
+                .to_string(),
+        });
+    }
+
+    let function = get_compiler_function(&pair, &op);
+    if !ctx.fields.inline_functions.contains_key(function) {
+        match pair {
+            ArgumentPair::RegReg => {
+                return Err(Error {
+                    span,
+                    msg: format!(
+                        "This operator requires the inline function '{function}($lhs, $rhs, address)' to be declared."
+                    ),
+                });
+            }
+            ArgumentPair::RegImm => {
+                return Err(Error {
+                    span,
+                    msg: format!(
+                        "This operator requires the inline function '{function}($lhs, rhs_imm, address)' to be declared."
+                    ),
+                });
+            }
+        }
+    }
+
+    let condition_size = eval_action_inline(
+        &(function, span),
+        span,
+        &[
+            lhs.clone(),
+            rhs.clone(),
+            ArgumentExpr::Num((NumExpr::Value(Value::memory(0)), span)),
+        ],
+        &[],
+        ctx,
+    )?
+    .code_len();
+
+    let new_ctx = ActionContext {
+        fields: ctx.fields.clone(),
+        current_address: ctx.current_address + condition_size,
+        variables: ctx.variables.clone(),
+    };
+
+    let mut results = eval_block(actions, &new_ctx, None)?;
+
+    let mut condition = eval_action_inline(
+        &(function, span),
+        span,
+        &[
+            lhs.clone(),
+            rhs.clone(),
+            ArgumentExpr::Num((
+                NumExpr::Value(Value::memory((condition_size + results.code_len()) as i64)),
+                span,
+            )),
+        ],
+        &[],
+        ctx,
+    )?;
+
+    condition.variables.take();
+    results.variables.take();
+
+    condition.merge(results);
+
+    Ok(condition)
+}
+
 pub fn eval_action_runtime_if<'src, 'a>(
     lhs: &'a ArgumentExpr<'src>,
     rhs: &'a ArgumentExpr<'src>,
@@ -39,7 +139,7 @@ pub fn eval_action_runtime_if<'src, 'a>(
     else_actions: &'a [Spanned<Action<'src>>],
     ctx: &'a ActionContext<'src>,
 ) -> Result<ActionResult<'src>, Error> {
-    // We need to swap, since we want to run the "false" condition first
+    // We need to swap, since we only want to jump away when we're not meeting the condition
     let op = BooleanOp::invert(&op);
 
     let (pair, lhs, op, rhs) = match (lhs, rhs) {
