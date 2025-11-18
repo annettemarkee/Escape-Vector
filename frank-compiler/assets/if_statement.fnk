@@ -49,20 +49,36 @@ fn test() {
     add $4 $0;
 }
 
+inline call_test() {
+    @test();
+    subi $4 1;
+}
+
 fn main() {
     #init();
-    set $4 = #move8(5);
-    if $4 == 5 {
-        add $0 $4;
+    loop {
+        set $4 = #move8(5);
+        if $4 == 5 {
+            add $0 $4;
+        };
+        addi $1 2;
+        if $0 != 4 {
+            sub $0 $4;
+            addi $4 1;
+        } else {
+            addi $0 14;
+            #call_test();
+        };
     };
-    addi $1 2;
-    if $0 != 4 {
-        sub $0 $4;
-        addi $4 1;
+    let var = 5;
+    #if var >= 10 {
+        nop;
+        nop;
+        nop;
     } else {
-        addi $0 14;
-        @test();
-        subi $4 1;
+        addi $0 5;
+        addi $1 5;
+        addi $2 5;
     };
     halt;
 }

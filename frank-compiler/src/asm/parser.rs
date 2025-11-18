@@ -104,6 +104,23 @@ pub(super) enum Action<'src> {
         true_body: Vec<Spanned<Action<'src>>>,
         else_body: Vec<Spanned<Action<'src>>>,
     },
+    CompileIf {
+        lhs: Spanned<NumExpr<'src>>,
+        rhs: Spanned<NumExpr<'src>>,
+        op: BooleanOp,
+        true_body: Vec<Spanned<Action<'src>>>,
+        else_body: Vec<Spanned<Action<'src>>>,
+    },
+    While {
+        lhs: ArgumentExpr<'src>,
+        rhs: ArgumentExpr<'src>,
+        op: BooleanOp,
+        actions: Vec<Spanned<Action<'src>>>,
+    },
+    Loop {
+        actions: Vec<Spanned<Action<'src>>>,
+        span: Span,
+    },
     Error,
 }
 
@@ -193,6 +210,17 @@ impl BooleanOp {
             BooleanOp::GreaterThanEquals => BooleanOp::LessThan,
             BooleanOp::GreaterThan => BooleanOp::LessThanEquals,
             BooleanOp::LessThanEquals => BooleanOp::GreaterThan,
+        }
+    }
+
+    pub fn eval(&self, lhs: i64, rhs: i64) -> bool {
+        match self {
+            BooleanOp::Equals => lhs == rhs,
+            BooleanOp::NotEquals => lhs != rhs,
+            BooleanOp::LessThan => lhs < rhs,
+            BooleanOp::GreaterThan => lhs > rhs,
+            BooleanOp::LessThanEquals => lhs <= rhs,
+            BooleanOp::GreaterThanEquals => lhs >= rhs,
         }
     }
 }
@@ -360,8 +388,11 @@ where
     recursive(|action_p| {
         let ident = select! { Token::Ident(ident) => ident };
 
-        let expr = single_val_parser()
-            .or(num_expr_parser().delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
+        let num_expr = num_expr_parser();
+
+        let expr = single_val_parser().or(num_expr
+            .clone()
+            .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))));
 
         let rtype = select! { Token::Instr(InstrType::R, x) => x }
             .then_ignore(just(Token::Ctrl("$")))
@@ -388,7 +419,7 @@ where
 
         let stype = select! { Token::Instr(InstrType::S, x) => x }
             .then_ignore(just(Token::Ctrl("$")))
-            .then(expr)
+            .then(expr.clone())
             .map(|(s, v1)| Action::SInstr { instr: s, src: v1 });
 
         let ntype = select! { Token::Instr(InstrType::N, x) => Action::NInstr{ instr: x } };
@@ -397,7 +428,7 @@ where
             .ignore_then(ident)
             .map_with(|s, e| (s, e.span()))
             .then_ignore(just(Token::Op("=")))
-            .then(num_expr_parser())
+            .then(num_expr.clone())
             .map(|(s, e)| Action::Let {
                 variable: s,
                 expression: e,
@@ -406,7 +437,7 @@ where
 
         let arg = just(Token::Ctrl("$"))
             .or_not()
-            .then(num_expr_parser())
+            .then(num_expr.clone())
             .map(|(r, n)| {
                 if r.is_some() {
                     ArgumentExpr::Reg(n)
@@ -459,13 +490,17 @@ where
         let bool_op = choice((
             just(Token::Op("==")).to(BooleanOp::Equals),
             just(Token::Op("!=")).to(BooleanOp::NotEquals),
+            just(Token::Op("<")).to(BooleanOp::LessThan),
+            just(Token::Op(">")).to(BooleanOp::GreaterThan),
+            just(Token::Op("<=")).to(BooleanOp::LessThanEquals),
+            just(Token::Op(">=")).to(BooleanOp::GreaterThanEquals),
         ))
         .boxed();
 
         let if_statement = just(Token::If)
             .ignore_then(arg.clone())
-            .then(bool_op)
-            .then(arg)
+            .then(bool_op.clone())
+            .then(arg.clone())
             .then(
                 action_p
                     .clone()
@@ -474,7 +509,9 @@ where
             .then(
                 just(Token::Else)
                     .ignore_then(
-                        action_p.delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))),
+                        action_p
+                            .clone()
+                            .delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))),
                     )
                     .or_not(),
             )
@@ -489,6 +526,63 @@ where
             )
             .boxed();
 
+        let compile_if_statement = just(Token::Ctrl("#"))
+            .ignore_then(just(Token::If))
+            .ignore_then(expr.clone())
+            .then(bool_op.clone())
+            .then(expr.clone())
+            .then(
+                action_p
+                    .clone()
+                    .delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))),
+            )
+            .then(
+                just(Token::Else)
+                    .ignore_then(
+                        action_p
+                            .clone()
+                            .delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))),
+                    )
+                    .or_not(),
+            )
+            .map(
+                |((((lhs, op), rhs), actions), else_actions)| Action::CompileIf {
+                    lhs,
+                    op,
+                    rhs,
+                    true_body: actions,
+                    else_body: else_actions.unwrap_or_default(),
+                },
+            )
+            .boxed();
+
+        let while_statement = just(Token::While)
+            .ignore_then(arg.clone())
+            .then(bool_op)
+            .then(arg)
+            .then(
+                action_p
+                    .clone()
+                    .delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))),
+            )
+            .map(|(((lhs, op), rhs), actions)| Action::While {
+                lhs,
+                op,
+                rhs,
+                actions,
+            })
+            .boxed();
+
+        let loop_statement = just(Token::Loop)
+            .map_with(|_, e| e.span())
+            .then(
+                action_p
+                    .clone()
+                    .delimited_by(just(Token::Ctrl("{")), just(Token::Ctrl("}"))),
+            )
+            .map(|(span, actions)| Action::Loop { actions, span })
+            .boxed();
+
         let action = choice((
             rtype,
             itype,
@@ -498,6 +592,9 @@ where
             inline_function,
             normal_function,
             if_statement,
+            compile_if_statement,
+            while_statement,
+            loop_statement,
         ))
         .boxed();
 

@@ -3,8 +3,9 @@ use crate::asm::{
     eval::{
         EvalFields, EvalType,
         action::{ActionContext, ActionResult, eval_action_inline, eval_block},
+        eval_num_expr,
     },
-    parser::{Action, ArgumentExpr, BooleanOp, NumExpr, Value},
+    parser::{Action, ArgumentExpr, BooleanOp, NumExpr, Value, ValueDepends},
 };
 
 #[derive(Debug, Clone, Copy)]
@@ -28,6 +29,91 @@ fn get_compiler_function(argument_pair: &ArgumentPair, op: &BooleanOp) -> &'stat
         (BooleanOp::GreaterThanEquals, ArgumentPair::RegReg) => "__bgte",
         (BooleanOp::GreaterThanEquals, ArgumentPair::RegImm) => "__bgte_i",
     }
+}
+
+pub fn eval_action_compile_if<'src, 'a>(
+    lhs: &'a Spanned<NumExpr<'src>>,
+    rhs: &'a Spanned<NumExpr<'src>>,
+    op: BooleanOp,
+    true_actions: &'a [Spanned<Action<'src>>],
+    else_actions: &'a [Spanned<Action<'src>>],
+    ctx: &'a ActionContext<'src>,
+) -> Result<ActionResult<'src>, Error> {
+    let lhs_res = eval_num_expr(lhs, &ctx.variables, &ctx.fields)?;
+    let rhs_res = eval_num_expr(rhs, &ctx.variables, &ctx.fields)?;
+    if lhs_res.depends == ValueDepends::Memory {
+        return Err(Error {
+            span: lhs.1,
+            msg: "Compile-time value cannot be used in compile-time 'if' expression.".to_string(),
+        });
+    }
+    if rhs_res.depends == ValueDepends::Memory {
+        return Err(Error {
+            span: lhs.1,
+            msg: "Compile-time value cannot be used in compile-time 'if' expression.".to_string(),
+        });
+    }
+    let lhs_num = lhs_res.num(lhs.1)?;
+    let rhs_num = rhs_res.num(rhs.1)?;
+    let condition_res = op.eval(lhs_num, rhs_num);
+
+    if condition_res {
+        if true_actions.is_empty() {
+            // Doesn't expand into anything
+            return Ok(ActionResult::empty());
+        }
+
+        eval_block(true_actions, ctx, None)
+    } else {
+        if else_actions.is_empty() {
+            // Doesn't expand into anything
+            return Ok(ActionResult::empty());
+        }
+
+        eval_block(else_actions, ctx, None)
+    }
+}
+
+pub fn eval_action_loop<'src, 'a>(
+    span: Span,
+    actions: &'a [Spanned<Action<'src>>],
+    ctx: &'a ActionContext<'src>,
+) -> Result<ActionResult<'src>, Error> {
+    if !ctx.fields.inline_functions.contains_key("__jump_addr") {
+        return Err(Error {
+            span,
+            msg: "If conditionals require the inline function '__jump_addr(addr)' to be declared."
+                .to_string(),
+        });
+    }
+
+    let mut results = eval_block(actions, ctx, None)?;
+
+    let new_ctx = ActionContext {
+        fields: ctx.fields.clone(),
+        current_address: ctx.current_address + results.code_len(),
+        variables: ctx.variables.clone(),
+    };
+
+    let mut jump_back = eval_action_inline(
+        &("__jump_addr", span),
+        span,
+        &[ArgumentExpr::Num((
+            NumExpr::Value(Value::memory((ctx.current_address) as i64)),
+            span,
+        ))],
+        &[],
+        &new_ctx,
+    )?;
+
+    // Body code
+    // Jump back to top of body code
+    results.variables.take();
+    jump_back.variables.take();
+
+    results.merge(jump_back);
+
+    Ok(results)
 }
 
 pub fn eval_action_while<'src, 'a>(
@@ -99,13 +185,26 @@ pub fn eval_action_while<'src, 'a>(
     )?
     .code_len();
 
-    let new_ctx = ActionContext {
+    let mut new_ctx = ActionContext {
         fields: ctx.fields.clone(),
         current_address: ctx.current_address + condition_size,
         variables: ctx.variables.clone(),
     };
 
     let mut results = eval_block(actions, &new_ctx, None)?;
+
+    new_ctx.current_address = ctx.current_address + condition_size + results.code_len();
+
+    let mut jump_back = eval_action_inline(
+        &("__jump_addr", span),
+        span,
+        &[ArgumentExpr::Num((
+            NumExpr::Value(Value::memory((ctx.current_address) as i64)),
+            span,
+        ))],
+        &[],
+        ctx,
+    )?;
 
     let mut condition = eval_action_inline(
         &(function, span),
@@ -114,7 +213,12 @@ pub fn eval_action_while<'src, 'a>(
             lhs.clone(),
             rhs.clone(),
             ArgumentExpr::Num((
-                NumExpr::Value(Value::memory((condition_size + results.code_len()) as i64)),
+                NumExpr::Value(Value::memory(
+                    (ctx.current_address
+                        + condition_size
+                        + results.code_len()
+                        + jump_back.code_len()) as i64,
+                )),
                 span,
             )),
         ],
@@ -124,8 +228,10 @@ pub fn eval_action_while<'src, 'a>(
 
     condition.variables.take();
     results.variables.take();
+    jump_back.variables.take();
 
     condition.merge(results);
+    condition.merge(jump_back);
 
     Ok(condition)
 }
