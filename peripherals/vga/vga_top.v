@@ -1,0 +1,72 @@
+/*
+Top-level module for VGA display
+*/
+module vga_top (
+    // Input: FPGA
+    input CLOCK, RESET,
+    input [3:0] BUTTON,
+    // Input: Memory
+    input [7:0] PIXELDATA,
+    // Output: VGA Display
+    output HSYNC, VSYNC,
+    output reg [7:0] RGB
+);
+
+    // -- -- Clock Adapter
+    // 50MHz board-clock adapted to 148.50MHz pixel-clock
+    wire clock_px;
+    // PLL lock status: HI when clock is stable
+    wire pll_lock;
+
+    vga_pixel_clock_adapter pixel_clock_adapter (
+        .refclk(CLOCK),
+        .rst(RESET),
+        .outclk_0(clock_px),
+        .locked(pll_lock)
+    );
+
+    // PLL lock keeps reset active until clock is stable
+    wire reset_px = RESET | ~pll_lock;
+
+    // -- -- Timing Module
+    wire isDrawing;
+    wire [9:0] hCount, vCount;
+
+    vga_timing timing (
+        .clock(clock_px),
+        .reset(reset_px),
+        .hSync(HSYNC),
+        .vSync(VSYNC),
+        .isDrawing(isDrawing),
+        .hCount(hCount),
+        .vCount(vCount)
+    );
+
+    // -- -- Driver Module
+    wire slowPulse;
+    wire [9:0] xLocation, yLocation;
+
+    vga_driver driver (
+        .clock(clock_px),
+        .reset(reset_px),
+        .button(BUTTON),
+        .slowPulse(slowPulse),
+        .xLocation(xLocation),
+        .yLocation(yLocation)
+    );
+
+    // -- -- Colors Module
+
+    vga_colors colors (
+        .clock(clock_px),
+        .isDrawing(isDrawing),
+        .hCount(hCount),
+        .vCount(vCount),
+        .slowPulse(slowPulse),
+        .xLocation(xLocation),
+        .yLocation(yLocation),
+        .pixelData(PIXELDATA),
+        .rgb(RGB)
+    );
+
+endmodule
