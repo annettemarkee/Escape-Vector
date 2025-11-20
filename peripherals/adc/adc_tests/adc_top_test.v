@@ -46,7 +46,6 @@ initial begin
     ch_to_measure = 1;
 end
 
-reg [15:0] counter;
 reg [11:0] x_val;
 reg [11:0] y_val;
 reg [11:0] z_val;
@@ -55,27 +54,11 @@ reg [9:0] settle_cnt = 0;
 
 always @(posedge clk_out or negedge RESET_N) begin
     if (!RESET_N) begin
-        counter <= 0;
         measure_start <= 0;
         x_val <= 0;
         y_val <= 0;
     end else begin
-        if (counter == PERIOD-1) begin
-            counter <= 0;
-            measure_start <= 1'b1;        // pulse to start conversion
-            if (ch_to_measure == 0) begin
-                ch_to_measure <= 1;
-            end else if (ch_to_measure == 1) begin
-                ch_to_measure <= 2;
-            end else begin
-                ch_to_measure <= 0;
-            end
-            measure_ch <= ch_to_measure;
-        end
-        else begin
-            counter <= counter + 1;
-            measure_start <= 1'b0;
-        end
+        measure_start <= 1'b0;
 
         // capture data when conversion done
         if (measurment_done) begin
@@ -86,17 +69,17 @@ always @(posedge clk_out or negedge RESET_N) begin
             end else begin
                 z_val <= measured_data;
             end
+            measure_start <= 1'b1;        // pulse to start conversion
+            if (ch_to_measure == 0) begin
+                ch_to_measure <= 1;
+            end else if (ch_to_measure == 1) begin
+                ch_to_measure <= 2;
+            end else begin
+                ch_to_measure <= 0;
+            end
+            measure_ch <= ch_to_measure;
 
-            // settle_cnt <= 1000;   // wait ~400 clk_out cycles before switching for ADC to next channel
         end
-
-        // // wait and then toggle channel
-        // if (settle_cnt > 0)
-        //     settle_cnt <= settle_cnt - 1;
-        // else
-        //     measure_ch <= ~measure_ch;
-
-        // measure_ch <= ~measure_ch;    // toggle for next conversion
     end
 end
 
