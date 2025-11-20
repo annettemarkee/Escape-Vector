@@ -84,12 +84,12 @@ module adc_top (
             if (!go && !done) begin
                 go <= 1; // start conversion
             end else if (done) begin
-                pot1 <= reading3;
+                pot0 <= reading0;
                 go <= 0;
-                //chan <= 3'b001; // switch to channel 1
-            end
+                //chan <= 3'b011; // switch to channel 3
+            end 
+        end
     end
-end
 
 
     // Quick debug: display high bits of X on LEDs
