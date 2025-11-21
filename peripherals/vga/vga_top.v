@@ -8,15 +8,15 @@ module vga_top (
     // Input: Memory
     // TODO: input [7:0] PIXELDATA,
     // Output: VGA Display
-    output HSYNC, VSYNC,
-    output reg [7:0] RGB
+    output HSYNC, VSYNC, pll_lock, // temp
+    output [7:0] RED, GREEN, BLUE
 );
 
     // -- -- Clock Adapter
     // 50MHz board-clock adapted to 148.50MHz pixel-clock
     wire clock_px;
     // PLL lock status: HI when clock is stable
-    wire pll_lock;
+    //wire pll_lock;
 
     vga_pixel_clock_adapter pixel_clock_adapter (
         .refclk(CLOCK),
@@ -35,8 +35,8 @@ module vga_top (
     vga_timing timing (
         .pixelClock(clock_px),
         .reset(reset_px),
-        .hSync(HSYNC),
-        .vSync(VSYNC),
+        .HSYNC(HSYNC),
+        .VSYNC(VSYNC),
         .isDrawing(isDrawing),
         .hCount(hCount),
         .vCount(vCount)
@@ -66,7 +66,9 @@ module vga_top (
         //.xLocation(xLocation),
         //.yLocation(yLocation),
         //.pixelData(PIXELDATA),
-        .rgb(RGB)
+        .RED(RED),
+        .GREEN(GREEN),
+        .BLUE(BLUE)
     );
 
 endmodule

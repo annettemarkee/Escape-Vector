@@ -15,8 +15,10 @@ module vga_colors (
     input [7:0] pixelData,
     */
     // Output to VGA_DISPLAY
-    output reg [7:0] rgb
+    output reg [7:0] RED, GREEN, BLUE // TODO: these don't have to be regs if we assign colors outside always
 );
+    // TODO: remove this temp 8-bit color register
+    reg [7:0] rgb;
 
     always @(posedge pixelClock) begin
         if (isDrawing) begin
@@ -24,13 +26,24 @@ module vga_colors (
             // Draw what should be there
 
             // For now, super simple module. Just draw red at a given spot.
-            if (hCount < 100 || vCount < 100 || hCount > 1820 || vCount > 980) begin
+            if (hCount < 400 || vCount < 400 || hCount > 1400 || vCount > 600) begin
+                // Convert 7:0 pixel data to 24-bit
                 rgb <= 8'b00000000;
             end else begin
                 rgb <= 8'b11111111;
             end
         end
         else rgb <= 8'b00000000; // No RGB when not drawing
-    end
 
+        // TODO: adapt this temp color converter to a proper module
+        if (rgb <= 8'b11111111) begin
+            RED <= 8'b11111111;
+            GREEN <= 8'b00000000;
+            BLUE <= 8'b00000000;
+        end else begin
+            RED <= 8'b00000000;
+            GREEN <= 8'b00000000;
+            BLUE <= 8'b00000000;
+        end
+    end
 endmodule

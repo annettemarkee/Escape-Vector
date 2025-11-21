@@ -5,7 +5,7 @@ module vga_timing (
     // Inputs from FPGA
     input wire pixelClock, reset,
     // Outputs to VGA_DISPLAY
-    output reg hSync, vSync,
+    output reg HSYNC, VSYNC,
     // Outputs to vga_colors
     output wire isDrawing,
     output reg [10:0] hCount, vCount
@@ -64,14 +64,14 @@ module vga_timing (
             hState          <= H0_lineStart;
             hCount          <= 0;
             hBlank          <= 0;
-            hSync           <= HI;
+            HSYNC           <= HI;
             lineComplete    <= LO;
 
             // Vertical reset
             vState          <= V0_frameStart;
             vCount          <= 0;
             vBlank          <= 0;
-            vSync           <= HI;
+            VSYNC           <= HI;
         end
         else begin
             case (hState)
@@ -83,7 +83,7 @@ module vga_timing (
                     hState <= H1_draw;
                     // Actions
                     lineComplete <= LO;
-                    hSync <= HI;
+                    HSYNC <= HI;
                 end
 
                 H1_draw: begin
@@ -97,10 +97,10 @@ module vga_timing (
                         hCount <= hCount;
                     end
 
-                    hBlank <= 0;
+                    hBlank <= hBlank;
                     // Actions
                     lineComplete <= LO;
-                    hSync <= HI;
+                    HSYNC <= HI;
                 end
 
                 H2_front: begin
@@ -117,7 +117,7 @@ module vga_timing (
                     hCount <= hCount;
                     // Actions
                     lineComplete <= LO;
-                    hSync <= HI;
+                    HSYNC <= HI;
                 end
 
                 H3_sync: begin
@@ -134,7 +134,7 @@ module vga_timing (
                     hCount <= hCount;
                     // Actions
                     lineComplete <= LO;
-                    hSync <= LO;    // ON
+                    HSYNC <= LO;    // ON
                 end
 
                 H4_back: begin
@@ -149,8 +149,8 @@ module vga_timing (
                         lineComplete <= HI;
                     end
 
-                    hCount <= 0;
-                    hSync <= HI;
+                    hCount <= hCount;
+                    HSYNC <= HI;
                 end
 
                 default: begin
@@ -161,7 +161,7 @@ module vga_timing (
                     hState <= H1_draw;
                     // Actions
                     lineComplete <= LO;
-                    hSync <= HI;
+                    HSYNC <= HI;
                 end
             endcase
 
@@ -174,7 +174,7 @@ module vga_timing (
                         // State
                         vState <= V1_draw;
                         // Actions
-                        vSync <= HI;
+                        VSYNC <= HI;
                     end
 
                     V1_draw: begin
@@ -188,9 +188,9 @@ module vga_timing (
                             vCount <= vCount;
                         end
 
-                        vBlank <= 0;
+                        vBlank <= vBlank;
                         // Actions
-                        vSync <= HI;
+                        VSYNC <= HI;
                     end
 
                     V2_front: begin
@@ -206,7 +206,7 @@ module vga_timing (
 
                         vCount <= vCount;
                         // Actions
-                        vSync <= HI;
+                        VSYNC <= HI;
                     end
 
                     V3_sync: begin
@@ -222,7 +222,7 @@ module vga_timing (
 
                         vCount <= vCount;
                         // Actions
-                        vSync <= LO;    // ON
+                        VSYNC <= LO;    // ON
                     end
 
                     V4_back: begin
@@ -236,8 +236,8 @@ module vga_timing (
                             vBlank <= 0;
                         end
 
-                        vCount <= 0;
-                        vSync <= HI;
+                        vCount <= vCount;
+                        VSYNC <= HI;
                     end
 
                     default: begin
@@ -247,7 +247,7 @@ module vga_timing (
                         // State
                         vState <= V1_draw;
                         // Actions
-                        vSync <= HI;
+                        VSYNC <= HI;
                     end
                 endcase
             end
