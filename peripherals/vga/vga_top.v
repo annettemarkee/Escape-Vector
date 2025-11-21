@@ -33,7 +33,7 @@ module vga_top (
     wire [9:0] hCount, vCount;
 
     vga_timing timing (
-        .clock(clock_px),
+        .pixelClock(clock_px),
         .reset(reset_px),
         .hSync(HSYNC),
         .vSync(VSYNC),
@@ -47,7 +47,7 @@ module vga_top (
     wire [9:0] xLocation, yLocation;
 
     vga_driver driver (
-        .clock(clock_px),
+        .pixelClock(clock_px),
         .reset(reset_px),
         .button(BUTTON),
         .slowPulse(slowPulse),
@@ -58,7 +58,7 @@ module vga_top (
     // -- -- Colors Module
 
     vga_colors colors (
-        .clock(clock_px),
+        .pixelClock(clock_px),
         .isDrawing(isDrawing),
         .hCount(hCount),
         .vCount(vCount),

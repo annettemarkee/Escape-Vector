@@ -3,7 +3,7 @@ Generates color signals (RGB per-pixel)
 */
 module vga_colors (
     // Input from FPGA
-    input clock,
+    input pixelClock,
     // Inputs from vga_timing
     input isDrawing,
     input [9:0] hCount, vCount,

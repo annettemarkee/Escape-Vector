@@ -3,280 +3,255 @@ Generates timing signals (horizontal and vertical sync)
 */
 module vga_timing (
     // Inputs from FPGA
-    input wire clock, reset,
+    input wire pixelClock, reset,
     // Outputs to VGA_DISPLAY
-    output wire hSync, vSync,
+    output reg hSync, vSync,
     // Outputs to vga_colors
     output wire isDrawing,
-    output wire [9:0] hCount, vCount
+    output reg [10:0] hCount, vCount
 );
 
-    // -- -- System Parameters
+    // Local Variables
+    reg lineComplete;
+    reg [2:0] hState, vState;
+    assign isDrawing = (hState == H1_draw) && (vState == V1_draw);
+
+    reg [7:0] hBlank; // Horizontal blanking is 0-279, needs 8 bits to fit
+    reg [5:0] vBlank; // Vertical blanking is 0-44, needs 6 bits to fit
+
+    // Infinite parameters ahead
     localparam HI = 1;
     localparam LO = 0;
 
     // -- -- State Parameters
-    reg [2:0] state;
-    localparam [2:0] S0_frameStart          = 3'b000;
-    localparam [2:0] S1_first_hBackPorch    = 3'b001;
-    localparam [2:0] S2_first_vBackPorch    = 3'b010;
-    localparam [2:0] S3_DRAW        = 3'b011;
-    localparam [2:0] S6_hBackPorch = 3'b100;
-    localparam [2:0] S5_FRAME_END   = 3'b101;
-    localparam [2:0] S6 = 3'b110;
-    localparam [2:0] S7 = 3'b111;
+    // Horizontal States
+    localparam [2:0] H0_lineStart   = 3'b000;
+    localparam [2:0] H1_draw        = 3'b001;
+    localparam [2:0] H2_front       = 3'b010;
+    localparam [2:0] H3_sync        = 3'b011;
+    localparam [2:0] H4_back        = 3'b100;
+
+    // Vertical States
+    localparam [2:0] V0_frameStart  = 3'b000;
+    localparam [2:0] V1_draw        = 3'b001;
+    localparam [2:0] V2_front       = 3'b010;
+    localparam [2:0] V3_sync        = 3'b011;
+    localparam [2:0] V4_back        = 3'b100;
 
     // -- -- Display Parameters
-    localparam DISPLAY_WIDTH        = 1920;
-    localparam DISPLAY_HEIGHT       = 1080;
+    localparam MONITOR_WIDTH        = 1920;
+    localparam MONITOR_HEIGHT       = 1080;
+
+    localparam DRAW_WIDTH           = MONITOR_WIDTH - 1;
+    localparam DRAW_HEIGHT          = MONITOR_HEIGHT - 1;
 
     // Horizontal
-    localparam HMAX                 = DISPLAY_WIDTH  - 1; // for hCount
-        // Blanking tick counts
-        // TODO: these might be off due to starting at 0
-        localparam hSyncDuration        = 44;
-        localparam hBackPorchDuration   = 148;
-        localparam hFrontPorchDuration  = 88;
-        // Tick thresholds
-            localparam hSyncEnd         = hSyncDuration;
-            localparam hBackPorchEnd    = hSyncEnd + hBackPorchDuration;
-            localparam hFrontPorchEnd   = hBackPorchEnd + hFrontPorchDuration;
-            // Blanking is 0-279, needs 8 bits to fit
-            reg [7:0] hBlank;
-
+    localparam hSyncTime            = 44;
+    localparam hFrontTime           = 88;
+    localparam hBackTime            = 148;
     // Vertical
-    localparam VMAX                 = DISPLAY_HEIGHT - 1;
-        // Blanking tick counts
-        localparam vSyncDuration         = 5;
-        localparam vBackPorchDuration    = 36;
-        localparam vFrontPorchDuration   = 4;
-        // Tick thresholds
-            localparam vSyncEnd          = vSyncDuration;
-            localparam vBackPorchEnd     = vSyncEnd + vBackPorchDuration;
-            localparam vFrontPorchEnd    = vBackPorchEnd + vFrontPorchDuration;
-            // Blanking is 0-44, needs 6 bits to fit
-            reg [5:0] vBlank;
+    localparam vSyncTime            = 5;
+    localparam vFrontTime           = 4;
+    localparam vBackTime            = 36;
 
-    // -- -- State Selection
-    always @(posedge clock) begin
-
+    /*
+     -- -- FSM
+    */
+    always @(posedge pixelClock) begin
         // Reset button draws a new frame
         if(reset) begin
-            state <= S0_frameStart;
+            // Horizontal reset
+            hState          <= H0_lineStart;
+            hCount          <= 0;
+            hBlank          <= 0;
+            hSync           <= HI;
+            lineComplete    <= LO;
+
+            // Vertical reset
+            vState          <= V0_frameStart;
+            vCount          <= 0;
+            vBlank          <= 0;
+            vSync           <= HI;
         end
-
-        case (state)
-
-            // S0
-            // zero all stored values
-            // immediately proceed to S1
-            S0_frameStart: begin
-                state <= S1_first_hBackPorch;
-            end
-
-            // S1
-            // wait for front porches, just in case
-            // hFrontPorch is longer than vFrontPorch
-            S1_first_hFrontPorch: begin
-                if (hBlank < hFrontPorchDuration) begin
-                    state <= S1_first_hBackPorch;
-                end else begin
-                    state <= S2_first_vFrontPorch;
+        else begin
+            case (hState)
+                H0_lineStart: begin
+                    // Counters
+                    hCount <= 0;
+                    hBlank <= 0;
+                    // State
+                    hState <= H1_draw;
+                    // Actions
+                    lineComplete <= LO;
+                    hSync <= HI;
                 end
-            end
 
-            // S2
-            // wait for other front porch
-            S2_first_vFrontPorch: begin
-                if (vBlank < vFrontPorchDuration) begin
-                    state <= S1_first_hBackPorch;
-                end else begin
-                    state <= S3;
+                H1_draw: begin
+                    // Draw until hCount is full
+                    if (hCount < DRAW_WIDTH) begin
+                        hState <= H1_draw;
+                        hCount <= hCount + 1;
+                    end
+                    else begin
+                        hState <= H2_front;
+                        hCount <= hCount;
+                    end
+
+                    hBlank <= 0;
+                    // Actions
+                    lineComplete <= LO;
+                    hSync <= HI;
                 end
-            end
 
-            // S3
-            // Zero everything out again
-            // Pulse both syncs
-            // Get to (0,0)
-            S3_first_sync: begin
-                if (vBlank...)
-            // At the start, pulse to (0,0)
-            // vSync and hSync on, for as long as they both need
+                H2_front: begin
+                    // Wait for front porch
+                    if (hBlank < hFrontTime) begin
+                        hState <= H2_front;
+                        hBlank <= hBlank + 1;
+                    end
+                    else begin
+                        hState <= H3_sync;
+                        hBlank <= 0;
+                    end
 
-
-            // hBackPorch is longer than vBackPorch
-            // S1: release hSync, let hBackPorch start ticking down
-            S1_first_hBackPorch: begin
-                if (vBlank < vSyncEnd) begin
-                    state <= S1_first_hBackPorch;
-                end else begin
-                    state < S2_first_vBackPorch;
+                    hCount <= hCount;
+                    // Actions
+                    lineComplete <= LO;
+                    hSync <= HI;
                 end
-            end
 
-            // S2: release vSync, let vBackPorch and hBackPorch finish
-            S2_first_vBackPorch: begin
-                // maintain state for full vertical back porch duration
-                if (vBlank < vBackPorchEnd) begin
-                    // maintain state for full horiz back porch duration
-                    state <= S2_first_vBackPorch;
-                end else begin
-                    state <= S3_DRAW;
+                H3_sync: begin
+                    // Wait for horizontal sync
+                    if (hBlank < hSyncTime) begin
+                        hState <= H3_sync;
+                        hBlank <= hBlank + 1;
+                    end
+                    else begin
+                        hState <= H4_back;
+                        hBlank <= 0;
+                    end
+
+                    hCount <= hCount;
+                    // Actions
+                    lineComplete <= LO;
+                    hSync <= LO;    // ON
                 end
-            end
 
-            // S3: both porches are finished, we're ready to draw pixel (0,0)
-            S3_draw: begin
-                // maintain state for full hSync pulse duration
-                if (hBlank < hSyncEnd) begin
-                    state <= S3_draw;
-                end else begin
-                    state <= S4_hBackPorch;
+                H4_back: begin
+                    // Wait for back porch
+                    if (hBlank < hBackTime) begin
+                        hState <= H4_back;
+                        hBlank <= hBlank + 1;
+                    end
+                    else begin
+                        hState <= H0_lineStart;
+                        hBlank <= 0;
+                        lineComplete <= HI;
+                    end
+
+                    hCount <= 0;
+                    hSync <= HI;
                 end
-            end
 
-            // S4: draw finished, enter horiz front porch
-            S4_hBackPorch: begin
-                if (hBlank < hBackPorchEnd) begin
-                    // maintain state for full horiz back porch duration
-                    state <= S4_hBackPorch;
-                end else begin
-                    state <= S3_DRAW;
+                default: begin
+                    // Counters
+                    hCount <= 0;
+                    hBlank <= 0;
+                    // State
+                    hState <= H1_draw;
+                    // Actions
+                    lineComplete <= LO;
+                    hSync <= HI;
                 end
+            endcase
+
+            if (lineComplete) begin
+                case (vState)
+                    V0_frameStart: begin
+                        // Counters
+                        vCount <= 0;
+                        vBlank <= 0;
+                        // State
+                        vState <= V1_draw;
+                        // Actions
+                        vSync <= HI;
+                    end
+
+                    V1_draw: begin
+                        // Draw until vCount is full
+                        if (vCount < DRAW_HEIGHT) begin
+                            vState <= V1_draw;
+                            vCount <= vCount + 1;
+                        end
+                        else begin
+                            vState <= V2_front;
+                            vCount <= vCount;
+                        end
+
+                        vBlank <= 0;
+                        // Actions
+                        vSync <= HI;
+                    end
+
+                    V2_front: begin
+                        // Wait for front porch
+                        if (vBlank < vFrontTime) begin
+                            vState <= V2_front;
+                            vBlank <= vBlank + 1;
+                        end
+                        else begin
+                            vState <= V3_sync;
+                            vBlank <= 0;
+                        end
+
+                        vCount <= vCount;
+                        // Actions
+                        vSync <= HI;
+                    end
+
+                    V3_sync: begin
+                        // Wait for vertical sync
+                        if (vBlank < vSyncTime) begin
+                            vState <= V3_sync;
+                            vBlank <= vBlank + 1;
+                        end
+                        else begin
+                            vState <= V4_back;
+                            vBlank <= 0;
+                        end
+
+                        vCount <= vCount;
+                        // Actions
+                        vSync <= LO;    // ON
+                    end
+
+                    V4_back: begin
+                        // Wait for back porch
+                        if (vBlank < vBackTime) begin
+                            vState <= V4_back;
+                            vBlank <= vBlank + 1;
+                        end
+                        else begin
+                            vState <= V0_frameStart;
+                            vBlank <= 0;
+                        end
+
+                        vCount <= 0;
+                        vSync <= HI;
+                    end
+
+                    default: begin
+                        // Counters
+                        vCount <= 0;
+                        vBlank <= 0;
+                        // State
+                        vState <= V1_draw;
+                        // Actions
+                        vSync <= HI;
+                    end
+                endcase
             end
-
-            // S5: new row, decide what to do
-            // if we've still got rows, go to S6
-            // if we're done, go to S0
-            S5_rowEnd: begin
-            end
-
-            // S6: new row, pulse only hSync
-            S5_hSync: begin
-                // TODO: should max be HMAX or DISPLAY_WIDTH?
-                if (hCount < HMAX) begin
-                    // maintain state for full row width
-                    state <= S3_DRAW;
-                end else begin
-                    state <= S6_hBackPorch;
-                end
-            end
-
-            // S6: new row, h back porch
-            S6_hBackPorch: begin
-                if (hBlank < hFrontPorchEnd) begin
-                    // maintain state for full horiz front porch duration
-                    state <= S6_hBackPorch;
-                end else begin
-                    state <= S7_vBackPorch;
-                end
-            end
-
-            // From here, we can return to S3
-            // If all rows are finished, go to S7
-
-            // S7: image finished, enter vertical back porch
-            S7_vBackPorch: begin
-                // if there are more rows below, keep going
-                // TODO: should max be VMAX or DISPLAY_HEIGHT?
-                if (vCount < VMAX) begin
-                    state <= S3_draw;
-                end else begin
-                    state <= S7_vertEnd;
-                end
-            end
-
-            // after this, return to S0
-
-            // At the end of all rows, wait for vert front porch
-            S7_vertEnd: begin
-                if (vCount < vFrontPorchEnd) begin
-                    // maintain state for full vert front porch duration
-                    state <= S7_vertEnd;
-                end else begin
-                    state <= S0_frameStart;
-                end
-            end
-
-            default:            state <= S0_frameStart;
-        endcase
+        end
     end
-
-    // -- -- State Actions
-    always @(state) begin
-
-        case(state)
-            //
-            S0_frameStart: begin
-                hSync       <= HI;  // passively HI
-                vSync       <= HI;  // passively HI
-                isDrawing   <= LO;  // passively LO
-                hCount      <= 0;   // left side
-                vCount      <= 0;   // top side
-                hBlank      <= 0;   // no blank ticks yet
-                vBlank      <= 0;   // no blank ticks yet
-            end
-
-            S2_first_vBackPorch: begin
-                hSync       <= HI;  // passively HI
-                vSync       <= HI;  // passively HI
-                isDrawing   <= LO;  // passively LO
-                hCount      <= 0;   // left side
-                vCount      <= 0;   // top side
-                hBlank      <= 0;   // no blank ticks yet
-                vBlank      <= 0;   // no blank ticks yet
-            end
-
-            S3_draw: begin
-                hSync       <= LO;      // active-low pulse to start row
-                vSync       <= HI;
-                isDrawing   <= LO;
-                hCount      <= hCount;  // counts are maintained
-                vCount      <= vCount;
-                hBlank      <= hBlank + 1;  // horiz ticks start incrementing
-                vBlank      <= vBlank;      // vert ticks maintained
-            end
-
-            S4_hBackPorch: begin
-                hSync       <= HI;      // active-low pulse ends
-                vSync       <= HI;
-                isDrawing   <= LO;
-                hCount      <= hCount;  // counts are maintained
-                vCount      <= vCount;
-            end
-
-            S3_DRAW: begin
-                hSync       <= HI;
-                vSync       <= HI;
-                isDrawing   <= HI;          // drawing occurs
-                hCount      <= hCount + 1;  // count each pixel
-                vCount      <= vCount;
-            end
-
-            S6_hBackPorch: begin
-                // display ends
-                // front porch begins
-            end
-
-            S5_FRAME_END: begin
-                // all rows over
-                // vsync occurs
-            end
-        endcase
-
-    // VGA display beam moves right and down
-        // Horizontal sync returns it to the left
-        // Vertical sync returns it to the top
-
-    // Beam moves at a fixed rate (monitor refresh rate)
-        // Track location by counting clock ticks after hSync and vSync
-
-    // Back porch: after hSync, you must wait x ticks to draw
-        // This gives the bar time to return to the left
-
-    // Front porch: after each row, you must wait x ticks
-        // This gives bar time to move to next row
-            // THEN hSync again
 
 endmodule
