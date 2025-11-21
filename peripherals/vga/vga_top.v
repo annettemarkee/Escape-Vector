@@ -4,9 +4,9 @@ Top-level module for VGA display
 module vga_top (
     // Input: FPGA
     input CLOCK, RESET,
-    input [3:0] BUTTON,
+    // TODO: input [3:0] BUTTON,
     // Input: Memory
-    input [7:0] PIXELDATA,
+    // TODO: input [7:0] PIXELDATA,
     // Output: VGA Display
     output HSYNC, VSYNC,
     output reg [7:0] RGB
@@ -30,7 +30,7 @@ module vga_top (
 
     // -- -- Timing Module
     wire isDrawing;
-    wire [9:0] hCount, vCount;
+    wire [10:0] hCount, vCount;
 
     vga_timing timing (
         .pixelClock(clock_px),
@@ -42,8 +42,8 @@ module vga_top (
         .vCount(vCount)
     );
 
-    // -- -- Driver Module
-    wire slowPulse;
+    // -- -- Driver Module TODO
+    /*wire slowPulse;
     wire [9:0] xLocation, yLocation;
 
     vga_driver driver (
@@ -53,7 +53,7 @@ module vga_top (
         .slowPulse(slowPulse),
         .xLocation(xLocation),
         .yLocation(yLocation)
-    );
+    );*/
 
     // -- -- Colors Module
 
@@ -62,10 +62,10 @@ module vga_top (
         .isDrawing(isDrawing),
         .hCount(hCount),
         .vCount(vCount),
-        .slowPulse(slowPulse),
-        .xLocation(xLocation),
-        .yLocation(yLocation),
-        .pixelData(PIXELDATA),
+        //.slowPulse(slowPulse), TODO
+        //.xLocation(xLocation),
+        //.yLocation(yLocation),
+        //.pixelData(PIXELDATA),
         .rgb(RGB)
     );
 
