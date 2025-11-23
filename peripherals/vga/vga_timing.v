@@ -13,15 +13,13 @@ module vga_timing (
 
     // Local Variables
     reg lineComplete;
+
     reg [2:0] hState, vState;
-    assign isDrawing = (hState == H1_draw) && (vState == V1_draw);
+    // assign isDrawing = (hState == H1_draw) && (vState == V1_draw);
+    assign isDrawing = (hCount < DRAW_WIDTH) && (vCount < DRAW_HEIGHT);
 
-    reg [7:0] hBlank; // Horizontal blanking is 0-279, needs 8 bits to fit
+    reg [7:0] hBlank; // Horizontal blanking is 0-159, needs 8 bits to fit
     reg [5:0] vBlank; // Vertical blanking is 0-44, needs 6 bits to fit
-
-    // Infinite parameters ahead
-    localparam HI = 1;
-    localparam LO = 0;
 
     // -- -- State Parameters
     // Horizontal States
@@ -39,51 +37,81 @@ module vga_timing (
     localparam [2:0] V4_back        = 3'b100;
 
     // -- -- Display Parameters
-    localparam MONITOR_WIDTH        = 1920;
-    localparam MONITOR_HEIGHT       = 1080;
+    // 640x480
+    localparam MONITOR_WIDTH        = 640;
+    localparam MONITOR_HEIGHT       = 480;
 
     localparam DRAW_WIDTH           = MONITOR_WIDTH - 1;
     localparam DRAW_HEIGHT          = MONITOR_HEIGHT - 1;
 
     // Horizontal
-    localparam hSyncTime            = 44;
-    localparam hFrontTime           = 88;
-    localparam hBackTime            = 148;
+    localparam hSyncTime            = 96;
+    localparam hFrontTime           = 16;
+    localparam hBackTime            = 48;
+    localparam hRowTime             = DRAW_WIDTH + hSyncTime + hFrontTime + hBackTime;
+
     // Vertical
-    localparam vSyncTime            = 5;
-    localparam vFrontTime           = 4;
-    localparam vBackTime            = 36;
+    localparam vSyncTime            = 2;
+    localparam vFrontTime           = 10;
+    localparam vBackTime            = 33;
+    localparam vFrameTime           = DRAW_HEIGHT + vSyncTime + vFrontTime + vBackTime;
 
-    /*
-     -- -- FSM
-    */
+    // Simple counting method
     always @(posedge pixelClock) begin
-        // Reset button draws a new frame
-        if(reset) begin
-            // Horizontal reset
-            hState          <= H0_lineStart;
-            hCount          <= 0;
-            hBlank          <= 0;
-            HSYNC           <= HI;
-            lineComplete    <= LO;
+        // Reset sets counters to 0, starting fresh
+        if (reset) begin
+            hCount <= 0;
+            vCount <= 0;
+        end
+        // Otherwise, system constantly advances
+        else begin
+            // When a row ends, h counter resets
+            if (hCount == hRowTime) begin
+                hCount <= 0;
+                // When a frame ends, v counter resets, otherwise it advances
+                if (vCount == vFrameTime)   vCount <= 0;
+                else                        vCount <= vCount + 1;
+            end
+            // If we're mid-row, only hCount advances
+            else begin
+                hCount <= hCount + 1;
+            end
+        end
+    end
 
-            // Vertical reset
-            vState          <= V0_frameStart;
-            vCount          <= 0;
-            vBlank          <= 0;
-            VSYNC           <= HI;
+    // syncs happen between front and back porches
+    localparam hSyncStart   = DRAW_WIDTH    + hFrontTime;
+    localparam hSyncEnd     = hSyncStart    + hSyncTime;
+
+    localparam vSyncStart   = DRAW_HEIGHT   + vFrontTime;
+    localparam vSyncEnd     = vSyncStart    + vSyncTime;
+
+    always @* begin
+        HSYNC = ~((hCount >= hSyncStart) && (hCount < hSyncEnd));
+        VSYNC = ~((vCount >= vSyncStart) && (vCount < vSyncEnd));
+    end
+
+    /* Old FSM implementation
+    // -- -- Horizontal FSM
+    always @(posedge pixelClock) begin
+        // Horizontal reset
+        if(reset) begin
+            hState          <= H0_lineStart;
+            hCount          <= 1'b0;
+            hBlank          <= 1'b0;
+            HSYNC           <= 1'b1;
+            lineComplete    <= 1'b0;
         end
         else begin
             case (hState)
                 H0_lineStart: begin
                     // Counters
-                    hCount <= 0;
-                    hBlank <= 0;
+                    hCount <= 1'b0;
+                    hBlank <= 1'b0;
                     // State
                     hState <= H1_draw;
                     // Actions
-                    lineComplete <= LO;
-                    HSYNC <= HI;
+                    HSYNC <= 1'b1;
                 end
 
                 H1_draw: begin
@@ -97,10 +125,9 @@ module vga_timing (
                         hCount <= hCount;
                     end
 
-                    hBlank <= hBlank;
+                    hBlank <= 1'b0;
                     // Actions
-                    lineComplete <= LO;
-                    HSYNC <= HI;
+                    HSYNC <= 1'b1;
                 end
 
                 H2_front: begin
@@ -111,13 +138,12 @@ module vga_timing (
                     end
                     else begin
                         hState <= H3_sync;
-                        hBlank <= 0;
+                        hBlank <= 1'b0;
                     end
 
                     hCount <= hCount;
                     // Actions
-                    lineComplete <= LO;
-                    HSYNC <= HI;
+                    HSYNC <= 1'b1;
                 end
 
                 H3_sync: begin
@@ -128,13 +154,12 @@ module vga_timing (
                     end
                     else begin
                         hState <= H4_back;
-                        hBlank <= 0;
+                        hBlank <= 1'b0;
                     end
 
                     hCount <= hCount;
                     // Actions
-                    lineComplete <= LO;
-                    HSYNC <= LO;    // ON
+                    HSYNC <= 1'b0;    // ON
                 end
 
                 H4_back: begin
@@ -145,113 +170,128 @@ module vga_timing (
                     end
                     else begin
                         hState <= H0_lineStart;
-                        hBlank <= 0;
-                        lineComplete <= HI;
+                        hBlank <= 1'b0;
+                        lineComplete <= 1'b1;
                     end
 
                     hCount <= hCount;
-                    HSYNC <= HI;
+                    HSYNC <= 1;
                 end
 
                 default: begin
                     // Counters
-                    hCount <= 0;
-                    hBlank <= 0;
+                    hCount <= 1'b0;
+                    hBlank <= 1'b0;
                     // State
                     hState <= H1_draw;
                     // Actions
-                    lineComplete <= LO;
-                    HSYNC <= HI;
+                    HSYNC <= 1'b1;
                 end
             endcase
-
-            if (lineComplete) begin
-                case (vState)
-                    V0_frameStart: begin
-                        // Counters
-                        vCount <= 0;
-                        vBlank <= 0;
-                        // State
-                        vState <= V1_draw;
-                        // Actions
-                        VSYNC <= HI;
-                    end
-
-                    V1_draw: begin
-                        // Draw until vCount is full
-                        if (vCount < DRAW_HEIGHT) begin
-                            vState <= V1_draw;
-                            vCount <= vCount + 1;
-                        end
-                        else begin
-                            vState <= V2_front;
-                            vCount <= vCount;
-                        end
-
-                        vBlank <= vBlank;
-                        // Actions
-                        VSYNC <= HI;
-                    end
-
-                    V2_front: begin
-                        // Wait for front porch
-                        if (vBlank < vFrontTime) begin
-                            vState <= V2_front;
-                            vBlank <= vBlank + 1;
-                        end
-                        else begin
-                            vState <= V3_sync;
-                            vBlank <= 0;
-                        end
-
-                        vCount <= vCount;
-                        // Actions
-                        VSYNC <= HI;
-                    end
-
-                    V3_sync: begin
-                        // Wait for vertical sync
-                        if (vBlank < vSyncTime) begin
-                            vState <= V3_sync;
-                            vBlank <= vBlank + 1;
-                        end
-                        else begin
-                            vState <= V4_back;
-                            vBlank <= 0;
-                        end
-
-                        vCount <= vCount;
-                        // Actions
-                        VSYNC <= LO;    // ON
-                    end
-
-                    V4_back: begin
-                        // Wait for back porch
-                        if (vBlank < vBackTime) begin
-                            vState <= V4_back;
-                            vBlank <= vBlank + 1;
-                        end
-                        else begin
-                            vState <= V0_frameStart;
-                            vBlank <= 0;
-                        end
-
-                        vCount <= vCount;
-                        VSYNC <= HI;
-                    end
-
-                    default: begin
-                        // Counters
-                        vCount <= 0;
-                        vBlank <= 0;
-                        // State
-                        vState <= V1_draw;
-                        // Actions
-                        VSYNC <= HI;
-                    end
-                endcase
-            end
         end
     end
+
+    // -- -- Vertical FSM
+    always @(posedge pixelClock) begin
+        // Vertical reset
+        if(reset) begin
+            vState          <= V0_frameStart;
+            vCount          <= 1'b0;
+            vBlank          <= 1'b0;
+            VSYNC           <= 1'b1;
+        end
+        else if (lineComplete) begin
+            case (vState)
+                V0_frameStart: begin
+                    // Counters
+                    vCount <= 1'b0;
+                    vBlank <= 1'b0;
+                    // State
+                    vState <= V1_draw;
+                    // Actions
+                    VSYNC <= 1'b1;
+                    lineComplete <= 1'b0;
+                end
+
+                V1_draw: begin
+                    // Draw until vCount is full
+                    if (vCount < DRAW_HEIGHT) begin
+                        vState <= V1_draw;
+                        vCount <= vCount + 1;
+                    end
+                    else begin
+                        vState <= V2_front;
+                        vCount <= vCount;
+                    end
+
+                    vBlank <= vBlank;
+                    // Actions
+                    VSYNC <= 1'b1;
+                    lineComplete <= 1'b0;
+                end
+
+                V2_front: begin
+                    // Wait for front porch
+                    if (vBlank < vFrontTime) begin
+                        vState <= V2_front;
+                        vBlank <= vBlank + 1;
+                    end
+                    else begin
+                        vState <= V3_sync;
+                        vBlank <= 1'b0;
+                    end
+
+                    vCount <= vCount;
+                    // Actions
+                    VSYNC <= 1'b1;
+                    lineComplete <= 1'b0;
+                end
+
+                V3_sync: begin
+                    // Wait for vertical sync
+                    if (vBlank < vSyncTime) begin
+                        vState <= V3_sync;
+                        vBlank <= vBlank + 1;
+                    end
+                    else begin
+                        vState <= V4_back;
+                        vBlank <= 1'b0;
+                    end
+
+                    vCount <= vCount;
+                    // Actions
+                    VSYNC <= 1'b0;    // ON
+                    lineComplete <= 1'b0;
+                end
+
+                V4_back: begin
+                    // Wait for back porch
+                    if (vBlank < vBackTime) begin
+                        vState <= V4_back;
+                        vBlank <= vBlank + 1;
+                    end
+                    else begin
+                        vState <= V0_frameStart;
+                        vBlank <= 1'b0;
+                    end
+
+                    vCount <= vCount;
+                    VSYNC <= 1'b1;
+                    lineComplete <= 1'b0;
+                end
+
+                default: begin
+                    // Counters
+                    vCount <= 1'b0;
+                    vBlank <= 1'b0;
+                    // State
+                    vState <= V1_draw;
+                    // Actions
+                    VSYNC <= 1'b1;
+                    lineComplete <= 1'b0;
+                end
+            endcase
+        end
+    end*/
 
 endmodule
