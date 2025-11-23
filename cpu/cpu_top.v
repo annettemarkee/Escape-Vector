@@ -31,6 +31,7 @@ module cpu_top (
     wire store_selector;
     wire pc_mux_sel;
     wire alu_mux_selector;
+    wire alu_flags_mux_selector;
     wire [15:0] jump_value;
     wire [15:0] regbank_enable;
     wire [15:0] r_dest_data;
@@ -54,6 +55,7 @@ module cpu_top (
         .regbank_enable(regbank_enable),
         .memory_port_a_enable(memory_port_a_enable),
         .pc_mux_sel(pc_mux_sel),
+        .alu_flags_mux_selector(alu_flags_mux_selector),
         .flags_enable(flags_write_enable),
         .alu_mux_selector(alu_mux_selector),
         .ir_enable(ir_capture_enable),
@@ -90,6 +92,7 @@ module cpu_top (
         .mux_a_selector(instruction_register_output[3:0]), // selector bits for what registers to pass to the alu
         .mux_b_selector(instruction_register_output[7:4]),
         .alu_mux_selector(alu_mux_selector),
+        .alu_flags_mux_selector(alu_flags_mux_selector),
         .data_from_memory(memory_port_a_out),
         .regbank_enable(regbank_enable),
         .flags_write_enable(flags_write_enable),

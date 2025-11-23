@@ -9,6 +9,7 @@ module alu_datapath (
 
     // ALU_MUX signals
     input alu_mux_selector,
+    input alu_flags_mux_selector,
     input [15:0] data_from_memory,
 
     input [3:0] mux_a_selector,
@@ -32,6 +33,7 @@ module alu_datapath (
     wire [15:0] alu_bus_a;  // Connects output of muxA to alu.A
     wire [15:0] alu_bus_b;  // Connects output of muxB to alu.B
     wire [15:0] write_bus;  // Connects alu.C (output) to regbank0.alubus
+    wire [15:0] alu_memory_mux_ouput; // alu memory mux output
     wire [15:0] alu_output;  // Output from the ALU
     wire [15:0] new_flags;  // alu's flags output
     wire [15:0] current_flags;  // current state of the flags register
@@ -79,6 +81,14 @@ module alu_datapath (
         .sel(alu_mux_selector),
         .in0(alu_output),
         .in1(data_from_memory),
+        .out(alu_memory_mux_ouput)
+    );
+
+    // selects betwen alu_memory mux or the flags register for writing to regbank
+        mux2_16 alu_flags_mux (
+        .sel(alu_flags_mux_selector),
+        .in0(alu_memory_mux_ouput),
+        .in1(current_flags),
         .out(write_bus)
     );
 

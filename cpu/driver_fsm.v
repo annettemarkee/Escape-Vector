@@ -15,6 +15,7 @@ module driver_fsm (
     output reg store_selector_control,
     output reg flags_enable,
     output reg alu_mux_selector,
+    output reg alu_flags_mux_selector,
     output reg memory_port_a_enable,
     output reg pc_mux_sel,
     output reg flags_cmp_value,
@@ -102,6 +103,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
+                alu_flags_mux_selector <= 1'b0;
 
             end
             S1_DECODE: begin
@@ -114,7 +116,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
-
+                alu_flags_mux_selector <= 1'b0;
             end
             S2_RTYPE_EXEC_WB: begin
                 pc_enable <= 1'b1;
@@ -124,8 +126,13 @@ module driver_fsm (
                 store_selector_control <= 1'b0;
                 if (instruction[15:8] === OP_CMP[11:4] || instruction[15:12] === OP_CMPI[11:8]) begin
                     regbank_enable <= 0;
+                    alu_flags_mux_selector <= 1'b0;
+                end else if (instruction[15:8] === OP_FLGS[11:4]) begin
+                    regbank_enable <= reg_array_to_r_type_wb_enable;
+                    alu_flags_mux_selector <= 1'b1;  // mux selects FLAGS instead of ALU result
                 end else begin
                     regbank_enable <= reg_array_to_r_type_wb_enable;
+                    alu_flags_mux_selector <= 1'b0;
                 end 
                 flags_enable <= 1;
                 memory_port_a_enable <= 0;
@@ -143,6 +150,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 1;
                 flags_cmp_value <= 0;
+                alu_flags_mux_selector <= 1'b0;
 
             end
 
@@ -156,6 +164,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
+                alu_flags_mux_selector <= 1'b0;
 
             end
 
@@ -169,6 +178,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
+                alu_flags_mux_selector <= 1'b0;
 
             end
 
@@ -180,6 +190,7 @@ module driver_fsm (
                 flags_enable <= 0;
                 memory_port_a_enable <= 0;
                 pc_enable <= 1'b1;
+                alu_flags_mux_selector <= 1'b0;
                 // if (instruction[15:8] === OP_JUMP_RELATIVE[11:4]) begin
                 //     pc_enable <= 1'b1;
                 //     regbank_enable <= 16'h0000;
@@ -218,6 +229,7 @@ module driver_fsm (
                     pc_mux_sel <= 1'b0;
                     pc_enable <= 1'b1; // branch not taken
                     end
+                    regbank_enable <= 0;
                 end else if (instruction[15:8] === OP_BGTE[11:4]) begin
                     // check if N = 1 or Z = 1.
                     if ((flags[FLAG_NEGATIVE_INDEX] == 1) || (flags[FLAG_ZERO_INDEX] == 1)) begin
@@ -227,7 +239,7 @@ module driver_fsm (
                     pc_mux_sel <= 1'b0;
                     pc_enable <= 1'b1; // branch not taken
                     end
-
+                    regbank_enable <= 0;
                 end else if (instruction[15:8] === OP_BLT[11:4]) begin
                     // check if N = 0 and Z = 0.
                     if ((flags[FLAG_NEGATIVE_INDEX] == 0) && (flags[FLAG_ZERO_INDEX] == 0)) begin
@@ -237,6 +249,7 @@ module driver_fsm (
                     pc_mux_sel <= 1'b0;
                     pc_enable <= 1'b1; // branch not taken
                     end
+                    regbank_enable <= 0;
                 end else if (instruction[15:8] === OP_BLTE[11:4]) begin
                     // check if Z = 1 or  (N = 0 and Z = 0)
                     if ((flags[FLAG_ZERO_INDEX] == 1) ||
@@ -247,6 +260,7 @@ module driver_fsm (
                     pc_mux_sel <= 1'b0;
                     pc_enable <= 1'b1; // branch not taken
                     end
+                    regbank_enable <= 0;
                 end else if (instruction[15:8] === OP_BA[11:4]) begin
                     // check C = 0 and L = 0 and Z = 0.
                     if ((flags[FLAG_CARRY_INDEX] == 0) && (flags[FLAG_LOW_INDEX] == 0) 
@@ -257,6 +271,7 @@ module driver_fsm (
                     pc_mux_sel <= 1'b0;
                     pc_enable <= 1'b1; // branch not taken
                     end
+                    regbank_enable <= 0;
                 end else if (instruction[15:8] === OP_BAE[11:4]) begin
                     // check C = 0 and  L = 0.
                     if ((flags[FLAG_CARRY_INDEX] == 0) && (flags[FLAG_LOW_INDEX] == 0)) begin
@@ -266,6 +281,7 @@ module driver_fsm (
                     pc_mux_sel <= 1'b0;
                     pc_enable <= 1'b1; // branch not taken
                     end
+                    regbank_enable <= 0;
                 end else if (instruction[15:8] === OP_BB[11:4]) begin
                    // check C = 1 or L = 1.
                     if ((flags[FLAG_CARRY_INDEX] == 1) || (flags[FLAG_LOW_INDEX] == 1)) begin
@@ -275,6 +291,7 @@ module driver_fsm (
                     pc_mux_sel <= 1'b0;
                     pc_enable <= 1'b1; // branch not taken
                     end
+                    regbank_enable <= 0;
                 end else if (instruction[15:8] === OP_BBE[11:4]) begin
                    // check C = 1 or l = 1 or z = 1.
                     if ((flags[FLAG_CARRY_INDEX] == 1) || (flags[FLAG_LOW_INDEX] == 1)
@@ -285,6 +302,7 @@ module driver_fsm (
                     pc_mux_sel <= 1'b0;
                     pc_enable <= 1'b1; // branch not taken
                     end
+                    regbank_enable <= 0;
                 end else begin // jump absolute
                     regbank_enable <= 0;
                     pc_mux_sel <= 1'b1;
