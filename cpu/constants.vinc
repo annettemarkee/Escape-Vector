@@ -40,6 +40,16 @@ parameter OP_CMPUI    = 12'b0111_xxxx_xxxx;
 parameter OP_LSHI     = 12'b1000_xxxx_xxxx;
 parameter OP_ASHI     = 12'b1001_xxxx_xxxx;
 
+parameter OP_FLGS     = 12'b1111_1100_xxxx;
+parameter OP_BGT     = 12'b1110_0000_xxxx;
+parameter OP_BGTE     = 12'b1110_0001_xxxx;
+parameter OP_BLT     = 12'b1110_0010_xxxx;
+parameter OP_BLTE     = 12'b1110_0011_xxxx;
+parameter OP_BA     = 12'b1110_0100_xxxx;
+parameter OP_BAE     = 12'b1110_0101_xxxx;
+parameter OP_BB     = 12'b1110_0110_xxxx;
+parameter OP_BBE     = 12'b1110_0111_xxxx;
+
 // Jump Instructions
 //parameter OP_JUMP_RELATIVE = 12'b0111_xxxx_xxxx;
 parameter OP_JUMP_ABSOLUTE = 12'b1111_0000_xxxx;

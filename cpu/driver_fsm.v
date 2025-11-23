@@ -34,6 +34,7 @@ module driver_fsm (
     localparam S5_D_OUT_TO_REG = 4'h5;
     localparam S6_JUMP = 4'h6;
 
+
     // Next state logic
     always @(posedge clock) begin
         if (reset) begin
@@ -207,7 +208,84 @@ module driver_fsm (
                         pc_enable <= 1'b1; // branch not taken
                      end
                      regbank_enable <= 0;
-                end else  begin // jump absolute
+                end else if (instruction[15:8] === OP_BGT[11:4]) begin
+                    // check if N = 1 and Z = 0
+                    flags_cmp_value <= (flags >> instruction[7:4]) & 4'b0001;
+                    if ((flags[FLAG_NEGATIVE_INDEX] == 1) && (flags[FLAG_ZERO_INDEX] == 0)) begin
+                        pc_enable <= 1'b1; //branch taken
+                        pc_mux_sel <= 1'b1;
+                    end else begin
+                    pc_mux_sel <= 1'b0;
+                    pc_enable <= 1'b1; // branch not taken
+                    end
+                end else if (instruction[15:8] === OP_BGTE[11:4]) begin
+                    // check if N = 1 or Z = 1.
+                    if ((flags[FLAG_NEGATIVE_INDEX] == 1) || (flags[FLAG_ZERO_INDEX] == 1)) begin
+                        pc_enable <= 1'b1; //branch taken
+                        pc_mux_sel <= 1'b1;
+                    end else begin
+                    pc_mux_sel <= 1'b0;
+                    pc_enable <= 1'b1; // branch not taken
+                    end
+
+                end else if (instruction[15:8] === OP_BLT[11:4]) begin
+                    // check if N = 0 and Z = 0.
+                    if ((flags[FLAG_NEGATIVE_INDEX] == 0) && (flags[FLAG_ZERO_INDEX] == 0)) begin
+                        pc_enable <= 1'b1; //branch taken
+                        pc_mux_sel <= 1'b1;
+                    end else begin
+                    pc_mux_sel <= 1'b0;
+                    pc_enable <= 1'b1; // branch not taken
+                    end
+                end else if (instruction[15:8] === OP_BLTE[11:4]) begin
+                    // check if Z = 1 or  (N = 0 and Z = 0)
+                    if ((flags[FLAG_ZERO_INDEX] == 1) ||
+                        ((flags[FLAG_NEGATIVE_INDEX] == 0) && (flags[FLAG_ZERO_INDEX] == 0))) begin
+                        pc_enable <= 1'b1; //branch taken
+                        pc_mux_sel <= 1'b1;
+                    end else begin
+                    pc_mux_sel <= 1'b0;
+                    pc_enable <= 1'b1; // branch not taken
+                    end
+                end else if (instruction[15:8] === OP_BA[11:4]) begin
+                    // check C = 0 and L = 0 and Z = 0.
+                    if ((flags[FLAG_CARRY_INDEX] == 0) && (flags[FLAG_LOW_INDEX] == 0) 
+                        && (flags[FLAG_ZERO_INDEX] == 0)) begin
+                        pc_enable <= 1'b1; //branch taken
+                        pc_mux_sel <= 1'b1;
+                    end else begin
+                    pc_mux_sel <= 1'b0;
+                    pc_enable <= 1'b1; // branch not taken
+                    end
+                end else if (instruction[15:8] === OP_BAE[11:4]) begin
+                    // check C = 0 and  L = 0.
+                    if ((flags[FLAG_CARRY_INDEX] == 0) && (flags[FLAG_LOW_INDEX] == 0)) begin
+                        pc_enable <= 1'b1; //branch taken
+                        pc_mux_sel <= 1'b1;
+                    end else begin
+                    pc_mux_sel <= 1'b0;
+                    pc_enable <= 1'b1; // branch not taken
+                    end
+                end else if (instruction[15:8] === OP_BB[11:4]) begin
+                   // check C = 1 or L = 1.
+                    if ((flags[FLAG_CARRY_INDEX] == 1) || (flags[FLAG_LOW_INDEX] == 1)) begin
+                        pc_enable <= 1'b1; //branch taken
+                        pc_mux_sel <= 1'b1;
+                    end else begin
+                    pc_mux_sel <= 1'b0;
+                    pc_enable <= 1'b1; // branch not taken
+                    end
+                end else if (instruction[15:8] === OP_BBE[11:4]) begin
+                   // check C = 1 or l = 1 or z = 1.
+                    if ((flags[FLAG_CARRY_INDEX] == 1) || (flags[FLAG_LOW_INDEX] == 1)
+                        || (flags[FLAG_ZERO_INDEX] == 1)) begin
+                        pc_enable <= 1'b1; //branch taken
+                        pc_mux_sel <= 1'b1;
+                    end else begin
+                    pc_mux_sel <= 1'b0;
+                    pc_enable <= 1'b1; // branch not taken
+                    end
+                end else begin // jump absolute
                     regbank_enable <= 0;
                     pc_mux_sel <= 1'b1;
                     pc_enable <= 1'b1;
