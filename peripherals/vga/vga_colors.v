@@ -10,13 +10,18 @@ module vga_colors (
     output reg  [7:0]  GREEN,
     output reg  [7:0]  BLUE
 );
-    // TODO: Only draw when isDrawing
     // TODO: Draw pixels at locations
     // TODO: implement 64x48 scaling
     always @(posedge pixelClock) begin
-        RED   <= 8'hFF;
-        GREEN <= 8'h00;
-        BLUE  <= 8'h00;
+        if (isDrawing) begin
+            RED   <= 8'hFF;
+            GREEN <= 8'h00;
+            BLUE  <= 8'h00;
+        end
+        else begin
+            RED     <= 8'h00;
+            GREEN   <= 8'h00;
+            BLUE    <= 8'h00;
+        end
     end
-
 endmodule

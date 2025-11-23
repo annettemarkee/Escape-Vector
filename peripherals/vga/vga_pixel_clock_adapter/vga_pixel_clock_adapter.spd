@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<simPackage>
- <file
-   path="vga_pixel_clock_adapter_sim/vga_pixel_clock_adapter.vo"
-   type="VERILOG" />
- <topLevel name="vga_pixel_clock_adapter" />
- <deviceFamily name="cyclonev" />
-</simPackage>

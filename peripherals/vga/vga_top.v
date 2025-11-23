@@ -9,10 +9,12 @@ module vga_top (
     // TODO: input [7:0] PIXELDATA,
     // Output: VGA Display
     output HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N,
-    output [7:0] RED, GREEN, BLUE
+    output [7:0] RED, GREEN, BLUE,
+    output vgaAccessingMemory
 );
-
     wire reset_inv = ~RESET;
+    wire vgaAccessingMemory;
+
     // -- -- Clock Adapter
     reg clock_px = 1'b0;
     always @(posedge CLOCK) clock_px <= ~clock_px;
