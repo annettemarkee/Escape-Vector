@@ -3,29 +3,36 @@
 */
 module vga_top (
     // Input: FPGA
-    input             CLOCK, RESET,
-    // TODO: input [3:0] BUTTON,
+    input        CLOCK, RESET,
+    /* TODO: connect memory from main system, rather than internal
     // Input: Memory
-    // TODO: input [15:0] data_out_b,
+    input  [15:0] data_out_b,
     // Output: Memory
-    // TODO: output [15:0] addr_b,
+    output [15:0] addr_b,
+    */
     // Internal Output: ADC
-    //output wire       vgaUsingMemory,
+    output       vgaUsingMemory,
     // External Output: VGA Display
-    output            HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N, vgaUsingMemory,
-    output      [7:0] RED, GREEN, BLUE
+    output       HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N,
+    output [7:0] RED, GREEN, BLUE
 );
-    wire reset_inv = ~RESET;
-    wire [23:0] pixelData;
+    // -- -- Local Variables
+    wire         reset_inv = ~RESET;    // Buttons are passive HI so invert
+    wire  [23:0] pixelData;             // TODO: Remove once this is in vga_colors
+    wire         isDrawing;             // Draw status, active outside of blanking
+    wire  [10:0] hCount, vCount;        // Pixel locations, blanking included
 
     // -- -- Clock Adapter
+    // Converts from 50 MHz (FPGA) to 25 MHz (VGA 640x480@60)
     reg clock_px = 1'b0;
     always @(posedge CLOCK) clock_px <= ~clock_px;
 
-    // -- -- Timing Module
-    wire isDrawing;
-    wire [10:0] hCount, vCount;
+    // Output assignments
+    assign VGA_CLK = clock_px;
+    assign VGA_BLANK_N = isDrawing;
+    assign VGA_SYNC_N = 1'b0; // composite sync off
 
+    // -- -- Timing Module
     vga_timing timing (
         .clock_px(clock_px),
         .reset(reset_inv),
@@ -76,9 +83,5 @@ module vga_top (
         .GREEN(GREEN),
         .BLUE(BLUE)
     );
-
-    assign VGA_CLK = clock_px;
-    assign VGA_BLANK_N = isDrawing;
-    assign VGA_SYNC_N = 1'b0; // composite sync off
 
 endmodule

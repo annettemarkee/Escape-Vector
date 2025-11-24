@@ -2,19 +2,16 @@
     Accesses memory for pixel color data.
 */
 module vga_memaccess (
-    // Input: FPGA
+    // Input:  FPGA
     input              clock_px, reset,
-    // Input: vga_timing
-    input wire         isDrawing,
-    input wire  [10:0] hCount, vCount,
-    // Input: dual_port_ram
-    input       [15:0] data_out_b,
-    // Output: dual_port_ram
-    output reg  [15:0] addr_b,
-    // Output: vga_colors
-    output reg  [23:0] pixelData,
-    // Output: ADC
-    output reg         vgaUsingMemory
+    // Input:  Internal
+    input wire        isDrawing,
+    input wire [10:0] hCount, vCount,
+    input      [15:0] data_out_b,
+    // Output: Internal
+    output reg [15:0] addr_b,
+    output reg [23:0] pixelData,
+    output reg        vgaUsingMemory
 );
     // -- -- Local Parameters
     // Colors
@@ -35,6 +32,7 @@ module vga_memaccess (
     localparam FULLWHITE    = 4'b1110;
     localparam COLOR16      = 4'b1111;
     // Sizes and Offsets
+    // TODO: Remove unused parameters when VGA is complete
     localparam MONITOR_WIDTH    = 640;
     localparam MONITOR_HEIGHT   = 480;
     localparam RENDER_WIDTH     = MONITOR_WIDTH / 10;           // Pixels, 64 for 640x480
@@ -43,22 +41,23 @@ module vga_memaccess (
     localparam WORDS_ROW        = RENDER_WIDTH / 4;             // 16 for 640x480
 
     // -- -- Local Variables
-    wire [7:0] xRender = (hCount / 10); // 0-63 plus blanking
-    wire [6:0] yRender = (vCount / 10); // 0-47 plus blanking
+    wire  [7:0] xRender = (hCount / 10); // 0-63 plus blanking
+    wire  [6:0] yRender = (vCount / 10); // 0-47 plus blanking
 
-    wire [1:0] pixelIndex = xRender[1:0];
+    wire  [1:0] pixelIndex = xRender[1:0];
     wire [15:0] addr_word = (xRender / 4) + (WORDS_ROW * yRender);
     wire [15:0] addrNextWord = addr_word + 4;
 
-    reg [1:0] pixelIndex;
-    wire pixelIndex = xRender[1:0];   // current pixel 0 1 2 3 in a given word
+    reg  [1:0]  pixelIndex;
+    wire        pixelIndex = xRender[1:0];     // current pixel 0 1 2 3 in a given word
     wire [15:0] wordIndex = (xRender >> 2) + (WORDS_ROW * yRender);
-    reg [15:0] fourPixelWord;            // current word data from RAM
+    reg  [15:0] fourPixelWord;           // current word data from RAM
 
     reg [1:0] pixelIndexDelayed;
     reg wasDrawing;
 
     // -- -- Clock Logic
+    // TODO: Move color adapter logic to vga_colors, and just send vga_colors the current pixel's 4-bit code
     always @(posedge clock_px) begin
         if (reset) begin
             // Internal storage

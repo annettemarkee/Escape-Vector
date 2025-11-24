@@ -3,16 +3,17 @@
     Reports draw position
 */
 module vga_timing (
-    // Inputs from FPGA
-    input wire clock_px, reset,
-    // Outputs to VGA_DISPLAY
-    output reg HSYNC, VSYNC,
-    // Outputs to vga_colors
-    output wire isDrawing,
-    output reg [10:0] hCount, vCount
+    // Input:  FPGA
+    input wire         clock_px, reset,
+    // Output: External
+    output reg         HSYNC, VSYNC,
+    // Output: Internal
+    output wire        isDrawing,
+    output reg  [10:0] hCount, vCount
 );
     // -- -- Display Parameters
     // 640x480
+    // TODO: Remove unused parameters from final version
     localparam MONITOR_WIDTH        = 640;
     localparam MONITOR_HEIGHT       = 480;
 
