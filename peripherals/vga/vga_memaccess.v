@@ -41,7 +41,6 @@ module vga_memaccess (
     localparam RENDER_HEIGHT    = MONITOR_HEIGHT / 10;          // Pixels, 48 for 640x480
     localparam BUFFER_START     = 0; // 16'h1000;               // 0 for test purposes
     localparam WORDS_ROW        = RENDER_WIDTH / 4;             // 16 for 640x480
-    localparam WORDS_FRAME      = WORDS_ROW * RENDER_HEIGHT;    // 768 for 640x480
 
     // -- -- Local Variables
     wire [7:0] xRender = (hCount / 10); // 0-63 plus blanking
@@ -52,8 +51,12 @@ module vga_memaccess (
     wire [15:0] addrNextWord = addr_word + 4;
 
     reg [1:0] pixelIndex;
-    assign pixelIndex = (xRender % 4);   // current pixel 0 1 2 3 in a given word
+    wire pixelIndex = xRender[1:0];   // current pixel 0 1 2 3 in a given word
+    wire [15:0] wordIndex = (xRender >> 2) + (WORDS_ROW * yRender);
     reg [15:0] fourPixelWord;            // current word data from RAM
+
+    reg [1:0] pixelIndexDelayed;
+    reg drawingDelayed;
 
     reg [1:0] state;
     localparam REQUEST_WORD = 2'b00;
@@ -61,46 +64,40 @@ module vga_memaccess (
     localparam DISPLAY_WORD = 2'b10;
 
     always @(posedge clock_px) begin
-        // Reset: Start of frame buffer, blank pixelData, go get memory
         if (reset) begin
-            fourPixelWord   <= 0;
-            nextWord        <= 0;
-            vgaUsingMemory  <= 0;
-            addr_b <= BUFFER_START;
-            pixelData <= colorAdapter(FULLBLACK);
-        end
-        else begin
-            if (isDrawing) begin
-                case (pixelIndex)
-                    0: begin
-                        // Draw pixel 0
-                        pixelData <= colorAdapter(fourPixelWord[15:12]);
-                        // Request next word
-                        vgaUsingMemory <= 1;
-                        addr_b <= addrNextWord + BUFFER_START;
-                    end
-                    1: begin
-                        // Draw pixel 1
-                        pixelData <= colorAdapter(fourPixelWord[11:8]);
-                        // Retrieve next word
-                        vgaUsingMemory <= 0;
-                        nextWord <= data_out_b;
-                    end
-                    2: begin
-                        // Draw pixel 2
-                        pixelData <= colorAdapter(fourPixelWord[7:4]);
-                    end
-                    3: begin
-                        // Draw pixel 3
-                        pixelData <= colorAdapter(fourPixelWord[3:0]);
-                        // Transfer nextWord into fourPixelWord
-                        fourPixelWord <= nextWord;
-                    end
-                endcase
+            addr_b              <= BUFFER_START;
+            vgaUsingMemory      <= 1'b0;
+            wordDelayed         <= 16'd0;
+            pixelIndexDelayed   <= 2'd0;
+            drawingDelayed      <= 1'b0;
+            pixelData           <= colorAdapter(FULLBLACK);
+        end else begin
+            if (isDrawing &&
+                xRender < RENDER_WIDTH &&
+                yRender < RENDER_HEIGHT) begin
+                addr_b         <= BUFFER_START + wordIndex;
+                vgaUsingMemory <= 1'b1;
+            end else begin
+                vgaUsingMemory <= 1'b0;
             end
-            else begin
-                // do blanking
+
+            wordDelayed        <= data_out_b;
+            pixelIndexDelayed  <= pixelIndex;
+            drawingDelayed <= isDrawing &&
+                         xRender < RENDER_WIDTH &&
+                         yRender < RENDER_HEIGHT;
+
+            // Use delayed data to render
+            if (!drawingDelayed) begin
                 pixelData <= colorAdapter(FULLBLACK);
+            end else begin
+                case (pixelIndexDelayed)
+                    2'd0: pixelData     <= colorAdapter(wordDelayed[15:12]);
+                    2'd1: pixelData     <= colorAdapter(wordDelayed[11:8]);
+                    2'd2: pixelData     <= colorAdapter(wordDelayed[7:4]);
+                    2'd3: pixelData     <= colorAdapter(wordDelayed[3:0]);
+                    default: pixelData  <= colorAdapter(FULLBLACK);
+                endcase
             end
         end
     end
