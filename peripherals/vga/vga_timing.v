@@ -1,5 +1,6 @@
 /*
-Generates timing signals (horizontal and vertical sync)
+    Generates timing signals (horizontal and vertical sync)
+    Reports draw position
 */
 module vga_timing (
     // Inputs from FPGA

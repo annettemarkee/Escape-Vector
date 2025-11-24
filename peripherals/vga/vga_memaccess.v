@@ -1,5 +1,5 @@
 /*
-    Transfers frame buffer data to vga_colors.
+    Accesses memory for pixel color data.
 */
 module vga_memaccess (
     // Input: FPGA
@@ -56,41 +56,36 @@ module vga_memaccess (
     reg [15:0] fourPixelWord;            // current word data from RAM
 
     reg [1:0] pixelIndexDelayed;
-    reg drawingDelayed;
+    reg wasDrawing;
 
-    reg [1:0] state;
-    localparam REQUEST_WORD = 2'b00;
-    localparam LOAD_WORD    = 2'b01;
-    localparam DISPLAY_WORD = 2'b10;
-
+    // -- -- Clock Logic
     always @(posedge clock_px) begin
         if (reset) begin
-            addr_b              <= BUFFER_START;
-            vgaUsingMemory      <= 1'b0;
+            // Internal storage
             wordDelayed         <= 16'd0;
             pixelIndexDelayed   <= 2'd0;
-            drawingDelayed      <= 1'b0;
+            wasDrawing          <= 1'b0;
+            // Memory access
+            addr_b              <= BUFFER_START;
+            vgaUsingMemory      <= 1'b0;
+            // Output blank
             pixelData           <= colorAdapter(FULLBLACK);
         end else begin
-            if (isDrawing &&
-                xRender < RENDER_WIDTH &&
-                yRender < RENDER_HEIGHT) begin
+            if (isDrawing) begin
+                // Constantly pull from memory
                 addr_b         <= BUFFER_START + wordIndex;
                 vgaUsingMemory <= 1'b1;
             end else begin
                 vgaUsingMemory <= 1'b0;
             end
 
-            wordDelayed        <= data_out_b;
-            pixelIndexDelayed  <= pixelIndex;
-            drawingDelayed <= isDrawing &&
-                         xRender < RENDER_WIDTH &&
-                         yRender < RENDER_HEIGHT;
+            // Store delayed data
+            wordDelayed         <= data_out_b;
+            pixelIndexDelayed   <= pixelIndex;
+            wasDrawing          <= isDrawing;
 
             // Use delayed data to render
-            if (!drawingDelayed) begin
-                pixelData <= colorAdapter(FULLBLACK);
-            end else begin
+            if (wasDrawing) begin
                 case (pixelIndexDelayed)
                     2'd0: pixelData     <= colorAdapter(wordDelayed[15:12]);
                     2'd1: pixelData     <= colorAdapter(wordDelayed[11:8]);
@@ -98,6 +93,8 @@ module vga_memaccess (
                     2'd3: pixelData     <= colorAdapter(wordDelayed[3:0]);
                     default: pixelData  <= colorAdapter(FULLBLACK);
                 endcase
+            end else begin
+                pixelData <= colorAdapter(FULLBLACK);
             end
         end
     end
