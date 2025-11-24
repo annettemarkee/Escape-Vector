@@ -3,7 +3,7 @@ Generates timing signals (horizontal and vertical sync)
 */
 module vga_timing (
     // Inputs from FPGA
-    input wire pixelClock, reset,
+    input wire clock_px, reset,
     // Outputs to VGA_DISPLAY
     output reg HSYNC, VSYNC,
     // Outputs to vga_colors
@@ -30,10 +30,10 @@ module vga_timing (
     localparam vBackTime            = 33;
     localparam vFrameTime           = DRAW_HEIGHT + vSyncTime + vFrontTime + vBackTime;
 
-    assign isDrawing = (hCount < DRAW_WIDTH) && (vCount < DRAW_HEIGHT);
+    assign isDrawing = (hCount < MONITOR_WIDTH) && (vCount < MONITOR_HEIGHT);
 
     // Simple counting method
-    always @(posedge pixelClock) begin
+    always @(posedge clock_px) begin
         // Reset sets counters to 0, starting fresh
         if (reset) begin
             hCount <= 0;
@@ -49,9 +49,7 @@ module vga_timing (
                 else                        vCount <= vCount + 1;
             end
             // If we're mid-row, only hCount advances
-            else begin
-                hCount <= hCount + 1;
-            end
+            else hCount <= hCount + 1;
         end
     end
 

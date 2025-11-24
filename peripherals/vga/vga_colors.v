@@ -1,22 +1,19 @@
 /*
-Generates color signals (RGB per-pixel)
+    Generates color signals (RGB per-pixel)
 */
 module vga_colors (
-    input  wire        pixelClock,
-    input  wire        isDrawing,
-    input  wire [10:0] hCount,
-    input  wire [10:0] vCount,
-    output reg  [7:0]  RED,
-    output reg  [7:0]  GREEN,
-    output reg  [7:0]  BLUE
+    input  wire        clock_px, isDrawing,
+    input  wire [10:0] hCount, vCount,
+    input  wire [23:0] pixelData,
+    output reg  [7:0]  RED, GREEN, BLUE
 );
     // TODO: Draw pixels at locations
     // TODO: implement 64x48 scaling
-    always @(posedge pixelClock) begin
+    always @(posedge clock_px) begin
         if (isDrawing) begin
-            RED   <= 8'hFF;
-            GREEN <= 8'h00;
-            BLUE  <= 8'h00;
+            RED     <= pixelData[23:16];
+            GREEN   <= pixelData[15:8];
+            BLUE    <= pixelData[7:0];
         end
         else begin
             RED     <= 8'h00;

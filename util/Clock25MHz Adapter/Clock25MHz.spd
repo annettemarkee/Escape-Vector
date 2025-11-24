@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<simPackage>
- <file path="Clock25MHz_sim/Clock25MHz.vo" type="VERILOG" />
- <topLevel name="Clock25MHz" />
- <deviceFamily name="cyclonev" />
-</simPackage>

@@ -3,7 +3,7 @@
 
 module dual_port_ram #(
     parameter DATA_WIDTH = 16,
-    parameter ADDR_WIDTH = 8,
+    parameter ADDR_WIDTH = 10,
     parameter FAKE_ADDR_WIDTH = 16
     ) (
     input [(DATA_WIDTH-1):0] data_in_a,
@@ -26,19 +26,13 @@ module dual_port_ram #(
     assign real_addr_a = addr_a & 8'hFF;
 
     wire [ADDR_WIDTH-1:0] real_addr_b;
-    assign real_addr_b = addr_b & 8'hFF;
+    // assign real_addr_b = addr_b & 8'hFF;
+    assign real_addr_b = addr_b[ADDR_WIDTH-1:0];
 
     initial begin
         // Load program into memory
-        // $readmemb("reg_to_reg_asm.bin", ram);
-        $readmemb("./load_and_store_asm.bin", ram);
-
-        /*
-        // Store initial data into memory
-        ram['hC8] = 'h0;
-        ram['hC9] = 'h2;
-        ram['hCA] = 'h4;
-        ram['hCB] = 'hA;*/
+        // $readmemb("./load_and_store_asm.bin", ram);
+        $readmemb("./test_sprite.bin", ram, 0); // 16'h1000 after testing
     end
 
 

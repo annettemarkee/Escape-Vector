@@ -219,21 +219,6 @@ set_instance_assignment -name CONNECT_TO_SLD_NODE_ENTITY_PORT acq_data_in[7] -to
 set_instance_assignment -name POST_FIT_CONNECT_TO_SLD_NODE_ENTITY_PORT crc[18] -to auto_signaltap_0|gnd -section_id auto_signaltap_0
 set_instance_assignment -name POST_FIT_CONNECT_TO_SLD_NODE_ENTITY_PORT crc[26] -to auto_signaltap_0|gnd -section_id auto_signaltap_0
 set_instance_assignment -name CONNECT_TO_SLD_NODE_ENTITY_PORT acq_data_in[8] -to VGA_CLK -section_id auto_signaltap_0
-set_global_assignment -name TCL_SCRIPT_FILE "util/Clock25MHz Adapter/Clock25MHz_sim/mentor/msim_setup.tcl"
-set_global_assignment -name TCL_SCRIPT_FILE "util/Clock25MHz Adapter/Clock25MHz_sim/aldec/rivierapro_setup.tcl"
-set_global_assignment -name VERILOG_OUTPUT_FILE "util/Clock25MHz Adapter/Clock25MHz_sim/Clock25MHz.vo"
-set_global_assignment -name SOURCE_FILE "util/Clock25MHz Adapter/Clock25MHz_sim.f"
-set_global_assignment -name SOURCE_FILE "util/Clock25MHz Adapter/Clock25MHz.spd"
-set_global_assignment -name SIP_FILE "util/Clock25MHz Adapter/Clock25MHz.sip"
-set_global_assignment -name SOURCE_FILE "util/Clock25MHz Adapter/Clock25MHz.ppf"
-set_global_assignment -name BSF_FILE "util/Clock25MHz Adapter/Clock25MHz.bsf"
-set_global_assignment -name QIP_FILE "util/Clock25MHz Adapter/Clock25MHz.qip"
-set_global_assignment -name SOURCE_FILE "util/Clock25MHz Adapter/Clock25MHz.cmp"
-set_global_assignment -name VERILOG_FILE peripherals/vga/vga_top.v
-set_global_assignment -name VERILOG_FILE peripherals/vga/vga_timing.v
-set_global_assignment -name VERILOG_FILE peripherals/vga/vga_colors.v
-set_global_assignment -name VERILOG_FILE InvisibleSalamandersProject.v
-set_global_assignment -name SIGNALTAP_FILE peripherals/vga/vga_debug.stp
 set_instance_assignment -name POST_FIT_CONNECT_TO_SLD_NODE_ENTITY_PORT acq_clk -to CLOCK -section_id auto_signaltap_0
 set_instance_assignment -name CONNECT_TO_SLD_NODE_ENTITY_PORT acq_data_in[9] -to hCount[0] -section_id auto_signaltap_0
 set_instance_assignment -name CONNECT_TO_SLD_NODE_ENTITY_PORT acq_data_in[10] -to hCount[10] -section_id auto_signaltap_0
@@ -266,5 +251,13 @@ set_instance_assignment -name POST_FIT_CONNECT_TO_SLD_NODE_ENTITY_PORT crc[17] -
 set_instance_assignment -name POST_FIT_CONNECT_TO_SLD_NODE_ENTITY_PORT crc[21] -to auto_signaltap_0|gnd -section_id auto_signaltap_0
 set_instance_assignment -name POST_FIT_CONNECT_TO_SLD_NODE_ENTITY_PORT crc[25] -to auto_signaltap_0|vcc -section_id auto_signaltap_0
 set_instance_assignment -name POST_FIT_CONNECT_TO_SLD_NODE_ENTITY_PORT crc[30] -to auto_signaltap_0|vcc -section_id auto_signaltap_0
-set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
+set_global_assignment -name VERILOG_FILE peripherals/vga/vga_memaccess.v
+set_global_assignment -name BINARY_FILE memory/test_sprite.bin
+set_global_assignment -name VERILOG_FILE memory/dual_port_ram.v
+set_global_assignment -name VERILOG_FILE peripherals/vga/vga_top.v
+set_global_assignment -name VERILOG_FILE peripherals/vga/vga_timing.v
+set_global_assignment -name VERILOG_FILE peripherals/vga/vga_colors.v
+set_global_assignment -name VERILOG_FILE InvisibleSalamandersProject.v
+set_global_assignment -name SIGNALTAP_FILE peripherals/vga/vga_debug.stp
 set_global_assignment -name SLD_FILE db/vga_debug_auto_stripped.stp
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
