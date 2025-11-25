@@ -16,14 +16,13 @@ module vga_memaccess (
     localparam BUFFER_START     = 0; // 16'hA200;    // 0 for test purposes
 
     // -- -- Local Variables
-    wire  [7:0] xRender = (hCount / 10); // 0-63 plus blanking
-    wire  [6:0] yRender = (vCount / 10); // 0-47 plus blanking
+    wire  [9:0] xRender = (hCount / 10); // 0-63 plus blanking
+    wire  [9:0] yRender = (vCount / 10); // 0-47 plus blanking
     wire [12:0] xyRender = xRender + (64 * yRender); // current pixel position
 
-    wire  [1:0] pixelIndex = xRender[1:0]; // current pixel 0 1 2 3 in a given word
+    wire  [1:0] pixelIndex = xRender % 4; // current pixel 0 1 2 3 in a given word
 
-    // word index in memory: xyRender pixel without bottom 0-3 value
-    wire [15:0] wordIndex = xyRender[12:2];
+    wire [15:0] wordIndex = xyRender[12:2]; // current word 0-15 in a row
     reg  [15:0] wordCurrent;
     reg  [15:0] wordBuffer;
 
@@ -31,13 +30,13 @@ module vga_memaccess (
     always @(posedge clock_px) begin
         if (reset) begin
             // Internal storage
-            wordCurrent         <= 16'd0;
-            wordBuffer           <= 0;
+            wordCurrent                 <= 16'd0;
+            wordBuffer                  <= 0;
             // Memory access
-            addr_b              <= BUFFER_START;
-            vga_req       <= 1'b0;
+            addr_b                      <= BUFFER_START;
+            vga_req                     <= 1'b0;
             // Output blank
-            colorCode           <= 4'b0000;
+            colorCode                   <= 4'b0000;
         end else begin
             if (isDrawing) begin
                 case (pixelIndex)
