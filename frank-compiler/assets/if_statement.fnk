@@ -1,5 +1,7 @@
 const tmp = 14;
 
+store in_memory = [0x0];
+
 inline init() {
     set $sp = #move8(0xFF);
 }
@@ -44,6 +46,12 @@ inline __be_i($lhs, rhs_imm, addr) {
 
 // ----------
 
+inline add_if_large(val) {
+    #if val > 5 {
+        nop;
+    };
+}
+
 fn test() {
     addi $0 1;
     add $4 $0;
@@ -80,5 +88,6 @@ fn main() {
         addi $1 5;
         addi $2 5;
     };
+
     halt;
 }

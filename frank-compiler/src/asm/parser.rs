@@ -174,6 +174,7 @@ pub(super) enum BinaryOp {
     Lsh,
     And,
     Or,
+    Pow,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -184,6 +185,10 @@ pub(super) enum BooleanOp {
     GreaterThan,
     LessThanEquals,
     GreaterThanEquals,
+    Above,
+    AboveEquals,
+    Below,
+    BelowEquals,
 }
 
 impl BooleanOp {
@@ -199,6 +204,10 @@ impl BooleanOp {
             BooleanOp::GreaterThan => (rhs, BooleanOp::LessThan, lhs),
             BooleanOp::LessThanEquals => (rhs, BooleanOp::GreaterThanEquals, lhs),
             BooleanOp::GreaterThanEquals => (rhs, BooleanOp::LessThanEquals, lhs),
+            BooleanOp::Above => (rhs, BooleanOp::Below, lhs),
+            BooleanOp::Below => (rhs, BooleanOp::Above, lhs),
+            BooleanOp::AboveEquals => (rhs, BooleanOp::BelowEquals, lhs),
+            BooleanOp::BelowEquals => (rhs, BooleanOp::AboveEquals, lhs),
         }
     }
 
@@ -210,6 +219,10 @@ impl BooleanOp {
             BooleanOp::GreaterThanEquals => BooleanOp::LessThan,
             BooleanOp::GreaterThan => BooleanOp::LessThanEquals,
             BooleanOp::LessThanEquals => BooleanOp::GreaterThan,
+            BooleanOp::Below => BooleanOp::AboveEquals,
+            BooleanOp::Above => BooleanOp::BelowEquals,
+            BooleanOp::BelowEquals => BooleanOp::Above,
+            BooleanOp::AboveEquals => BooleanOp::Below,
         }
     }
 
@@ -221,6 +234,10 @@ impl BooleanOp {
             BooleanOp::GreaterThan => lhs > rhs,
             BooleanOp::LessThanEquals => lhs <= rhs,
             BooleanOp::GreaterThanEquals => lhs >= rhs,
+            BooleanOp::Above => (lhs as u64) < (rhs as u64),
+            BooleanOp::Below => (lhs as u64) > (rhs as u64),
+            BooleanOp::AboveEquals => (lhs as u64) <= (rhs as u64),
+            BooleanOp::BelowEquals => (lhs as u64) >= (rhs as u64),
         }
     }
 }
@@ -343,6 +360,7 @@ where
             just(Token::Op(">>")).to(BinaryOp::Rsh),
             just(Token::Op("&")).to(BinaryOp::And),
             just(Token::Op("|")).to(BinaryOp::Or),
+            just(Token::Op("^")).to(BinaryOp::Pow),
         ));
 
         let shift = unary
@@ -494,6 +512,10 @@ where
             just(Token::Op(">")).to(BooleanOp::GreaterThan),
             just(Token::Op("<=")).to(BooleanOp::LessThanEquals),
             just(Token::Op(">=")).to(BooleanOp::GreaterThanEquals),
+            just(Token::Op("|<")).to(BooleanOp::Below),
+            just(Token::Op("|>")).to(BooleanOp::Above),
+            just(Token::Op("|<=")).to(BooleanOp::BelowEquals),
+            just(Token::Op("|>=")).to(BooleanOp::AboveEquals),
         ))
         .boxed();
 

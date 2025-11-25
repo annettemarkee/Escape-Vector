@@ -15,7 +15,7 @@ use chumsky::span::SimpleSpan;
 pub use self::_export::*;
 
 // A few type definitions to be used by our parsers below
-pub type Span = SimpleSpan;
+pub type Span = SimpleSpan<usize>;
 pub type Spanned<T> = (T, Span);
 
 #[derive(Debug)]

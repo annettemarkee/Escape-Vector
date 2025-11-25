@@ -28,6 +28,14 @@ fn get_compiler_function(argument_pair: &ArgumentPair, op: &BooleanOp) -> &'stat
         (BooleanOp::GreaterThan, ArgumentPair::RegImm) => "__bgt_i",
         (BooleanOp::GreaterThanEquals, ArgumentPair::RegReg) => "__bgte",
         (BooleanOp::GreaterThanEquals, ArgumentPair::RegImm) => "__bgte_i",
+        (BooleanOp::Above, ArgumentPair::RegReg) => "__ba",
+        (BooleanOp::Above, ArgumentPair::RegImm) => "__ba_i",
+        (BooleanOp::AboveEquals, ArgumentPair::RegReg) => "__bae",
+        (BooleanOp::AboveEquals, ArgumentPair::RegImm) => "__bae_i",
+        (BooleanOp::Below, ArgumentPair::RegReg) => "__bb",
+        (BooleanOp::Below, ArgumentPair::RegImm) => "__bb_i",
+        (BooleanOp::BelowEquals, ArgumentPair::RegReg) => "__bbe",
+        (BooleanOp::BelowEquals, ArgumentPair::RegImm) => "__bbe_i",
     }
 }
 

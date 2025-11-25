@@ -39,12 +39,60 @@ pub enum NInstruction {
     Halt = 0b1111111100000000u16,
 }
 
+const IS_FLAG_1: u16 = 0b111100010000; // BZN
+const IS_FLAG_0: u16 = 0b111100100000; // BZE
+
+const FLAG_CARRY: u16 = 0;
+const FLAG_LOW: u16 = 2;
+const FLAG_OVERFLOW: u16 = 5;
+const FLAG_ZERO: u16 = 6;
+const FLAG_NEGATIVE: u16 = 7;
+
 #[discriminant(u16)]
 #[derive(Debug, PartialEq)]
 pub enum SInstruction {
     Jmpa = 0b111100000000u16,
-    Be = 0b111100010010u16,
-    Bne = 0b111100100010u16,
+
+    // Special instructions in the CPU
+    // Goes [opcode 8][flag index][addr reg]
+    //
+    // flags are:
+    //   0 - CARRY
+    //   2 - LOW
+    //   5 - OVERFLOW
+    //   6 - ZERO
+    //   7 - NEGATIVE
+    //
+    // bzn 11110001
+    // bze 11110010
+    //
+    // 'be' is flags[index] == 0; // internally BZN
+    // 'bne' is flags[index] != 1; // internally BZE
+    Be = IS_FLAG_1 | FLAG_ZERO,  // branch equal
+    Bne = IS_FLAG_0 | FLAG_ZERO, // branch not equal
+
+    Bcar = IS_FLAG_1 | FLAG_CARRY,
+    Bncar = IS_FLAG_0 | FLAG_CARRY,
+
+    Blow = IS_FLAG_1 | FLAG_LOW,
+    Bnlow = IS_FLAG_0 | FLAG_LOW,
+
+    Bflow = IS_FLAG_1 | FLAG_OVERFLOW,
+    Bnflow = IS_FLAG_0 | FLAG_OVERFLOW,
+
+    Bneg = IS_FLAG_1 | FLAG_NEGATIVE,
+    Bnneg = IS_FLAG_0 | FLAG_NEGATIVE,
+
+    Flgs = 0b111111000000u16,
+
+    Bgt = 0b1110_0000_0000u16,
+    Bgte = 0b1110_0001_0000u16,
+    Blt = 0b1110_0010_0000u16,
+    Blte = 0b1110_0011_0000u16,
+    Ba = 0b1110_0100_0000u16,
+    Bae = 0b1110_0101_0000u16,
+    Bb = 0b1110_0110_0000u16,
+    Bbe = 0b1110_0111_0000u16,
 }
 
 impl RInstruction {
@@ -131,8 +179,25 @@ impl TryFrom<&str> for SInstruction {
     fn try_from(value: &str) -> Result<Self, Self::Error> {
         match value {
             "jmpa" => Ok(SInstruction::Jmpa),
-            "be" => Ok(SInstruction::Be),
-            "bne" => Ok(SInstruction::Bne),
+            "flgs" => Ok(SInstruction::Flgs),
+            "be" | "bz" => Ok(SInstruction::Be),
+            "bne" | "bnz" => Ok(SInstruction::Bne),
+            "bflow" => Ok(SInstruction::Bflow),
+            "bnflow" => Ok(SInstruction::Bnflow),
+            "blow" => Ok(SInstruction::Blow),
+            "bnlow" => Ok(SInstruction::Bnlow),
+            "bcar" => Ok(SInstruction::Bcar),
+            "bncar" => Ok(SInstruction::Bncar),
+            "bneg" => Ok(SInstruction::Bneg),
+            "bnneg" => Ok(SInstruction::Bnneg),
+            "bgt" => Ok(SInstruction::Bgt),
+            "bgte" => Ok(SInstruction::Bgte),
+            "blt" => Ok(SInstruction::Blt),
+            "blte" => Ok(SInstruction::Blte),
+            "ba" => Ok(SInstruction::Ba),
+            "bae" => Ok(SInstruction::Bae),
+            "bb" => Ok(SInstruction::Bb),
+            "bbe" => Ok(SInstruction::Bbe),
             _ => Err(anyhow::anyhow!("No instruction name: '{}'", value)),
         }
     }

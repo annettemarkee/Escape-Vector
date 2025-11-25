@@ -18,6 +18,7 @@ pub(super) enum Token<'src> {
     Ctrl(&'src str),
     Num(i64),
     Ident(&'src str),
+    Str(&'src str),
     Instr(InstrType, &'src str),
     Inline,
     Macro,
@@ -38,6 +39,7 @@ impl fmt::Display for Token<'_> {
             Token::Op(x) => write!(f, "{x}"),
             Token::Ctrl(x) => write!(f, "{x}"),
             Token::Num(x) => write!(f, "{x}"),
+            Token::Str(x) => write!(f, "{x}"),
             Token::Ident(x) => write!(f, "{x}"),
             Token::Instr(_, x) => write!(f, "{x}"),
             Token::Inline => write!(f, "inline"),
@@ -95,10 +97,12 @@ pub(super) fn lexer<'src>()
     let ident = text::ascii::ident().map(|ident: &str| match ident {
         "add" | "addu" | "addcu" | "sub" | "cmp" | "and" | "or" | "xor" | "not" | "lsh" | "ash"
         | "load" | "stor" => Token::Instr(InstrType::R, ident),
-        "addi" | "addui" | "addci" | "addcui" | "subi" | "cmpi" | "lshi" | "rshi" => {
+        "addi" | "addui" | "addci" | "addcui" | "subi" | "cmpi" | "lshi" | "ashi" => {
             Token::Instr(InstrType::I, ident)
         }
-        "be" | "bne" | "jmpa" => Token::Instr(InstrType::S, ident),
+        "be" | "bne" | "blow" | "bnlow" | "bflow" | "bnflow" | "bcar" | "bncar" | "bneg"
+        | "bnneg" | "bz" | "bnz" | "jmpa" | "flgs" | "bgt" | "bgte" | "blt" | "blte" | "ba"
+        | "bae" | "bb" | "bbe" => Token::Instr(InstrType::S, ident),
         "nop" | "halt" => Token::Instr(InstrType::N, ident),
         "if" => Token::If,
         "else" => Token::Else,
@@ -118,7 +122,12 @@ pub(super) fn lexer<'src>()
         .map(Token::Ctrl)
         .boxed();
 
-    let token = choice((num, ctrl, op, ident)).boxed();
+    let string_literal = just('"')
+        .ignore_then(none_of('"').repeated().to_slice())
+        .then_ignore(just('"'))
+        .map(Token::Str);
+
+    let token = choice((num, ctrl, op, ident, string_literal)).boxed();
 
     let singleline_comment = just("//")
         .then(any().and_is(just("\n").not()).repeated())

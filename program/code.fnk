@@ -1,0 +1,434 @@
+// MEMORY LAYOUT
+// 0x0000 - program
+// 0xA000 - peripherals
+// 0xA200 - VGA
+// 0xFFFF - stack
+
+// CONTRACTS
+// Registers 0-5 are owned by the callee function (the function that is called)
+// Registers 6-11 are owned by the caller function (the function that calls)
+// Registers 13/14 are entirely free game
+// Registers 15 is stack pointer
+
+const tmp = 14;
+const tmp2 = 13;
+
+const ADDR_SIZE = 16;
+const IMM_SIZE = 8;
+
+
+const ADC_ADDR = 0xA010;
+const HEX_BASE_ADDR = 0xA000;
+const HEX0_ADDR = (HEX_BASE_ADDR + 0);
+const HEX1_ADDR = (HEX_BASE_ADDR + 1);
+const HEX2_ADDR = (HEX_BASE_ADDR + 2);
+
+const sp = sp;
+
+// --------------------
+// STATIC DATA
+
+store player1_x_pos = [0];
+store player1_y_pos = [0];
+
+store player1_x_vel = [0];
+store player1_y_vel = [0];
+
+store player1_x_acc = [0];
+store player1_y_acc = [0];
+
+
+// --------------------
+// HELPER INLINE FUNCTIONS
+
+inline clear($reg) {
+    xor $reg $reg;
+}
+
+inline __move16_safe_internal(imm) -> $out {
+    addi $out (imm >> 8);
+    lshi $out 8;
+    addi $out (imm & ((1 << IMM_SIZE) - 1));
+}
+
+inline move16(imm) -> $out {
+    #clear($out);
+    #if imm < (1 << IMM_SIZE) {
+        // Immediate is less that 8 bits
+        addi $out imm;
+    } else {
+        set $out = #__move16_safe_internal(imm);
+    };
+}
+
+inline move16r($in) -> $out {
+    #clear($out);
+    addu $out $in;
+}
+
+inline swap($one, $two) {
+    set $tmp = #move16r($one);
+    set $one = #move16r($two);
+    set $two = #move16r($tmp);
+}
+
+inline move16_safe(imm) -> $out {
+    #clear($out);
+    set $out = #__move16_safe_internal(imm);
+}
+
+inline pop() -> $out {
+    // stor <dest> <addr>
+    // load <dest> <addr>
+    load $out $sp;
+    addui $sp 1;
+}
+
+inline push(imm) {
+    set $tmp = #move16(imm);
+    // TODO: is subi the correct choice?
+    subi $sp 1;
+    stor $sp $tmp;
+}
+
+inline push_safe(imm) {
+    set $tmp = #move16_safe(imm);
+    subi $sp 1;
+    stor $sp $tmp;
+}
+
+// --------------------
+// REQUIRED COMPILER FUNCTIONS
+
+inline __push_addr($sp, addr) {
+    #push_safe(addr);
+}
+
+inline __jump_addr(addr) {
+    set $tmp = #move16_safe(addr);
+    jmpa $tmp;
+}
+
+inline __jump_stack($sp) {
+    set $tmp = #pop();
+    jmpa $tmp;
+}
+
+// Comparison functions
+inline __cmpi_internal($lhs, rhs_imm) {
+    #if rhs_imm < (1 << IMM_SIZE) {
+        // Can fit in immediate
+        cmpi $lhs rhs_imm;
+    } else {
+        // Larger imm
+        set tmp2 = #move16(rhs_imm);
+        cmp $lhs $tmp2;
+    };
+}
+
+inline __be($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    be $tmp;
+}
+
+inline __be_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    be $tmp;
+}
+
+inline __bne($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bne $tmp;
+}
+
+inline __bne_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bne $tmp;
+}
+
+inline __blt($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    blt $tmp;
+}
+
+inline __blt_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    blt $tmp;
+}
+
+inline __bgt($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bgt $tmp;
+}
+
+inline __bgt_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bgt $tmp;
+}
+
+inline __blte($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    blte $tmp;
+}
+
+inline __blte_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    blte $tmp;
+}
+
+inline __bgte($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bgte $tmp;
+}
+
+inline __bgte_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bgte $tmp;
+}
+
+inline __bb($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bb $tmp;
+}
+
+inline __bb_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bb $tmp;
+}
+
+inline __ba($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    ba $tmp;
+}
+
+inline __ba_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    ba $tmp;
+}
+
+inline __bbe($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bbe $tmp;
+}
+
+inline __bbe_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bbe $tmp;
+}
+
+inline __bae($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bae $tmp;
+}
+
+inline __bae_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bae $tmp;
+}
+
+// --------------------
+// xoroshiro code
+// https://prng.di.unimi.it/xoroshiro64starstar.c
+// Written in 2018 by David Blackman and Sebastiano Vigna (vigna@acm.org)
+// Vaguely moved to assembly
+// Also referenced https://github.com/ZiCog/xoroshiro/blob/master/src/main/c/xoroshiro.h
+
+// These can't be 0. Were doing F0CACCIA (focaccia)
+store XOROSHIRO_SEED = [0xF0CA, 0xCCIA];
+
+inline __xoro_add_entropy($seed_high, $seed_low, $entr) {
+    // Xor, then switch
+    xor $seed_low $entr;
+    #swap($seed_high, $seed_low);
+}
+
+// Shift 16-bit number x by k
+// (x << k) | (x >> (16 - k));
+inline rotl($x, k) {
+    set $tmp = #move16r($x);
+
+    // Shift x left
+    lshi $x k;
+
+    // Isolate the truncated bits
+    ashi $tmp ((k % 16) - 16);
+
+    set $tmp2 = #move16((2^k) - 1);
+    xor $tmp $tmp2;
+
+    // Combine
+    xor $x $tmp;
+}
+
+inline __xoro_next($seed_high, $seed_low, $reserved) -> $out {
+    set $out = #move16r($seed_low);
+    addu $seed_low $seed_high;
+
+    #rotl($out, 9);
+
+    addu $out $seed_low;
+    // Out is finished, now just time to rotate the seed
+
+    xor $seed_high $seed_low;
+    #rotl($seed_low, 13);
+    xor $seed_low $seed_high;
+
+    set $tmp = #move16r($seed_high);
+    lshi $tmp 5;
+    #rotl($seed_high, 10);
+}
+
+// TODO: mark $0) as an output
+fn xoro_next($0) {
+    let seed_low = 1;
+    let seed_high = 2;
+    let seed_low_addr = 3;
+    let seed_high_addr = 4;
+
+    set $seed_low_addr = #move16_safe(XOROSHIRO_SEED + 0);
+    set $seed_high_addr = #move16_safe(XOROSHIRO_SEED + 1);
+
+    load $seed_low $seed_low_addr;
+    load $seed_high $seed_high_addr;
+
+    set $0 = #__xoro_next($seed_low, $seed_high, $2);
+
+    stor $seed_low $seed_low_addr;
+    stor $seed_high $seed_high_addr;
+}
+
+fn xoro_add_entropy();
+
+// --------------------
+// PROGRAM CODE
+
+// First code to be called when the program starts.
+// This should just be used to set up state, not
+// necessarily call other functions.
+inline init() {
+    set $sp = #move16((1 << ADDR_SIZE) - 1);
+
+    // Clear the hex values
+    #clear($0);
+    #set_hex(0, $0);
+    #set_hex(1, $0);
+    #set_hex(2, $0);
+}
+
+inline get_adc() -> $out {
+    set $tmp = #move16(ADC_ADDR);
+    load $out $tmp;
+}
+
+inline set_hex(index, $val) {
+    #if index == 0 {
+        set $tmp = #move16(HEX0_ADDR);
+    } else {
+        #if index == 1 {
+            set $tmp = #move16(HEX1_ADDR);
+        } else {
+            set $tmp = #move16(HEX2_ADDR);
+        };
+    };
+    stor $val $tmp;
+}
+
+fn poll_adc() {
+    let x1 = 0;
+    let y1 = 1;
+    let x2 = 2;
+    let y2 = 3;
+    let work = 4;
+
+    set $work = #move16(0xF);
+    set $x1 = #get_adc();
+
+    // Grab, shift, truncate
+    set $y1 = #move16r($x1);
+    lshi $y1 4;
+    and $y1 $work;
+
+    set $x2 = #move16r($x1);
+    lshi $x2 8;
+    and $x2 $work;
+
+    set $y2 = #move16r($x1);
+    lshi $y2 12;
+    and $y2 $work;
+
+    // Finally do the x stuff
+    and $x1 $work;
+
+    // ADC values are 0-15
+
+    let low = 6;
+    let high = 11;
+    #clear($0);
+    if $x1 > low {
+        addi $0 1;
+    };
+    if $x1 > high {
+        addi $0 1;
+    };
+    lshi $0 4;
+    if $y1 > low {
+        addi $0 1;
+    };
+    if $y1 > high {
+        addi $0 1;
+    };
+
+    #set_hex(0, $0);
+
+    #clear($0);
+    if $x2 > low {
+        addi $0 1;
+    };
+    if $x2 > high {
+        addi $0 1;
+    };
+    lshi $0 4;
+    if $y2 > low {
+        addi $0 1;
+    };
+    if $y2 > high {
+        addi $0 1;
+    };
+}
+
+// Inline so we don't waste stack space
+inline game_loop() {
+    @poll_adc();
+}
+
+// Entry point into the code
+fn main() {
+    // Initialize
+    #init(); 
+
+    // Now run the actual game loop. This will run *forever* (until halt)
+    loop {
+        #game_loop();
+    };
+    halt;
+}

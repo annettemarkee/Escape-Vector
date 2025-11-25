@@ -38,6 +38,17 @@ pub fn eval_num_expr<'src>(
                 BinaryOp::Rsh => numx >> numy,
                 BinaryOp::And => numx & numy,
                 BinaryOp::Or => numx | numy,
+                BinaryOp::Pow => {
+                    let Ok(numy_real) = numy.try_into() else {
+                        return Err(Error {
+                            msg: format!(
+                                "When using power, number must not be above 2^32. Got {numy}"
+                            ),
+                            span: y.1,
+                        });
+                    };
+                    numx.pow(numy_real)
+                }
             };
             Ok(Value { depends, num })
         }
@@ -292,6 +303,14 @@ mod tests {
         assert_eq!(
             eval_expr_simple("test expression", "1 << 2"),
             Value::normal(4)
+        )
+    }
+
+    #[test]
+    fn simple_expression_pow() {
+        assert_eq!(
+            eval_expr_simple("test expression", "2 ^ 4 - 1"),
+            Value::normal(15)
         )
     }
 
