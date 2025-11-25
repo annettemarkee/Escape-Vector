@@ -52,27 +52,30 @@ module peripherals_top (
     wire [15:0] vga_data;
     wire        vga_we;
     wire        vga_grant;
+    
+    
 
     // Hex display
     wire        hex_display_req;
     wire [15:0] hex_display_addr;
-    wire [15:0] hex_display_data;
+    //wire [15:0] hex_display_data;
     wire        hex_display_we;
     wire [15:0] hex_display_grant;
 
     // VGA has higher priority
     always @(posedge clock or negedge reset) begin
-        if (!reset_n) begin
+        if (!reset) begin
             ram_addr_b     <= 0;
             ram_data_in_b  <= 0;
             ram_we_b       <= 0;
         end else begin
-            if (vga_req) begin
-                // Grant VGA access
-                ram_addr_b    <= vga_addr;
-                ram_data_in_b <= vga_data;
-                ram_we_b      <= vga_we;
-            end else if (adc_req) begin
+            // if (vga_req) begin
+            //     // Grant VGA access
+            //     ram_addr_b    <= vga_addr;
+            //     ram_data_in_b <= vga_data;
+            //     ram_we_b      <= vga_we;
+            // end else 
+            if (adc_req) begin
                 // Grant ADC access if VGA is not requesting
                 ram_addr_b    <= adc_addr;
                 ram_data_in_b <= adc_data;
@@ -80,7 +83,7 @@ module peripherals_top (
             end else if (hex_display_req) begin
                 // Grant HEX display access if no other requests
                 ram_addr_b    <= hex_display_addr;
-                ram_data_in_b <= hex_display_data;
+                ram_data_in_b <= 0; // Not writing data from HEX display
                 ram_we_b      <= hex_display_we;
             end else begin
                 // No rquests
@@ -97,11 +100,14 @@ module peripherals_top (
         .ADC_SCK(ADC_SCK),
         .ADC_SDI(ADC_SDI),
         .ADC_SDO(ADC_SDO),
+        .adc_data_out(adc_data),
+        .adc_addr(adc_addr),
+        .adc_we(adc_we),
 
         .adc_req(adc_req)
     );
 
-    hex_displat hex_display_inst (
+    hex_display hex_display_inst (
         .clk(clock),
         .reset(reset),
 
