@@ -9,9 +9,11 @@ module vga_top (
     input  [15:0] data_out_b,
     // Output: Memory
     output [15:0] addr_b,
+    output [15:0] data_in_b;
+    output        vga_write, // 1 if VGA is writing memory
     */
     // Internal Output: ADC
-    output       vgaUsingMemory,
+    output       vga_req, // 1 if VGA is reading or writing memory
     // External Output: VGA Display
     output       HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N,
     output [7:0] RED, GREEN, BLUE
@@ -68,7 +70,7 @@ module vga_top (
         .data_out_b(data_out_b),
         .addr_b(addr_b),
         .colorCode(colorCode),
-        .vgaUsingMemory(vgaUsingMemory)
+        .vga_req(vga_req)
     );
 
     // -- -- Colors Module

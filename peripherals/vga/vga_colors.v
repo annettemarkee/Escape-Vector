@@ -29,7 +29,7 @@ module vga_colors (
 
     always @(posedge clock_px) begin
         if (isDrawing) begin
-            RGB <= colorAdapter(colorCode);
+            RGB     <= colorAdapter(colorCode);
             RED     <= RGB[23:16];
             GREEN   <= RGB[15:8];
             BLUE    <= RGB[7:0];

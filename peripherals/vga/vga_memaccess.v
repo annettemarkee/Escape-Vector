@@ -10,8 +10,8 @@ module vga_memaccess (
     input      [15:0] data_out_b,
     // Output: Internal
     output reg [15:0] addr_b,
-    output reg [3:0] colorCode,
-    output reg        vgaUsingMemory
+    output reg [3:0]  colorCode,
+    output reg        vga_req   
 );
     // -- -- Local Parameters
     // Sizes and Offsets
@@ -20,7 +20,7 @@ module vga_memaccess (
     localparam MONITOR_HEIGHT   = 480;
     localparam RENDER_WIDTH     = MONITOR_WIDTH / 10;           // Pixels, 64 for 640x480
     localparam RENDER_HEIGHT    = MONITOR_HEIGHT / 10;          // Pixels, 48 for 640x480
-    localparam BUFFER_START     = 0; // 16'h1000;               // 0 for test purposes
+    localparam BUFFER_START     = 0; // 16'hA200;               // 0 for test purposes
     localparam WORDS_ROW        = RENDER_WIDTH / 4;             // 16 for 640x480
 
     // -- -- Local Variables
@@ -39,7 +39,6 @@ module vga_memaccess (
     reg wasDrawing;
 
     // -- -- Clock Logic
-    // TODO: Move color adapter logic to vga_colors, and just send vga_colors the current pixel's 4-bit code
     always @(posedge clock_px) begin
         if (reset) begin
             // Internal storage
@@ -48,16 +47,16 @@ module vga_memaccess (
             wasDrawing          <= 1'b0;
             // Memory access
             addr_b              <= BUFFER_START;
-            vgaUsingMemory      <= 1'b0;
+            vga_req       <= 1'b0;
             // Output blank
             colorCode           <= 4'b0000;
         end else begin
             if (isDrawing) begin
                 // Constantly pull from memory
                 addr_b         <= BUFFER_START + wordIndex;
-                vgaUsingMemory <= 1'b1;
+                vga_req  <= 1'b1;
             end else begin
-                vgaUsingMemory <= 1'b0;
+                vga_req  <= 1'b0;
             end
 
             // Store delayed data
