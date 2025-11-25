@@ -6,18 +6,22 @@ module adc_top_test (
     output wire ADC_SCK,
     output wire ADC_SDI,
     input  wire ADC_SDO,
+     output wire [15:0] adc_data_out
+    // output wire [15:0] adc_addr,
+    // output wire adc_we,
+    // output wire adc_req,
 
     // debug
-    output wire [6:0] HEX0,
-    output wire [6:0] HEX1,
-    output wire [6:0] HEX2,
-    output wire [6:0] HEX3,
-    output wire [6:0] HEX4,
-    output wire [6:0] HEX5
+    // output wire [6:0] HEX0,
+    // output wire [6:0] HEX1,
+    // output wire [6:0] HEX2,
+    // output wire [6:0] HEX3,
+    // output wire [6:0] HEX4,
+    // output wire [6:0] HEX5
 );
 
-reg clk_out;
 wire measurment_done;
+reg clk_out;
 
 reg measure_start;
 reg [2:0] measure_ch;
@@ -36,51 +40,63 @@ wire [11:0] measured_data;
 //         counter <= counter + 1;
 //         measure_start <= 1'b0;  // keep low
 //     end
-// end 
+// end
+
+localparam BASE_ADDR = 16'hA010;
+assign adc_data_out = BASE_ADDR;
+
 
 reg RESET_N;
 
 initial begin
     RESET_N = 1;
-    measure_ch = 1;
-    ch_to_measure = 1;
+    measure_ch = 0;
+    ch_to_measure = 0;
 end
 
-reg [11:0] x_val;
-reg [11:0] y_val;
-reg [11:0] z_val;
-parameter PERIOD = 2000;
-reg [9:0] settle_cnt = 0;
+reg [11:0] x1_val;
+reg [11:0] y1_val;
+reg [11:0] x2_val;
+reg [11:0] y2_val;
 
 always @(posedge clk_out or negedge RESET_N) begin
     if (!RESET_N) begin
         measure_start <= 0;
-        x_val <= 0;
-        y_val <= 0;
+        x1_val <= 0;
+        y1_val <= 0;
+        x2_val <= 0;
+        y2_val <= 0;
     end else begin
         measure_start <= 1'b0;
+        adc_req <= 1'b1;
+
 
         // capture data when conversion done
         if (measurment_done) begin
-            if (measure_ch == 0) begin
-                x_val <= measured_data;
-            end else if (measure_ch == 1) begin
-                y_val <= measured_data;
+            if (measure_ch == 2) begin
+                x1_val <= measured_data;
+            end else if (measure_ch == 3) begin
+                y1_val <= measured_data;
+            end else if (measure_ch == 0) begin
+                x2_val <= measured_data;
             end else begin
-                z_val <= measured_data;
+                y2_val <= measured_data;
             end
             measure_start <= 1'b1;        // pulse to start conversion
             if (ch_to_measure == 0) begin
                 ch_to_measure <= 1;
             end else if (ch_to_measure == 1) begin
                 ch_to_measure <= 2;
+            end else if (ch_to_measure ==2) begin
+                ch_to_measure <= 3;
             end else begin
                 ch_to_measure <= 0;
             end
-            measure_ch <= ch_to_measure;
-
+            adc_data_out <= {x1_val[11:8], y1_val[11:8], x2_val[11:8], y2_val[11:8]};
         end
+        measure_ch <= ch_to_measure;
     end
+    adc_req <= 1'b0;              // request ADC bus
 end
 
 always @(posedge CLOCK_50 or negedge RESET_N) begin
@@ -107,32 +123,32 @@ adc_controller adc_test (
 
 // Quick debug: display high bits of X on LEDs
 bch_to_sev_seg seg_decoder_xvalue_0 (
-    .bch(x_val[7:4]),
+    .bch(x1_val[7:4]),
     .seven_seg(HEX0)
 );
 
 bch_to_sev_seg seg_decoder_xvalue_1 (
-    .bch(x_val[11:8]),
+    .bch(x1_val[11:8]),
     .seven_seg(HEX1)
 );
 bch_to_sev_seg seg_decoder_xvalue_2 (
-    .bch(y_val[7:4]),
+    .bch(y1_val[7:4]),
     .seven_seg(HEX2)
 );
 
 bch_to_sev_seg seg_decoder_xvalue_3 (
-        .bch(y_val[11:8]),
+        .bch(y1_val[11:8]),
         .seven_seg(HEX3)
     );
 
 bch_to_sev_seg seg_decoder_xvalue_4 (
-        .bch(z_val[7:4]),
+        .bch(x2_val[7:4]),
         .seven_seg(HEX4)
     );
 
 bch_to_sev_seg seg_decoder_xvalue_5 (
-        .bch(z_val[11:8]),
+        .bch(y2_val[11:8]),
         .seven_seg(HEX5)
     );
 
-endmodule
+ endmodule

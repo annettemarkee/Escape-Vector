@@ -11,6 +11,14 @@ module peripherals_top (
     output wire ADC_SDI,
     input  wire ADC_SDO,
 
+      // 7-seg output pins
+    output wire [6:0] HEX0,
+    output wire [6:0] HEX1,
+    output wire [6:0] HEX2,
+    output wire [6:0] HEX3,
+    output wire [6:0] HEX4,
+    output wire [6:0] HEX5,
+
     // VGA
     // input  wire        vga_req,
     // input  wire [15:0] vga_addr,

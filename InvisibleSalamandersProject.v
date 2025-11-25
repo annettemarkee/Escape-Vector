@@ -3,7 +3,17 @@
 
 module InvisibleSalamandersProject (
     input clock,
-    input reset
+    input reset,
+    output wire ADC_CONVST,
+    output wire ADC_SCK,
+    output wire ADC_SDI,
+    input  wire ADC_SDO,
+    output wire [6:0] HEX0,
+    output wire [6:0] HEX1,
+    output wire [6:0] HEX2,
+    output wire [6:0] HEX3,
+    output wire [6:0] HEX4,
+    output wire [6:0] HEX5
 );
 
     /* TOC:
@@ -37,11 +47,29 @@ module InvisibleSalamandersProject (
     wire [15:0] memory_port_b_address;
     wire        memory_port_b_enable;
     // TODO: have peripherals
-    assign memory_port_b_in = 16'h0000;   // TODO: Have peripherals and use this
-    assign memory_port_b_address = 16'h0000;
-    assign memory_port_b_enable = 0;
+    //assign memory_port_b_in = 16'h0000;   // TODO: Have peripherals and use this
+    //assign memory_port_b_address = 16'h0000;
+    //assign memory_port_b_enable = 0;
 
+    // INSTANTIATE PERIPHERALS --------------------------------------------------------
+    peripherals_top peripherals (
+        .clock(clock),
+        .reset(reset),
 
+        // ADC
+        .ADC_CONVST(ADC_CONVST),
+        .ADC_SCK(ADC_SCK),
+        .ADC_SDI(ADC_SDI),
+        .ADC_SDO(ADC_SDO),
+
+        
+
+        // Shared RAM port B signals
+        .ram_addr_b(memory_port_b_address),
+        .ram_data_in_b(memory_port_b_in),
+        .ram_data_out_b(memory_port_b_out),
+        .ram_we_b(memory_port_b_enable)
+    );
     // Instantiate main memory block
     dual_port_ram main_memory (
         .clk(clock),
