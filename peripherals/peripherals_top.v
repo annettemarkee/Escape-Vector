@@ -1,0 +1,117 @@
+module peripherals_top (
+    input  wire        clock,
+    input  wire        reset,
+
+    // ADC
+    // input  wire [15:0] adc_addr,
+    // input  wire [15:0] adc_data,
+    // input  wire        adc_we,
+    output wire ADC_CONVST,
+    output wire ADC_SCK,
+    output wire ADC_SDI,
+    input  wire ADC_SDO,
+
+    // VGA
+    // input  wire        vga_req,
+    // input  wire [15:0] vga_addr,
+    // input  wire [15:0] vga_data,
+    // input  wire        vga_we,
+    // output wire        vga_grant,
+
+    // hex display
+    // input  wire        hex_display_req,
+    // input  wire [15:0] hex_display_addr,
+    // output wire [15:0] hex_display_grant,
+    // input  wire        hex_display_we,
+    // output wire [15:0] hex_display_grant,
+
+    // Shared RAM port B signals
+    output reg  [15:0]  ram_addr_b,
+    output reg  [15:0] ram_data_in_b,
+    input wire [15:0] ram_data_out_b,
+    output reg         ram_we_b
+);
+
+    // ADC
+    wire        adc_req;
+    wire [15:0] adc_addr;
+    wire [15:0] adc_data;
+    wire        adc_we;
+
+    // VGA
+    wire        vga_req;
+    wire [15:0] vga_addr;
+    wire [15:0] vga_data;
+    wire        vga_we;
+    wire        vga_grant;
+
+    // Hex display
+    wire        hex_display_req;
+    wire [15:0] hex_display_addr;
+    wire [15:0] hex_display_data;
+    wire        hex_display_we;
+    wire [15:0] hex_display_grant;
+
+    // VGA has higher priority
+    always @(posedge clock or negedge reset) begin
+        if (!reset_n) begin
+            ram_addr_b     <= 0;
+            ram_data_in_b  <= 0;
+            ram_we_b       <= 0;
+        end else begin
+            if (vga_req) begin
+                // Grant VGA access
+                ram_addr_b    <= vga_addr;
+                ram_data_in_b <= vga_data;
+                ram_we_b      <= vga_we;
+            end else if (adc_req) begin
+                // Grant ADC access if VGA is not requesting
+                ram_addr_b    <= adc_addr;
+                ram_data_in_b <= adc_data;
+                ram_we_b      <= adc_we;
+            end else if (hex_display_req) begin
+                // Grant HEX display access if no other requests
+                ram_addr_b    <= hex_display_addr;
+                ram_data_in_b <= hex_display_data;
+                ram_we_b      <= hex_display_we;
+            end else begin
+                // No rquests
+                ram_we_b      <= 0;
+            end
+        end
+    end
+
+    // ADC INSTANCE
+    adc_top_test adc_inst (
+        .CLOCK_50(clock),
+
+        .ADC_CONVST(ADC_CONVST),
+        .ADC_SCK(ADC_SCK),
+        .ADC_SDI(ADC_SDI),
+        .ADC_SDO(ADC_SDO),
+
+        .adc_req(adc_req)
+    );
+
+    hex_displat hex_display_inst (
+        .clk(clock),
+        .reset(reset),
+
+        .hex_display_req(hex_display_req),
+        .hex_display_grant(hex_display_grant),
+        .hex_display_addr(hex_display_addr),
+        .ram_data_out_b(ram_data_out_b),
+        .hex_display_we(hex_display_we),
+
+        .HEX0(HEX0),
+        .HEX1(HEX1),
+        .HEX2(HEX2),
+        .HEX3(HEX3),
+        .HEX4(HEX4),
+        .HEX5(HEX5)
+    );
+
+    // VGA INSTANCE
+    // (Not implemented yet)
+
+endmodule
