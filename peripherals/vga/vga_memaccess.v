@@ -26,25 +26,24 @@ module vga_memaccess (
     // -- -- Local Variables
     wire  [7:0] xRender = (hCount / 10); // 0-63 plus blanking
     wire  [6:0] yRender = (vCount / 10); // 0-47 plus blanking
+    wire [12:0] xyRender = xRender + (64 * yRender); // current pixel position
 
     wire  [1:0] pixelIndex = xRender[1:0]; // current pixel 0 1 2 3 in a given word
-    wire [15:0] addr_word = (xRender / 4) + (WORDS_ROW * yRender);
-    wire [15:0] addrNextWord = addr_word + 4;
 
-    wire [15:0] wordIndex = (xRender >> 2) + (WORDS_ROW * yRender);
-    reg  [15:0] fourPixelWord;           // current word data from RAM
-    reg [15:0] wordDelayed;
+    wire [15:0] wordIndex = xyRender / 4;
+    reg  [15:0] wordDelayed;
 
-    reg [1:0] pixelIndexDelayed;
     reg wasDrawing;
+
+    reg [15:0] wordBuffer;
 
     // -- -- Clock Logic
     always @(posedge clock_px) begin
         if (reset) begin
             // Internal storage
             wordDelayed         <= 16'd0;
-            pixelIndexDelayed   <= 2'd0;
             wasDrawing          <= 1'b0;
+            wordBuffer           <= 0;
             // Memory access
             addr_b              <= BUFFER_START;
             vga_req       <= 1'b0;
@@ -53,28 +52,45 @@ module vga_memaccess (
         end else begin
             if (isDrawing) begin
                 // Constantly pull from memory
-                addr_b         <= BUFFER_START + wordIndex;
+                //addr_b         <= BUFFER_START + wordIndex;
                 vga_req  <= 1'b1;
             end else begin
                 vga_req  <= 1'b0;
             end
 
             // Store delayed data
-            wordDelayed         <= data_out_b;
-            pixelIndexDelayed   <= pixelIndex;
+            // wordDelayed         <= data_out_b;
             wasDrawing          <= isDrawing;
 
             // Use delayed data to render
-            if (wasDrawing) begin
-                case (pixelIndexDelayed)
-                    2'd0: colorCode     <= wordDelayed[15:12];
-                    2'd1: colorCode     <= wordDelayed[11:8];
-                    2'd2: colorCode     <= wordDelayed[7:4];
-                    2'd3: colorCode     <= wordDelayed[3:0];
-                    default: colorCode  <= 4'b0000;
+            if (isDrawing) begin
+                case (pixelIndex)
+                    0: begin
+                        colorCode       <= wordDelayed[15:12];
+                    end
+                    1: begin
+                        colorCode       <= wordDelayed[11:8];
+                        addr_b          <= BUFFER_START + wordIndex + 1;
+                    end
+                    2: begin
+                        colorCode       <= wordDelayed[7:4];
+                        wordBuffer      <= data_out_b;
+                    end
+                    3: begin
+                        colorCode       <= wordDelayed[3:0];
+                        wordDelayed     <= wordBuffer;
+                    end
+                    default: begin
+                        colorCode       <= 4'b0000;
+                        addr_b          <= BUFFER_START + wordIndex;
+                        wordDelayed     <= data_out_b;
+                    end
                 endcase
             end else begin
+                // Blanking state
                 colorCode <= 4'b0000;
+                addr_b                  <= BUFFER_START + wordIndex;
+                wordDelayed             <= data_out_b;
             end
         end
     end
