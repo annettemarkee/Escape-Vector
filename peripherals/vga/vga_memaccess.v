@@ -11,17 +11,9 @@ module vga_memaccess (
     // Output: Internal
     output reg [15:0] addr_b,
     output reg [3:0]  colorCode,
-    output reg        vga_req   
+    output reg        vga_req
 );
-    // -- -- Local Parameters
-    // Sizes and Offsets
-    // TODO: Remove unused parameters when VGA is complete
-    localparam MONITOR_WIDTH    = 640;
-    localparam MONITOR_HEIGHT   = 480;
-    localparam RENDER_WIDTH     = MONITOR_WIDTH / 10;           // Pixels, 64 for 640x480
-    localparam RENDER_HEIGHT    = MONITOR_HEIGHT / 10;          // Pixels, 48 for 640x480
-    localparam BUFFER_START     = 0; // 16'hA200;               // 0 for test purposes
-    localparam WORDS_ROW        = RENDER_WIDTH / 4;             // 16 for 640x480
+    localparam BUFFER_START     = 0; // 16'hA200;    // 0 for test purposes
 
     // -- -- Local Variables
     wire  [7:0] xRender = (hCount / 10); // 0-63 plus blanking
@@ -48,18 +40,6 @@ module vga_memaccess (
             colorCode           <= 4'b0000;
         end else begin
             if (isDrawing) begin
-                // Constantly pull from memory
-                //addr_b         <= BUFFER_START + wordIndex;
-                vga_req  <= 1'b1;
-            end else begin
-                vga_req  <= 1'b0;
-            end
-
-            // Store delayed data
-            // wordCurrent         <= data_out_b;
-
-            // Use delayed data to render
-            if (isDrawing) begin
                 case (pixelIndex)
                     0: begin
                         colorCode       <= wordCurrent[15:12];
@@ -67,10 +47,12 @@ module vga_memaccess (
                     1: begin
                         colorCode       <= wordCurrent[11:8];
                         addr_b          <= BUFFER_START + wordIndex + 1;
+                        vga_req         <= 1;
                     end
                     2: begin
                         colorCode       <= wordCurrent[7:4];
                         wordBuffer      <= data_out_b;
+                        vga_req         <= 0;
                     end
                     3: begin
                         colorCode       <= wordCurrent[3:0];
@@ -85,8 +67,14 @@ module vga_memaccess (
             end else begin
                 // Blanking state
                 colorCode <= 4'b0000;
-                addr_b                  <= BUFFER_START + wordIndex;
-                wordCurrent             <= data_out_b;
+                if (hCount == 799) begin
+                    addr_b              <= BUFFER_START;
+                    vga_req             <= 1;
+                end
+                else if (hCount == 800) begin
+                    wordCurrent         <= data_out_b;
+                    vga_req             <= 0;
+                end
             end
         end
     end
