@@ -16,11 +16,11 @@ module vga_memaccess (
     localparam BUFFER_START     = 0; // 16'hA200;    // 0 for test purposes
 
     // -- -- Local Variables
-    wire  [9:0] xRender = (hCount / 10); // 0-63 plus blanking
-    wire  [9:0] yRender = (vCount / 10); // 0-47 plus blanking
+    wire  [9:0] xRender = (hCount / 10);    // 0-63 plus blanking
+    wire  [9:0] yRender = (vCount / 10);    // 0-47 plus blanking
     wire [12:0] xyRender = xRender + (64 * yRender); // current pixel position
 
-    wire  [1:0] pixelIndex = xRender % 4; // current pixel 0 1 2 3 in a given word
+    wire  [1:0] pixelIndex = xRender % 4;   // current pixel 0 1 2 3 in a given word
 
     wire [15:0] wordIndex = xyRender[12:2]; // current word 0-15 in a row
     reg  [15:0] wordCurrent;
@@ -65,15 +65,8 @@ module vga_memaccess (
                 endcase
             end else begin
                 // Blanking state
-                colorCode <= 4'b0000;
-                if (hCount == 799) begin
-                    addr_b              <= BUFFER_START;
-                    vga_req             <= 1;
-                end
-                else if (hCount == 800) begin
-                    wordCurrent         <= data_out_b;
-                    vga_req             <= 0;
-                end
+                colorCode               <= 4'b0000;
+                vga_req                 <= 0;
             end
         end
     end
