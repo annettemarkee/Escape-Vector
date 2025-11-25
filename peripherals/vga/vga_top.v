@@ -18,7 +18,7 @@ module vga_top (
 );
     // -- -- Local Variables
     wire         reset_inv = ~RESET;    // Buttons are passive HI so invert
-    wire  [23:0] pixelData;             // TODO: Remove once this is in vga_colors
+    wire  [3:0] colorCode;             // TODO: Remove once this is in vga_colors
     wire         isDrawing;             // Draw status, active outside of blanking
     wire  [10:0] hCount, vCount;        // Pixel locations, blanking included
 
@@ -67,7 +67,7 @@ module vga_top (
         .vCount(vCount),
         .data_out_b(data_out_b),
         .addr_b(addr_b),
-        .pixelData(pixelData),
+        .colorCode(colorCode),
         .vgaUsingMemory(vgaUsingMemory)
     );
 
@@ -78,7 +78,7 @@ module vga_top (
         .isDrawing(isDrawing),
         .hCount(hCount),
         .vCount(vCount),
-        .pixelData(pixelData),
+        .colorCode(colorCode),
         .RED(RED),
         .GREEN(GREEN),
         .BLUE(BLUE)
