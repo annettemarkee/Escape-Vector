@@ -30,19 +30,16 @@ module vga_memaccess (
 
     wire  [1:0] pixelIndex = xRender[1:0]; // current pixel 0 1 2 3 in a given word
 
-    wire [15:0] wordIndex = xyRender / 4;
-    reg  [15:0] wordDelayed;
-
-    reg wasDrawing;
-
-    reg [15:0] wordBuffer;
+    // word index in memory: xyRender pixel without bottom 0-3 value
+    wire [15:0] wordIndex = xyRender[12:2];
+    reg  [15:0] wordCurrent;
+    reg  [15:0] wordBuffer;
 
     // -- -- Clock Logic
     always @(posedge clock_px) begin
         if (reset) begin
             // Internal storage
-            wordDelayed         <= 16'd0;
-            wasDrawing          <= 1'b0;
+            wordCurrent         <= 16'd0;
             wordBuffer           <= 0;
             // Memory access
             addr_b              <= BUFFER_START;
@@ -59,38 +56,37 @@ module vga_memaccess (
             end
 
             // Store delayed data
-            // wordDelayed         <= data_out_b;
-            wasDrawing          <= isDrawing;
+            // wordCurrent         <= data_out_b;
 
             // Use delayed data to render
             if (isDrawing) begin
                 case (pixelIndex)
                     0: begin
-                        colorCode       <= wordDelayed[15:12];
+                        colorCode       <= wordCurrent[15:12];
                     end
                     1: begin
-                        colorCode       <= wordDelayed[11:8];
+                        colorCode       <= wordCurrent[11:8];
                         addr_b          <= BUFFER_START + wordIndex + 1;
                     end
                     2: begin
-                        colorCode       <= wordDelayed[7:4];
+                        colorCode       <= wordCurrent[7:4];
                         wordBuffer      <= data_out_b;
                     end
                     3: begin
-                        colorCode       <= wordDelayed[3:0];
-                        wordDelayed     <= wordBuffer;
+                        colorCode       <= wordCurrent[3:0];
+                        wordCurrent     <= wordBuffer;
                     end
                     default: begin
                         colorCode       <= 4'b0000;
                         addr_b          <= BUFFER_START + wordIndex;
-                        wordDelayed     <= data_out_b;
+                        wordCurrent     <= data_out_b;
                     end
                 endcase
             end else begin
                 // Blanking state
                 colorCode <= 4'b0000;
                 addr_b                  <= BUFFER_START + wordIndex;
-                wordDelayed             <= data_out_b;
+                wordCurrent             <= data_out_b;
             end
         end
     end
