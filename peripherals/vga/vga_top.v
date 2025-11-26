@@ -55,7 +55,7 @@ module vga_top (
         .addr_b    (addr_b),
         .we_a      (1'b0),
         .we_b      (1'b0),
-        .clk(clock_px),
+        .clk(CLOCK),
         .data_out_a(),
         .data_out_b(data_out_b)
     );

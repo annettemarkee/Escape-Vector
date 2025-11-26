@@ -20,11 +20,19 @@ module vga_memaccess (
     wire  [9:0] yRender = (vCount / 10);    // 0-47 plus blanking
     wire [12:0] xyRender = xRender + (64 * yRender); // current pixel position
 
-    wire  [1:0] pixelIndex = xRender % 4;   // current pixel 0 1 2 3 in a given word
+    wire  [1:0] pixelIndex = (xRender + 1) % 4;   // current pixel 0 1 2 3 in a given word
 
     wire [15:0] wordIndex = xyRender[12:2]; // current word 0-15 in a row
     reg  [15:0] wordCurrent;
     reg  [15:0] wordBuffer;
+    reg  [15:0] wordBuffer2;
+
+    always @(posedge clock_px) begin
+        wordBuffer2 <= data_out_b;
+    end
+
+    reg haveWePulled;
+    reg [3:0] finalPixel;
 
     // -- -- Clock Logic
     always @(posedge clock_px) begin
@@ -32,6 +40,8 @@ module vga_memaccess (
             // Internal storage
             wordCurrent                 <= 16'd0;
             wordBuffer                  <= 0;
+            haveWePulled                <= 0;
+            finalPixel <= 0;
             // Memory access
             addr_b                      <= BUFFER_START;
             vga_req                     <= 1'b0;
@@ -42,20 +52,25 @@ module vga_memaccess (
                 case (pixelIndex)
                     0: begin
                         colorCode       <= wordCurrent[15:12];
+                        addr_b          <= BUFFER_START + wordIndex + 1;
+                        vga_req         <= 1;
+                        haveWePulled    <= 0;
                     end
                     1: begin
                         colorCode       <= wordCurrent[11:8];
-                        addr_b          <= BUFFER_START + wordIndex + 1;
-                        vga_req         <= 1;
+                        if (!haveWePulled) begin
+                            wordBuffer      <= wordBuffer2;
+                            haveWePulled    <= 1;
+                        end
+                        vga_req         <= 0;
+                        finalPixel <= wordCurrent[3:0];
                     end
                     2: begin
                         colorCode       <= wordCurrent[7:4];
-                        wordBuffer      <= data_out_b;
-                        vga_req         <= 0;
                     end
                     3: begin
-                        colorCode       <= wordCurrent[3:0];
-                        wordCurrent     <= wordBuffer;
+                        colorCode       <= finalPixel;
+                        wordCurrent <= wordBuffer;
                     end
                     default: begin
                         colorCode       <= 4'b0000;
