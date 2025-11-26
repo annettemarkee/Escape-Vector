@@ -2,48 +2,119 @@
 * Testbench for just running reg_to_reg_demo, we're just gonna peer inside the uut from sim
 */
 
-module load_and_store_demo_tb ();
+module load_and_store_demo_tb();
 
-    reg btn_advance;
-    reg btn_reset;
-    wire [6:0] hex0;
-    wire [6:0] hex1;
-    wire [6:0] hex2;
-    wire [6:0] hex3;
-    wire [6:0] hex4;
-    wire [6:0] hex5;
+    // Inputs: Advance button, reset button
+    reg CLOCK_50;
+    reg BTN_RESET;
+
+    // Buttons are HIGH and pressed to go LOW, so invert them
+    //wire advance_inverted;
+    wire reset_inverted;
+    // assign advance_inverted = ~BTN_ADVANCE;
+    assign reset_inverted = ~BTN_RESET;
+
+    // Outputs: 7-seg display signals for each digit
+    wire [6:0] HEX0;
+    wire [6:0] HEX1;
+    wire [6:0] HEX2;
+    wire [6:0] HEX3;
+    wire [6:0] HEX4;
+    wire [6:0] HEX5;
+
+    wire ADC_CONVST;
+    wire ADC_SCK;
+    wire ADC_SDI;
+
+    reg ADC_SDO;
+
+    // Locals: CPU and RAM I/O
+    // RAM In, CPU Out
+    wire [15:0] data_in_a, data_in_b;
+    wire [15:0] addr_a, addr_b;
+    wire write_enable_a;
+    wire write_enable_b;
+
+    // RAM Out, CPU In
+    wire [15:0] data_out_a, data_out_b;
+
+    // FSM Out
+    wire [15:0] register_debug_data;
+
+    //PC Out
+    wire [15:0] pc_debug_data;
+
+    // Instantiate memory
+    dual_port_ram ram_internal (
+        .data_in_a(data_in_a),
+        .data_in_b(data_in_b),
+        .addr_a(addr_a),
+        .addr_b(addr_b),
+        .we_a(write_enable_a),
+        .we_b(write_enable_b),
+        .clk(CLOCK_50),
+        .data_out_a(data_out_a),
+        .data_out_b(data_out_b)
+    );
 
 
-    load_and_store_demo uut (
-    .BTN_ADVANCE(btn_advance),
-    .BTN_RESET(btn_reset),
-    .HEX0(hex0),
-    .HEX1(hex1),
-    .HEX2(hex2),
-    .HEX3(hex3),
-    .HEX4(hex4),
-    .HEX5(hex5)
+    cpu_top cpu_internal (
+        .clock(CLOCK_50),
+        .reset(reset_inverted),
+        .memory_port_a_in(data_in_a),
+        .memory_port_a_out(data_out_a),
+        .memory_port_a_address(addr_a),
+        .memory_port_a_enable(write_enable_a),
+
+        // First 6 registers passed up for debugging
+        .register_debug_data(register_debug_data),
+        .current_pc(pc_debug_data)
+    );
+
+    peripherals_top peripherals_internal (
+        .clock(CLOCK_50),
+        .reset(reset_inverted),
+
+        // ADC
+        .ADC_CONVST(ADC_CONVST),
+        .ADC_SCK(ADC_SCK),
+        .ADC_SDI(ADC_SDI),
+        .ADC_SDO(ADC_SDO),
+
+        // 7-seg output pins
+        .HEX0(HEX0),
+        .HEX1(HEX1),
+        .HEX2(HEX2),
+        .HEX3(HEX3),
+        .HEX4(HEX4),
+        .HEX5(HEX5),
+
+        // Shared RAM port B signals
+        .ram_addr_b(addr_b),
+        .ram_data_in_b(data_in_b),
+        .ram_data_out_b(data_out_b),
+        .ram_we_b(write_enable_b)
     );
 
     integer i;
 
     initial begin
-
-        btn_reset = 0;
-        btn_advance = 0;
+        BTN_RESET = 0;
+        CLOCK_50 = 0;
         #1;
-        btn_advance = 1;
-        #1;
-
-        btn_reset = 1;
-        btn_advance = 0;
+        CLOCK_50 = 1;
         #1;
 
-        for (i = 0; i < 1000; i = i +1)begin
-            btn_advance = 1; #1;
-            btn_advance = 0; #1;
-            $display("button advance: %d", btn_advance);
+        BTN_RESET = 1;
+        CLOCK_50 = 0;
+        #1;
+
+        for (i = 0; i < 1000; i = i +1) begin
+            CLOCK_50 = 1; #1;
+            CLOCK_50 = 0; #1;
+            $display("button advance: %d", CLOCK_50);
         end
-
     end
+
+
 endmodule

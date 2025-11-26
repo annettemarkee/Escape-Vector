@@ -44,22 +44,30 @@ module hex_display (
     // Move between states
     always @(posedge clk or posedge reset) begin
         if (reset) begin
-            state <= IDLE;
             read_index <= 0;
             value_0 <= 0;
             value_1 <= 0;
             value_2 <= 0;
-        end else if (state == READ)begin
-            case (read_index)
-                0: value_0 <= ram_data_out_b;
-                1: value_1 <= ram_data_out_b;
-                2: value_2 <= ram_data_out_b;
-            endcase
+            state <= IDLE;
+        end else begin 
 
-            read_index <= read_index + 1;
-        end else begin
+            if (state == READ) begin
+                case (read_index)
+                    1: value_0 <= ram_data_out_b;
+                    2: value_1 <= ram_data_out_b;
+                    0: value_2 <= ram_data_out_b;
+                endcase
+                if (read_index == 2) begin
+                    read_index <= 0;
+                end else begin
+                    read_index <= read_index + 1;
+                end
+            end
+
+            // Not in reset
             state <= next_state;
         end
+
     end
 
     always @(state) begin
@@ -73,8 +81,9 @@ module hex_display (
 
             REQUEST: begin
                 hex_display_req = 1;
-                if (hex_display_grant)
+                if (hex_display_grant) begin
                     next_state = READ;
+                end
             end
 
             READ: begin
@@ -84,6 +93,10 @@ module hex_display (
 
             DONE: begin
                 hex_display_req <= 0;
+                next_state = IDLE;
+            end
+
+            default: begin
                 next_state = IDLE;
             end
         endcase

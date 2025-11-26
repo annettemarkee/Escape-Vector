@@ -66,7 +66,7 @@ module load_and_store_demo (
         .addr_b(addr_b),
         .we_a(write_enable_a),
         .we_b(write_enable_b),
-        .clk(advance_inverted),
+        .clk(CLOCK_50),
         .data_out_a(data_out_a),
         .data_out_b(data_out_b)
     );

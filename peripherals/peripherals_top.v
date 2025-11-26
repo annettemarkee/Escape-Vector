@@ -52,7 +52,12 @@ module peripherals_top (
     wire [15:0] vga_data;
     wire        vga_we;
     wire        vga_grant;
-    
+
+    localparam ID_ADC = 0;
+    localparam ID_HEX = 0;
+    localparam ID_VGA = 2;
+
+    reg [1:0] recency [2:0];
     
 
     // Hex display
@@ -60,14 +65,22 @@ module peripherals_top (
     wire [15:0] hex_display_addr;
     //wire [15:0] hex_display_data;
     wire        hex_display_we;
-    wire [15:0] hex_display_grant;
+
+    reg hex_display_grant;
+    reg adc_display_grant;
 
     // VGA has higher priority
-    always @(posedge clock or negedge reset) begin
-        if (!reset) begin
+    always @(posedge clock or posedge reset) begin
+        if (reset) begin
             ram_addr_b     <= 0;
             ram_data_in_b  <= 0;
             ram_we_b       <= 0;
+
+            recency[0] <= 0;
+            recency[1] <= 0;
+            recency[2] <= 0;
+
+            hex_display_grant <= 0;
         end else begin
             // if (vga_req) begin
             //     // Grant VGA access
@@ -75,19 +88,38 @@ module peripherals_top (
             //     ram_data_in_b <= vga_data;
             //     ram_we_b      <= vga_we;
             // end else 
-            if (adc_req) begin
+            if ((recency[0] != ID_ADC && adc_req) || (!hex_display_req && !vga_req)) begin
                 // Grant ADC access if VGA is not requesting
                 ram_addr_b    <= adc_addr;
                 ram_data_in_b <= adc_data;
                 ram_we_b      <= adc_we;
-            end else if (hex_display_req) begin
+
+                adc_display_grant <= 1;
+                hex_display_grant <= 0;
+
+                // update recency
+                
+                recency[2] <= recency[1];
+                recency[1] <= recency[0];
+                recency[0] <= ID_ADC;
+            end else if ((recency[0] != ID_HEX && hex_display_req) || (!adc_req && !vga_req)) begin
                 // Grant HEX display access if no other requests
                 ram_addr_b    <= hex_display_addr;
                 ram_data_in_b <= 0; // Not writing data from HEX display
                 ram_we_b      <= hex_display_we;
+
+                adc_display_grant <= 0;
+                hex_display_grant <= 1;
+
+                recency[2] <= recency[1];
+                recency[1] <= recency[0];
+                recency[0] <= ID_HEX;
             end else begin
                 // No rquests
                 ram_we_b      <= 0;
+
+                hex_display_grant <= 0;
+                adc_display_grant <= 0;
             end
         end
     end

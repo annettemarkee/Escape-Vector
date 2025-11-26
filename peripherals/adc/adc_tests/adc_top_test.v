@@ -10,6 +10,7 @@ module adc_top_test (
     output reg        adc_req,
     output wire [15:0] adc_addr,
     output wire adc_we
+    output wire adc_done
     // output wire [15:0] adc_addr,
     // output wire adc_we,
     // output wire adc_req,
@@ -29,6 +30,8 @@ reg clk_out;
 reg measure_start;
 reg [2:0] measure_ch;
 reg [2:0] ch_to_measure;
+
+reg adc_done;
 
 assign adc_we = 1'b1;  // always write
 
@@ -64,17 +67,18 @@ reg [11:0] y1_val;
 reg [11:0] x2_val;
 reg [11:0] y2_val;
 
-always @(posedge clk_out or negedge RESET_N) begin
-    if (!RESET_N) begin
+always @(posedge clk_out or posedge RESET_N) begin
+    adc_req <= 1'b1;
+
+    if (RESET_N) begin
         measure_start <= 0;
         x1_val <= 0;
         y1_val <= 0;
         x2_val <= 0;
         y2_val <= 0;
+        adc_done <= 0;
     end else begin
         measure_start <= 1'b0;
-        adc_req <= 1'b1;
-
 
         // capture data when conversion done
         if (measurment_done) begin
@@ -101,7 +105,6 @@ always @(posedge clk_out or negedge RESET_N) begin
         end
         measure_ch <= ch_to_measure;
     end
-    adc_req <= 1'b0;              // request ADC bus
 end
 
 always @(posedge CLOCK_50 or negedge RESET_N) begin
