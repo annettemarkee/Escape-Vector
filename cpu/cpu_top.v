@@ -29,11 +29,13 @@ module cpu_top (
     wire flags_write_enable;
     wire ir_capture_enable;
     wire store_selector;
+    wire pc_mux_sel;
     wire alu_mux_selector;
+    wire alu_flags_mux_selector;
+    wire [15:0] jump_value;
     wire [15:0] regbank_enable;
     wire [15:0] r_dest_data;
     wire [15:0] r_source_data;
-
     wire[15:0] instruction_register_output;
 
     wire [15:0] current_flags;
@@ -52,7 +54,8 @@ module cpu_top (
         .pc_enable(pc_increment_enable),
         .regbank_enable(regbank_enable),
         .memory_port_a_enable(memory_port_a_enable),
-
+        .pc_mux_sel(pc_mux_sel),
+        .alu_flags_mux_selector(alu_flags_mux_selector),
         .flags_enable(flags_write_enable),
         .alu_mux_selector(alu_mux_selector),
         .ir_enable(ir_capture_enable),
@@ -70,18 +73,15 @@ module cpu_top (
 
     // PC ======================================================================
 
-    // Todo, jumps
-    // wire [15:0] program_counter_next_pc_offset;
-
-    // TODO: Repalce this with a mux so we can do load/store operations
-
     program_counter pc_instance (
         .clock(clock),
         .reset(reset),
         .increment_enable(pc_increment_enable),
-        .next_pc_offset(0),
+        .pc_mux_sel(pc_mux_sel),
+        .next_pc_offset(r_source_data), // for jumps/branches
         .current_pc(current_pc)
     );
+
 
     // ALU_DATAPATH ============================================================
 
@@ -92,6 +92,7 @@ module cpu_top (
         .mux_a_selector(instruction_register_output[3:0]), // selector bits for what registers to pass to the alu
         .mux_b_selector(instruction_register_output[7:4]),
         .alu_mux_selector(alu_mux_selector),
+        .alu_flags_mux_selector(alu_flags_mux_selector),
         .data_from_memory(memory_port_a_out),
         .regbank_enable(regbank_enable),
         .flags_write_enable(flags_write_enable),

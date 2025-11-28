@@ -5,24 +5,28 @@ Outputs results to 7seg display.
 */
 
 module load_and_store_demo (
-    BTN_ADVANCE,
+    CLOCK_50,
     BTN_RESET,
     HEX0,
     HEX1,
     HEX2,
     HEX3,
     HEX4,
-    HEX5
+    HEX5,
+    ADC_CONVST,
+    ADC_SCK,
+    ADC_SDI,
+    ADC_SDO
 );
 
     // Inputs: Advance button, reset button
-    input wire BTN_ADVANCE;
+    input wire CLOCK_50;
     input wire BTN_RESET;
 
     // Buttons are HIGH and pressed to go LOW, so invert them
-    wire advance_inverted;
+    //wire advance_inverted;
     wire reset_inverted;
-    assign advance_inverted = ~BTN_ADVANCE;
+    // assign advance_inverted = ~BTN_ADVANCE;
     assign reset_inverted = ~BTN_RESET;
 
     // Outputs: 7-seg display signals for each digit
@@ -32,6 +36,11 @@ module load_and_store_demo (
     output wire [6:0] HEX3;
     output wire [6:0] HEX4;
     output wire [6:0] HEX5;
+
+    output wire ADC_CONVST;
+    output wire ADC_SCK;
+    output wire ADC_SDI;
+    input  wire ADC_SDO;
 
     // Locals: CPU and RAM I/O
     // RAM In, CPU Out
@@ -57,14 +66,14 @@ module load_and_store_demo (
         .addr_b(addr_b),
         .we_a(write_enable_a),
         .we_b(write_enable_b),
-        .clk(advance_inverted),
+        .clk(CLOCK_50),
         .data_out_a(data_out_a),
         .data_out_b(data_out_b)
     );
 
 
     cpu_top cpu_internal (
-        .clock(advance_inverted),
+        .clock(CLOCK_50),
         .reset(reset_inverted),
         .memory_port_a_in(data_in_a),
         .memory_port_a_out(data_out_a),
@@ -76,38 +85,63 @@ module load_and_store_demo (
         .current_pc(pc_debug_data)
     );
 
+    peripherals_top peripherals_internal (
+        .clock(CLOCK_50),
+        .reset(reset_inverted),
+
+        // ADC
+        .ADC_CONVST(ADC_CONVST),
+        .ADC_SCK(ADC_SCK),
+        .ADC_SDI(ADC_SDI),
+        .ADC_SDO(ADC_SDO),
+
+        // 7-seg output pins
+        .HEX0(HEX0),
+        .HEX1(HEX1),
+        .HEX2(HEX2),
+        .HEX3(HEX3),
+        .HEX4(HEX4),
+        .HEX5(HEX5),
+
+        // Shared RAM port B signals
+        .ram_addr_b(addr_b),
+        .ram_data_in_b(data_in_b),
+        .ram_data_out_b(data_out_b),
+        .ram_we_b(write_enable_b)
+    );
+
 
     // This is just decoding the concatenated register 4lsb data of the first 6
     // registers. -- for debugging so we can readout on hardware
-    bch_to_sev_seg seg_decoder_pc_upper (
-        .bch(pc_debug_data[7:4]),
-        .seven_seg(HEX5)
-    );
-    bch_to_sev_seg seg_decoder_pc_lower (
-        .bch(pc_debug_data[3:0]),
-        .seven_seg(HEX4)
-    );
+    // bch_to_sev_seg seg_decoder_pc_upper (
+    //     .bch(pc_debug_data[7:4]),
+    //     .seven_seg(HEX5)
+    // );
+    // bch_to_sev_seg seg_decoder_pc_lower (
+    //     .bch(pc_debug_data[3:0]),
+    //     .seven_seg(HEX4)
+    // );
     // TODO: Change these to be the 4 memory locations
     // r0: 0xC8;
     // r1: 0xC9;
     // r2: 0xCA;
     // r3: 0xCB;
     // make sure to convert to verilog hex format! h'C8 etc
-    bch_to_sev_seg seg_decoder_register_0 (
-        .bch(register_debug_data[3:0]),
-        .seven_seg(HEX3)
-    );
-    bch_to_sev_seg seg_decoder_register_1 (
-        .bch(register_debug_data[7:4]),
-        .seven_seg(HEX2)
-    );
-    bch_to_sev_seg seg_decoder_register_2 (
-        .bch(register_debug_data[11:8]),
-        .seven_seg(HEX1)
-    );
-    bch_to_sev_seg seg_decoder_register_3 (
-        .bch(register_debug_data[15:12]),
-        .seven_seg(HEX0)
-    );
+    // bch_to_sev_seg seg_decoder_register_0 (
+    //     .bch(register_debug_data[3:0]),
+    //     .seven_seg(HEX3)
+    // );
+    // bch_to_sev_seg seg_decoder_register_1 (
+    //     .bch(register_debug_data[7:4]),
+    //     .seven_seg(HEX2)
+    // );
+    // bch_to_sev_seg seg_decoder_register_2 (
+    //     .bch(register_debug_data[11:8]),
+    //     .seven_seg(HEX1)
+    // );
+    // bch_to_sev_seg seg_decoder_register_3 (
+    //     .bch(register_debug_data[15:12]),
+    //     .seven_seg(HEX0)
+    // );
 
 endmodule

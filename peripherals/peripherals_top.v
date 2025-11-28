@@ -1,0 +1,163 @@
+module peripherals_top (
+    input  wire        clock,
+    input  wire        reset,
+
+    // ADC
+    // input  wire [15:0] adc_addr,
+    // input  wire [15:0] adc_data,
+    // input  wire        adc_we,
+    output wire ADC_CONVST,
+    output wire ADC_SCK,
+    output wire ADC_SDI,
+    input  wire ADC_SDO,
+
+      // 7-seg output pins
+    output wire [6:0] HEX0,
+    output wire [6:0] HEX1,
+    output wire [6:0] HEX2,
+    output wire [6:0] HEX3,
+    output wire [6:0] HEX4,
+    output wire [6:0] HEX5,
+
+    // VGA
+    // input  wire        vga_req,
+    // input  wire [15:0] vga_addr,
+    // input  wire [15:0] vga_data,
+    // input  wire        vga_we,
+    // output wire        vga_grant,
+
+    // hex display
+    // input  wire        hex_display_req,
+    // input  wire [15:0] hex_display_addr,
+    // output wire [15:0] hex_display_grant,
+    // input  wire        hex_display_we,
+    // output wire [15:0] hex_display_grant,
+
+    // Shared RAM port B signals
+    output reg  [15:0]  ram_addr_b,
+    output reg  [15:0] ram_data_in_b,
+    input wire [15:0] ram_data_out_b,
+    output reg         ram_we_b
+);
+
+    // ADC
+    wire        adc_req;
+    wire [15:0] adc_addr;
+    wire [15:0] adc_data;
+    wire        adc_we;
+
+    // VGA
+    wire        vga_req;
+    wire [15:0] vga_addr;
+    wire [15:0] vga_data;
+    wire        vga_we;
+    wire        vga_grant;
+
+    localparam ID_ADC = 0;
+    localparam ID_HEX = 0;
+    localparam ID_VGA = 2;
+
+    reg [1:0] recency [2:0];
+    
+
+    // Hex display
+    wire        hex_display_req;
+    wire [15:0] hex_display_addr;
+    //wire [15:0] hex_display_data;
+    wire        hex_display_we;
+
+    reg hex_display_grant;
+    reg adc_display_grant;
+
+    // VGA has higher priority
+    always @(posedge clock or posedge reset) begin
+        if (reset) begin
+            ram_addr_b     <= 0;
+            ram_data_in_b  <= 0;
+            ram_we_b       <= 0;
+
+            recency[0] <= 0;
+            recency[1] <= 0;
+            recency[2] <= 0;
+
+            hex_display_grant <= 0;
+        end else begin
+            // if (vga_req) begin
+            //     // Grant VGA access
+            //     ram_addr_b    <= vga_addr;
+            //     ram_data_in_b <= vga_data;
+            //     ram_we_b      <= vga_we;
+            // end else 
+            if ((recency[0] != ID_ADC && adc_req) || (!hex_display_req && !vga_req)) begin
+                // Grant ADC access if VGA is not requesting
+                ram_addr_b    <= adc_addr;
+                ram_data_in_b <= adc_data;
+                ram_we_b      <= adc_we;
+
+                adc_display_grant <= 1;
+                hex_display_grant <= 0;
+
+                // update recency
+                
+                recency[2] <= recency[1];
+                recency[1] <= recency[0];
+                recency[0] <= ID_ADC;
+            end else if ((recency[0] != ID_HEX && hex_display_req) || (!adc_req && !vga_req)) begin
+                // Grant HEX display access if no other requests
+                ram_addr_b    <= hex_display_addr;
+                ram_data_in_b <= 0; // Not writing data from HEX display
+                ram_we_b      <= hex_display_we;
+
+                adc_display_grant <= 0;
+                hex_display_grant <= 1;
+
+                recency[2] <= recency[1];
+                recency[1] <= recency[0];
+                recency[0] <= ID_HEX;
+            end else begin
+                // No rquests
+                ram_we_b      <= 0;
+
+                hex_display_grant <= 0;
+                adc_display_grant <= 0;
+            end
+        end
+    end
+
+    // ADC INSTANCE
+    adc_top_test adc_inst (
+        .CLOCK_50(clock),
+
+        .ADC_CONVST(ADC_CONVST),
+        .ADC_SCK(ADC_SCK),
+        .ADC_SDI(ADC_SDI),
+        .ADC_SDO(ADC_SDO),
+        .adc_data_out(adc_data),
+        .adc_addr(adc_addr),
+        .adc_we(adc_we),
+
+        .adc_req(adc_req)
+    );
+
+    hex_display hex_display_inst (
+        .clk(clock),
+        .reset(reset),
+
+        .hex_display_req(hex_display_req),
+        .hex_display_grant(hex_display_grant),
+        .hex_display_addr(hex_display_addr),
+        .ram_data_out_b(ram_data_out_b),
+        .hex_display_we(hex_display_we),
+
+        .HEX0(HEX0),
+        .HEX1(HEX1),
+        .HEX2(HEX2),
+        .HEX3(HEX3),
+        .HEX4(HEX4),
+        .HEX5(HEX5)
+    );
+
+    // VGA INSTANCE
+    // (Not implemented yet)
+
+endmodule
