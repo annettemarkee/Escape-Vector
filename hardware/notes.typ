@@ -18,5 +18,18 @@
 
 == post the last test which I thought would be the last test (heh)
 - make the inner chassis part B actually have the boolean from inner cut right
+  - boolean was disabled :/
 - make the booleans for the circle recepticles have the square on top
+  - done
 - pan on just cutting part of the tip off the rod in the potentionmeter
+
+== idea when doing the next revision
+- we could maybe have the inner chassis pot run in sideways? that would help a lot with bottom clearance, and be nicer, this would just be a drop in change to inner_chassis_a, and maybe a hole through outer_chassis_a for the wires to run through? and if outer_chassis_a's pot can slot in sideways the long way, then all the wires can come out the same area
+- to do:
+  - make outer_chassis_a's pot insert from the long side of outer_chassis_a
+  - make inner_chassis_a's pot insert from the side pointing twoards outer_chassis_a
+  - make a hole through the inner chassis parts to run the switch wires through
+- did all that
+
+- todo machining wise:
+  - remove .250 from the shaft of two potentionmeters
