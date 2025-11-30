@@ -15,3 +15,8 @@
 - write verilog for the calibration code?
 - pins are fine width, I can just drill them to 3/32, but they should be longer I think to make it easy
   - just wrap them all in zip ties on the day?
+
+== post the last test which I thought would be the last test (heh)
+- make the inner chassis part B actually have the boolean from inner cut right
+- make the booleans for the circle recepticles have the square on top
+- pan on just cutting part of the tip off the rod in the potentionmeter
