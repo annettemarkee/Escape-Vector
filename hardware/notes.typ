@@ -33,3 +33,14 @@
 
 - todo machining wise:
   - remove .250 from the shaft of two potentionmeters
+
+== 2025_11_30 -- notes
+- everything on the test went great
+- Just started two more copies of it, and that'll be everything done except wiring and the stick_upper
+- todo:
+  - need to mill two pots shafts down by .250, but that should be easy
+  - be patient and drill out all pin holes before assembly, the ones inset by 2.5mm break out if you just force it
+  - get switches and make the sticks
+  - wiring for everything
+  - need to do bread/protoboard for it? could also just solder wires together and e-tape over it
+  - plan out how to do calibration verilog, we could do that in hardware?
