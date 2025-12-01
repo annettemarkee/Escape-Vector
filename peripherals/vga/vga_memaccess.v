@@ -28,41 +28,59 @@ module vga_memaccess (
     reg  [15:0] wordBuffer;
     reg  [15:0] wordMemory;
 
-    reg haveWePulled;
+    reg fetchDone;
     reg [3:0] finalPixel;
+
+    wire prefetchTime = (hCount == 0) && (vCount == 0);
+    reg prefetchDone;
 
     // -- -- Clock Logic
     always @(posedge clock_px) begin
-        if (vga_req) wordMemory <= data_out_b;
         if (reset) begin
             // Internal storage
             wordCurrent         <= 0;
             wordBuffer          <= 0;
             wordMemory          <= 0;
-            haveWePulled        <= 0;
+            fetchDone        <= 0;
             finalPixel          <= 0;
+            prefetchDone <= 0;
             // Memory access
             addr_b              <= BUFFER_START;
             vga_req             <= 0;
             // Output blank
             pixelToDraw         <= 4'b0000;
         end else begin
+            if (prefetchTime) begin
+                addr_b <= BUFFER_START;
+                vga_req <= 1;
+                prefetchDone <= 0;
+            end
+            if (vga_req) begin
+                if (!prefetchDone) begin
+                    wordCurrent <= data_out_b;
+                    prefetchDone <= 1;
+                    addr_b <= BUFFER_START + 1;
+                end
+                else begin
+                    wordMemory <= data_out_b;
+                end
+            end
             if (isDrawing) begin
                 case (pixelIndex)
                     0: begin
                         pixelToDraw     <= wordCurrent[15:12];
                         // Request next word
-                        addr_b          <= BUFFER_START + wordAddr;
+                        addr_b          <= BUFFER_START + wordAddr + 1;
                         vga_req         <= 1;
-                        haveWePulled    <= 0;
+                        fetchDone       <= 0;
                         finalPixel      <= wordCurrent[3:0];
                     end
                     1: begin
                         pixelToDraw     <= wordCurrent[11:8];
                         // Retrieve next word
-                        if (!haveWePulled) begin
-                            haveWePulled            <= 1;
-                            vga_req                 <= 0;
+                        if (!fetchDone) begin
+                            fetchDone   <= 1;
+                            vga_req     <= 0;
                         end
                     end
                     2: begin
@@ -72,21 +90,25 @@ module vga_memaccess (
                     3: begin
                         pixelToDraw     <= finalPixel;
                         wordCurrent     <= wordBuffer;
-                        haveWePulled    <= 0;
+                        fetchDone       <= 0;
                     end
                     default: begin
                         pixelToDraw     <= wordCurrent[15:12];
                         // Request next word
                         addr_b          <= BUFFER_START + wordAddr;
                         vga_req         <= 1;
-                        haveWePulled    <= 0;
+                        fetchDone       <= 0;
                         finalPixel      <= wordCurrent[3:0];
                     end
                 endcase
             end else begin
                 // Blanking state
-                pixelToDraw     <= 4'b0000;
-                vga_req         <= 0;
+                pixelToDraw     <= 4'b0000;/*
+                if (xRender > 63 && yRender > 47) begin
+                    vga_req <= 1;
+                    addr_b <= BUFFER_START;
+                end
+                else vga_req <= 0;*/
             end
         end
     end
