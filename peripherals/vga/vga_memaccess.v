@@ -10,78 +10,80 @@ module vga_memaccess (
     input      [15:0] data_out_b,
     // Output: Internal
     output reg [15:0] addr_b,
-    output reg [3:0]  colorCode,
+    output reg [3:0]  pixelToDraw,
     output reg        vga_req
 );
     localparam BUFFER_START     = 0; // 16'hA200;    // 0 for test purposes
 
     // -- -- Local Variables
-    wire  [9:0] xRender = (hCount / 10);    // 0-63 plus blanking
-    wire  [9:0] yRender = (vCount / 10);    // 0-47 plus blanking
-    wire [12:0] xyRender = xRender + (64 * yRender); // current pixel position
-
-    wire  [1:0] pixelIndex = (xRender + 1) % 4;   // current pixel 0 1 2 3 in a given word
-
-    wire [15:0] wordIndex = xyRender[12:2]; // current word 0-15 in a row
+    // Pixel position (64x48 res)
+    wire  [9:0] xRender     = (hCount / 10);        // 0-63 plus blanking
+    wire  [9:0] yRender     = (vCount / 10);        // 0-47 plus blanking
+    wire [12:0] xyRender    = xRender + (64 * yRender); // 0-3071
+    // Indices
+    wire  [1:0] pixelIndex  = (xRender + 1) % 4;    // current pixel 0 1 2 3 in a given word
+    wire [11:0] wordAddrV2  = (xyRender / 4); // 0-767
+    wire [11:0] wordAddr    = xyRender[12:2]; // current word in frame buffer
     reg  [15:0] wordCurrent;
     reg  [15:0] wordBuffer;
-    reg  [15:0] wordBuffer2;
-
-    always @(posedge clock_px) begin
-        wordBuffer2 <= data_out_b;
-    end
+    reg  [15:0] wordMemory;
 
     reg haveWePulled;
     reg [3:0] finalPixel;
 
     // -- -- Clock Logic
     always @(posedge clock_px) begin
+        if (vga_req) wordMemory <= data_out_b;
         if (reset) begin
             // Internal storage
-            wordCurrent                 <= 16'd0;
-            wordBuffer                  <= 0;
-            haveWePulled                <= 0;
-            finalPixel <= 0;
+            wordCurrent         <= 0;
+            wordBuffer          <= 0;
+            wordMemory          <= 0;
+            haveWePulled        <= 0;
+            finalPixel          <= 0;
             // Memory access
-            addr_b                      <= BUFFER_START;
-            vga_req                     <= 1'b0;
+            addr_b              <= BUFFER_START;
+            vga_req             <= 0;
             // Output blank
-            colorCode                   <= 4'b0000;
+            pixelToDraw         <= 4'b0000;
         end else begin
             if (isDrawing) begin
                 case (pixelIndex)
                     0: begin
-                        colorCode       <= wordCurrent[15:12];
-                        addr_b          <= BUFFER_START + wordIndex + 1;
+                        pixelToDraw     <= wordCurrent[15:12];
+                        // Request next word
+                        addr_b          <= BUFFER_START + wordAddrV2;
                         vga_req         <= 1;
                         haveWePulled    <= 0;
+                        finalPixel      <= wordCurrent[3:0];
                     end
                     1: begin
-                        colorCode       <= wordCurrent[11:8];
+                        pixelToDraw     <= wordCurrent[11:8];
+                        // Retrieve next word
                         if (!haveWePulled) begin
-                            wordBuffer      <= wordBuffer2;
-                            haveWePulled    <= 1;
+                            haveWePulled            <= 1;
+                            vga_req                 <= 0;
                         end
-                        vga_req         <= 0;
-                        finalPixel <= wordCurrent[3:0];
                     end
                     2: begin
-                        colorCode       <= wordCurrent[7:4];
+                        pixelToDraw     <= wordCurrent[7:4];
+                        wordBuffer      <= wordMemory;
                     end
                     3: begin
-                        colorCode       <= finalPixel;
-                        wordCurrent <= wordBuffer;
+                        pixelToDraw     <= finalPixel;
+                        wordCurrent     <= wordBuffer;
+                        haveWePulled    <= 0;
                     end
                     default: begin
-                        colorCode       <= 4'b0000;
-                        addr_b          <= BUFFER_START + wordIndex;
+                        pixelToDraw     <= 4'b0000;
+                        addr_b          <= BUFFER_START + wordAddrV2;
                         wordCurrent     <= data_out_b;
                     end
                 endcase
             end else begin
                 // Blanking state
-                colorCode               <= 4'b0000;
-                vga_req                 <= 0;
+                pixelToDraw     <= 4'b0000;
+                vga_req         <= 0;
             end
         end
     end

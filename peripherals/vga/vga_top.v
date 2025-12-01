@@ -25,9 +25,14 @@ module vga_top (
     wire  [10:0] hCount, vCount;        // Pixel locations, blanking included
 
     // -- -- Clock Adapter
-    // Converts from 50 MHz (FPGA) to 25 MHz (VGA 640x480@60)
-    reg clock_px = 1'b0;
-    always @(posedge CLOCK) clock_px <= ~clock_px;
+    // Converts from 50 MHz (FPGA) to 25.175 MHz (VGA 640x480@60)
+    reg clock_px, clock_locked;
+    clockpx25_175 clockpx_adapter (
+        .refclk(CLOCK),
+        .rst(reset_inv),
+        .outclk_0(clock_px),
+        .locked(clock_locked)
+    );
 
     // Output assignments
     assign VGA_CLK = clock_px;
@@ -69,7 +74,7 @@ module vga_top (
         .vCount(vCount),
         .data_out_b(data_out_b),
         .addr_b(addr_b),
-        .colorCode(colorCode),
+        .pixelToDraw(colorCode),
         .vga_req(vga_req)
     );
 

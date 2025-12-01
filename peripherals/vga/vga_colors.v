@@ -30,28 +30,10 @@ module vga_colors (
     reg [7:0] counter;
 
     always @(posedge clock_px) begin
-        if (isDrawing) begin
-            RGB     <= colorAdapter(colorCode);
-            RED     <= RGB[23:16];
-            GREEN   <= RGB[15:8];
-            BLUE    <= RGB[7:0];
-            /* Screen Test
-            RED <= counter;
-            GREEN <= 8'h00;
-            BLUE <= 8'hFF;
-            if (counter > 100) begin
-                RED <= 8'h00;
-                GREEN <= 8'h00;
-                BLUE <= 8'hFF;
-            end*/
-        end
-        else begin
-            if (counter < 254) counter <= counter + 1;
-            else counter <= 0;
-            RED     <= 8'h00;
-            GREEN   <= 8'h00;
-            BLUE    <= 8'h00;
-        end
+        RGB     <= colorAdapter(colorCode);
+        RED     <= RGB[23:16];
+        GREEN   <= RGB[15:8];
+        BLUE    <= RGB[7:0];
     end
 
     /*
