@@ -1,5 +1,5 @@
 `timescale 1ns/10ps
-module  clockpx25_175_0002(
+module  clock_vga_0002(
 
 	// interface 'refclk'
 	input wire refclk,

@@ -22,7 +22,7 @@ on the Quartus Prime software download page.
 (header "symbol" (version "1.1"))
 (symbol
 	(rect 0 0 160 144)
-	(text "clockpx25_175" (rect 38 -1 95 11)(font "Arial" (font_size 10)))
+	(text "clock_vga" (rect 51 -1 92 11)(font "Arial" (font_size 10)))
 	(text "inst" (rect 8 128 20 140)(font "Arial" ))
 	(port
 		(pt 0 72)

@@ -19,7 +19,7 @@ module vga_top (
     output [7:0] RED, GREEN, BLUE
 );
     // -- -- Local Variables
-    wire         reset_inv = ~RESET;    // Buttons are passive HI so invert
+    wire         reset_inv = ~RESET | ~clock_locked;    // Buttons are passive HI so invert
     wire   [3:0] colorCode;             // indicator for which of 16 colors is used
     wire         isDrawing;             // Draw status, active outside of blanking
     wire  [10:0] hCount, vCount;        // Pixel locations, blanking included
@@ -27,9 +27,9 @@ module vga_top (
     // -- -- Clock Adapter
     // Converts from 50 MHz (FPGA) to 25.175 MHz (VGA 640x480@60)
     reg clock_px, clock_locked;
-    clockpx25_175 clockpx_adapter (
+    clock_vga clock_vga_adapter (
         .refclk(CLOCK),
-        .rst(reset_inv),
+        .rst(~RESET),
         .outclk_0(clock_px),
         .locked(clock_locked)
     );

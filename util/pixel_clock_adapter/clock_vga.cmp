@@ -1,9 +1,9 @@
-	component clockpx25_175 is
+	component clock_vga is
 		port (
 			refclk   : in  std_logic := 'X'; -- clk
 			rst      : in  std_logic := 'X'; -- reset
 			outclk_0 : out std_logic;        -- clk
 			locked   : out std_logic         -- export
 		);
-	end component clockpx25_175;
+	end component clock_vga;
 
