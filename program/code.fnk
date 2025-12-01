@@ -253,8 +253,8 @@ inline __bae_i($lhs, rhs_imm, address) {
 // Vaguely moved to assembly
 // Also referenced https://github.com/ZiCog/xoroshiro/blob/master/src/main/c/xoroshiro.h
 
-// These can't be 0. Were doing F0CACCIA (focaccia)
-store XOROSHIRO_SEED = [0xF0CA, 0xCCIA];
+// These can't be 0. Were doing F0CACC1A (focaccia)
+store XOROSHIRO_SEED = [0xF0CA, 0xCC1A];
 
 inline __xoro_add_entropy($seed_high, $seed_low, $entr) {
     // Xor, then switch
@@ -317,7 +317,9 @@ fn xoro_next($0) {
     stor $seed_high $seed_high_addr;
 }
 
-fn xoro_add_entropy();
+fn xoro_add_entropy() {
+
+}
 
 // --------------------
 // PROGRAM CODE
@@ -365,15 +367,15 @@ fn poll_adc() {
 
     // Grab, shift, truncate
     set $y1 = #move16r($x1);
-    lshi $y1 4;
+    ashi $y1 -4;
     and $y1 $work;
 
     set $x2 = #move16r($x1);
-    lshi $x2 8;
+    ashi $x2 -8;
     and $x2 $work;
 
     set $y2 = #move16r($x1);
-    lshi $y2 12;
+    ashi $y2 -12;
     and $y2 $work;
 
     // Finally do the x stuff
@@ -414,6 +416,11 @@ fn poll_adc() {
     if $y2 > high {
         addi $0 1;
     };
+
+    #set_hex(1, $0);
+
+    set $0 = #move16(0xF);
+    #set_hex(2, $0);
 }
 
 // Inline so we don't waste stack space

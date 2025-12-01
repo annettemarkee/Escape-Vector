@@ -15,6 +15,7 @@ enum TopExpr<'src> {
     Func(Spanned<&'src str>, Function<'src>),
     Inline(Spanned<&'src str>, Inline<'src>),
     Store(AutomaticStore<'src>),
+    Image(AutomaticImage<'src>),
     Const(Spanned<&'src str>, Spanned<NumExpr<'src>>),
 }
 
@@ -24,6 +25,7 @@ impl<'src> TopExpr<'src> {
             TopExpr::Func(name, _) => name,
             TopExpr::Inline(name, _) => name,
             TopExpr::Store(store) => &store.name,
+            TopExpr::Image(image) => &image.name,
             TopExpr::Const(name, _) => name,
         }
     }
@@ -34,6 +36,7 @@ impl<'src> TopExpr<'src> {
 pub(super) struct Top<'src> {
     pub(super) functions: HashMap<&'src str, Function<'src>>,
     pub(super) stores: Vec<AutomaticStore<'src>>,
+    pub(super) images: Vec<AutomaticImage<'src>>,
     pub(super) consts: IndexMap<&'src str, Spanned<NumExpr<'src>>>,
     pub(super) inline: IndexMap<&'src str, Inline<'src>>,
 }
@@ -43,6 +46,15 @@ pub(super) struct Top<'src> {
 pub(super) struct AutomaticStore<'src> {
     pub(super) name: Spanned<&'src str>,
     pub(super) contents: Vec<Spanned<NumExpr<'src>>>,
+    pub(super) span: Span,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct AutomaticImage<'src> {
+    pub(super) name: Spanned<&'src str>,
+    pub(super) path: Spanned<&'src str>,
+    pub(super) width: Spanned<NumExpr<'src>>,
+    pub(super) height: Spanned<NumExpr<'src>>,
     pub(super) span: Span,
 }
 
@@ -739,6 +751,45 @@ where
         .boxed()
 }
 
+fn automatic_image_parser<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, TopExpr<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = Span>,
+{
+    let ident = select! { Token::Ident(ident) => ident };
+
+    let str_token = select! { Token::Str(string) => string };
+
+    let num = num_expr_parser();
+
+    just(Token::Image)
+        .ignore_then(ident)
+        .map_with(|n, e| (n, e.span()))
+        .then_ignore(just(Token::Op("=")))
+        .then(
+            num.clone()
+                .then_ignore(just(Token::Ctrl(",")))
+                .then(num.clone())
+                .then_ignore(just(Token::Ctrl(",")))
+                .boxed()
+                .then(str_token.map_with(|s, e| (s, e.span())))
+                .delimited_by(just(Token::Ctrl("(")), just(Token::Ctrl(")"))),
+        )
+        .map_with(|start, e| (start, e.span()))
+        .map(|((name, ((width, height), path)), span)| {
+            TopExpr::Image(AutomaticImage {
+                name,
+                width,
+                height,
+                path,
+                span,
+            })
+        })
+        .then_ignore(just(Token::Ctrl(";")))
+        .labelled("image store")
+        .boxed()
+}
+
 fn automatic_store_parser<'tokens, 'src: 'tokens, I>()
 -> impl Parser<'tokens, I, TopExpr<'src>, extra::Err<Rich<'tokens, Token<'src>, Span>>> + Clone
 where
@@ -805,6 +856,7 @@ where
         function_parser(),
         inline_parser(),
         automatic_store_parser(),
+        automatic_image_parser(),
         const_parser(),
     ))
     .repeated()
@@ -812,6 +864,7 @@ where
     .validate(|fs, _, emitter| {
         let mut functions = HashMap::new();
         let mut automatic_stores = HashMap::new();
+        let mut automatic_images = HashMap::new();
         let mut consts = IndexMap::new();
         let mut inline = IndexMap::new();
 
@@ -819,12 +872,19 @@ where
                         c: &IndexMap<_, _>,
                         s: &HashMap<_, _>,
                         f: &HashMap<_, _>,
+                        p: &HashMap<_, _>,
                         name,
                         span| {
             if i.contains_key(name) {
                 return Some(Rich::custom(
                     span,
                     format!("Inline function with identifier '{}' already exists", name),
+                ));
+            }
+            if p.contains_key(name) {
+                return Some(Rich::custom(
+                    span,
+                    format!("Image with identifier '{}' already exists", name),
                 ));
             }
             if c.contains_key(name) {
@@ -857,6 +917,7 @@ where
                 &consts,
                 &automatic_stores,
                 &functions,
+                &automatic_images,
                 name.0,
                 name.1,
             ) {
@@ -876,11 +937,15 @@ where
                 TopExpr::Inline(name, inline_func) => {
                     inline.insert(name.0, inline_func);
                 }
+                TopExpr::Image(image) => {
+                    automatic_images.insert(image.name.0, image);
+                }
             }
         }
         Top {
             functions,
             stores: automatic_stores.into_values().collect(),
+            images: automatic_images.into_values().collect(),
             consts,
             inline,
         }

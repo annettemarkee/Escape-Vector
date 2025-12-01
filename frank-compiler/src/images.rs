@@ -1,0 +1,194 @@
+use std::cmp::Ordering;
+
+use anyhow::Result;
+use image::{GenericImageView, ImageReader, Rgba};
+
+use crate::asm::MachineCode;
+
+#[derive(Debug, Clone, Copy)]
+pub struct Color {
+    pub red: u8,
+    pub green: u8,
+    pub blue: u8,
+    pub alpha: u8,
+    pub id: u8,
+}
+
+pub struct Palette {
+    id_length: u8,
+    colors: Vec<Color>,
+}
+
+impl Palette {
+    pub fn base() -> Palette {
+        let colors = vec![
+            Color {
+                red: 0,
+                green: 0,
+                blue: 0,
+                alpha: 255,
+                id: 0b0000,
+            },
+            Color {
+                red: 22,
+                green: 188,
+                blue: 215,
+                alpha: 255,
+                id: 0b0001,
+            },
+            Color {
+                red: 40,
+                green: 158,
+                blue: 158,
+                alpha: 255,
+                id: 0b0010,
+            },
+            Color {
+                red: 237,
+                green: 95,
+                blue: 180,
+                alpha: 255,
+                id: 0b0011,
+            },
+            Color {
+                red: 197,
+                green: 75,
+                blue: 116,
+                alpha: 255,
+                id: 0b0100,
+            },
+            Color {
+                red: 188,
+                green: 163,
+                blue: 174,
+                alpha: 255,
+                id: 0b0101,
+            },
+            Color {
+                red: 170,
+                green: 127,
+                blue: 128,
+                alpha: 255,
+                id: 0b0110,
+            },
+            Color {
+                red: 132,
+                green: 88,
+                blue: 226,
+                alpha: 255,
+                id: 0b0111,
+            },
+            Color {
+                red: 44,
+                green: 24,
+                blue: 130,
+                alpha: 255,
+                id: 0b1000,
+            },
+            Color {
+                red: 255,
+                green: 151,
+                blue: 172,
+                alpha: 255,
+                id: 0b1001,
+            },
+            Color {
+                red: 255,
+                green: 29,
+                blue: 33,
+                alpha: 255,
+                id: 0b1010,
+            },
+            Color {
+                red: 122,
+                green: 10,
+                blue: 12,
+                alpha: 255,
+                id: 0b1011,
+            },
+            Color {
+                red: 14,
+                green: 14,
+                blue: 30,
+                alpha: 255,
+                id: 0b1100,
+            },
+            Color {
+                red: 54,
+                green: 48,
+                blue: 66,
+                alpha: 255,
+                id: 0b1101,
+            },
+            Color {
+                red: 255,
+                green: 255,
+                blue: 255,
+                alpha: 255,
+                id: 0b1110,
+            },
+            Color {
+                red: 0,
+                green: 0,
+                blue: 0,
+                alpha: 0,
+                id: 0b1111,
+            },
+        ];
+        Palette {
+            id_length: 4,
+            colors,
+        }
+    }
+
+    pub fn match_color(&self, color: &Rgba<u8>) -> Option<Color> {
+        self.colors
+            .iter()
+            .find(|c| {
+                let red = color.0[0];
+                let green = color.0[1];
+                let blue = color.0[2];
+                let alpha = color.0[3];
+                c.red == red && c.green == green && c.blue == blue && c.alpha == alpha
+            })
+            .copied()
+    }
+
+    pub fn convert_image(&self, path: &str) -> Result<Vec<MachineCode>> {
+        let image = ImageReader::open(path)?.decode()?;
+        let mut pixels: Vec<_> = image
+            .pixels()
+            .map(|(x, y, c)| {
+                (
+                    x,
+                    y,
+                    self.match_color(&c).ok_or_else(|| {
+                        anyhow::anyhow!("Pixel at {x} {y} in file {path} not a valid color")
+                    }),
+                )
+            })
+            .collect();
+        pixels.sort_unstable_by(|(x1, y1, _), (x2, y2, _)| x1.cmp(x2).then_with(|| y1.cmp(y2)));
+        let mut assembled = Vec::new();
+
+        let mut i = 0u8;
+        let mut current_word = 0u16;
+        let pixels_per_word = 16 / self.id_length;
+
+        for (x, y, pixel) in pixels {
+            let color = pixel?;
+            current_word |= (color.id as u16) << (self.id_length * i);
+            i += 1;
+            if i >= pixels_per_word {
+                assembled.push(MachineCode::new(
+                    current_word,
+                    format!("image: {x} {y} {path}"),
+                ));
+                i = 0;
+                current_word = 0;
+            }
+        }
+
+        Ok(assembled)
+    }
+}

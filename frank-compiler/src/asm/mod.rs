@@ -8,6 +8,8 @@ mod symbols;
 mod _export {
     #![allow(unused_imports)]
     pub use super::assemble::assemble;
+
+    pub use super::symbols::MachineCode;
 }
 
 use chumsky::span::SimpleSpan;

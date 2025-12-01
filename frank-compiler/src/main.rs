@@ -10,6 +10,7 @@ use clap::{Parser, Subcommand};
 use crate::asm::assemble;
 
 mod asm;
+mod images;
 mod instructions;
 
 #[derive(Parser)]

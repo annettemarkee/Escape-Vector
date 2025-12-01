@@ -29,6 +29,7 @@ pub(super) enum Token<'src> {
     If,
     Else,
     Store,
+    Image,
     While,
     Loop,
 }
@@ -53,6 +54,7 @@ impl fmt::Display for Token<'_> {
             Token::Store => write!(f, "store"),
             Token::While => write!(f, "while"),
             Token::Loop => write!(f, "loop"),
+            Token::Image => write!(f, "image"),
         }
     }
 }
@@ -113,6 +115,7 @@ pub(super) fn lexer<'src>()
         "let" => Token::Let,
         "set" => Token::Set,
         "store" => Token::Store,
+        "image" => Token::Image,
         "while" => Token::While,
         "loop" => Token::Loop,
         _ => Token::Ident(ident),
