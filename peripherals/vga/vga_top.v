@@ -20,7 +20,7 @@ module vga_top (
 );
     // -- -- Local Variables
     wire         reset_inv = ~RESET;    // Buttons are passive HI so invert
-    wire  [3:0] colorCode;             // TODO: Remove once this is in vga_colors
+    wire   [3:0] colorCode;             // indicator for which of 16 colors is used
     wire         isDrawing;             // Draw status, active outside of blanking
     wire  [10:0] hCount, vCount;        // Pixel locations, blanking included
 
@@ -67,7 +67,7 @@ module vga_top (
 
     // -- -- Memory Access Module
     vga_memaccess memaccess (
-        .clock_px(clock_px), // Uses actual clock for RAM access, not pixel clock
+        .clock_px(clock_px),
         .reset(reset_inv),
         .isDrawing(isDrawing),
         .hCount(hCount),

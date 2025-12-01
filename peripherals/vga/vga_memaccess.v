@@ -17,13 +17,13 @@ module vga_memaccess (
 
     // -- -- Local Variables
     // Pixel position (64x48 res)
-    wire  [9:0] xRender     = (hCount / 10);        // 0-63 plus blanking
-    wire  [9:0] yRender     = (vCount / 10);        // 0-47 plus blanking
-    wire [12:0] xyRender    = xRender + (64 * yRender); // 0-3071
+    wire  [9:0] xRender     = (hCount / 10);        // 0-63 plus blanking, 2D X
+    wire  [9:0] yRender     = (vCount / 10);        // 0-47 plus blanking, 2D Y
+    wire [12:0] xyRender    = xRender + (64 * yRender); // 0-3071, 1D
     // Indices
-    wire  [1:0] pixelIndex  = (xRender + 1) % 4;    // current pixel 0 1 2 3 in a given word
-    wire [11:0] wordAddrV2  = (xyRender / 4); // 0-767
-    wire [11:0] wordAddr    = xyRender[12:2]; // current word in frame buffer
+    wire  [1:0] pixelIndex  = (xRender) % 4;    // current pixel 0 1 2 3 in a given word
+    wire  [4:0] tenIndex    = (hCount) % 10;
+    wire [11:0] wordAddr    = (xyRender / 4);       // 0-767
     reg  [15:0] wordCurrent;
     reg  [15:0] wordBuffer;
     reg  [15:0] wordMemory;
@@ -52,7 +52,7 @@ module vga_memaccess (
                     0: begin
                         pixelToDraw     <= wordCurrent[15:12];
                         // Request next word
-                        addr_b          <= BUFFER_START + wordAddrV2;
+                        addr_b          <= BUFFER_START + wordAddr;
                         vga_req         <= 1;
                         haveWePulled    <= 0;
                         finalPixel      <= wordCurrent[3:0];
@@ -75,9 +75,12 @@ module vga_memaccess (
                         haveWePulled    <= 0;
                     end
                     default: begin
-                        pixelToDraw     <= 4'b0000;
-                        addr_b          <= BUFFER_START + wordAddrV2;
-                        wordCurrent     <= data_out_b;
+                        pixelToDraw     <= wordCurrent[15:12];
+                        // Request next word
+                        addr_b          <= BUFFER_START + wordAddr;
+                        vga_req         <= 1;
+                        haveWePulled    <= 0;
+                        finalPixel      <= wordCurrent[3:0];
                     end
                 endcase
             end else begin

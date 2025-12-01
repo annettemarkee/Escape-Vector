@@ -13,7 +13,6 @@ module vga_timing (
 );
     // -- -- Display Parameters
     // 640x480
-    // TODO: Remove unused parameters from final version
     localparam MONITOR_WIDTH        = 640;
     localparam MONITOR_HEIGHT       = 480;
 
