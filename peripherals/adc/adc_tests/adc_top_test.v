@@ -9,8 +9,8 @@ module adc_top_test (
     output reg [15:0] adc_data_out,
     output reg        adc_req,
     output wire [15:0] adc_addr,
-    output wire adc_we
-    output wire adc_done
+    output wire adc_we,
+    output reg adc_done
     // output wire [15:0] adc_addr,
     // output wire adc_we,
     // output wire adc_req,
@@ -31,7 +31,6 @@ reg measure_start;
 reg [2:0] measure_ch;
 reg [2:0] ch_to_measure;
 
-reg adc_done;
 
 assign adc_we = 1'b1;  // always write
 
@@ -101,10 +100,11 @@ always @(posedge clk_out or posedge RESET_N) begin
             end else begin
                 ch_to_measure <= 0;
             end
-            adc_data_out <= {x1_val[11:8], y1_val[11:8], x2_val[11:8], y2_val[11:8]};
         end
         measure_ch <= ch_to_measure;
     end
+    adc_data_out <= {x1_val[11:8], y1_val[11:8], x2_val[11:8], y2_val[11:8]};
+    adc_req <= 1'b0;
 end
 
 always @(posedge CLOCK_50 or negedge RESET_N) begin

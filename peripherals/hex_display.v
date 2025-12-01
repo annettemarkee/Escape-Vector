@@ -41,6 +41,16 @@ module hex_display (
 
     assign hex_display_addr = BASE_ADDR + read_index;
 
+    reg data_valid;
+
+always @(posedge clk or posedge reset) begin
+    if (reset) begin
+        data_valid <= 0;
+    end else begin
+        data_valid <= (state == READ);
+    end
+end
+
     // Move between states
     always @(posedge clk or posedge reset) begin
         if (reset) begin
@@ -51,7 +61,7 @@ module hex_display (
             state <= IDLE;
         end else begin 
 
-            if (state == READ) begin
+            if (data_valid) begin
                 case (read_index)
                     1: value_0 <= ram_data_out_b;
                     2: value_1 <= ram_data_out_b;
@@ -88,7 +98,7 @@ module hex_display (
 
             READ: begin
                 hex_display_req = 1;
-                next_state = (read_index == 2) ? DONE : REQUEST; // if last read, go to DONE
+                next_state = (read_index == 2 && data_valid) ? DONE : REQUEST; // if last read, go to DONE
             end
 
             DONE: begin
