@@ -26,13 +26,13 @@ module vga_timing (
     localparam hSyncTime            = 96;
     localparam hFrontTime           = 16;
     localparam hBackTime            = 48;
-    localparam hRowTime             = DRAW_WIDTH + hSyncTime + hFrontTime + hBackTime;
+    localparam hRowTime             = MONITOR_WIDTH + hSyncTime + hFrontTime + hBackTime;
 
     // Vertical
     localparam vSyncTime            = 2;
     localparam vFrontTime           = 10;
     localparam vBackTime            = 33;
-    localparam vFrameTime           = DRAW_HEIGHT + vSyncTime + vFrontTime + vBackTime;
+    localparam vFrameTime           = MONITOR_HEIGHT + vSyncTime + vFrontTime + vBackTime;
 
     assign isDrawing = (hCount < MONITOR_WIDTH) & (vCount < MONITOR_HEIGHT);
 
@@ -75,15 +75,13 @@ module vga_timing (
         end
     end
 
-    // syncs happen between front and back porches
-    localparam hSyncStart   = DRAW_WIDTH    + hFrontTime;
-    localparam hSyncEnd     = hSyncStart    + hSyncTime;
-
-    localparam vSyncStart   = DRAW_HEIGHT   + vFrontTime;
-    localparam vSyncEnd     = vSyncStart    + vSyncTime;
-
+    // Syncs happen between front and back porches
     always @* begin
-        HSYNC = ~((hCount >= hSyncStart) && (hCount < hSyncEnd));
-        VSYNC = ~((vCount >= vSyncStart) && (vCount < vSyncEnd));
+        HSYNC = ~(
+            (hCount >= MONITOR_WIDTH + hFrontTime) &&
+            (hCount <  MONITOR_WIDTH + hFrontTime + hSyncTime));
+        VSYNC = ~(
+            (vCount >= MONITOR_HEIGHT + vFrontTime) &&
+            (vCount <  MONITOR_HEIGHT + vFrontTime + vSyncTime));
     end
 endmodule
