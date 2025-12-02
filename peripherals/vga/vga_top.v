@@ -80,6 +80,7 @@ module vga_top (
         .vCount(vCount),
         .rCount(rCount),
         .pCount(pCount),
+        .wordAddr(wordAddr),
         .data_out_b(data_out_b),
         .addr_b(addr_b),
         .pixelToDraw(colorCode),

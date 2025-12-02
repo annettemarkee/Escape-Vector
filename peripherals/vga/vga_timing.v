@@ -39,7 +39,7 @@ module vga_timing (
     localparam vFrameEnd            = vDrawEnd + vBackTime;
 
 
-    assign isDrawing =  (hCount >= hDrawStart && hCount < hDrawEnd) && 
+    assign isDrawing =  (hCount >= hDrawStart && hCount < hDrawEnd) &&
                         (vCount >= vDrawStart && vCount < vDrawEnd);
 
     // Simple counting method
@@ -70,14 +70,14 @@ module vga_timing (
                 // Mid-row
                 hCount <= hCount + 1;
                 if (isDrawing) begin
-                    
+
                     if (rCount < 9) begin
-                        rCount      <= rCount + 1;   
+                        rCount      <= rCount + 1;
                     end
                     else begin
                         rCount      <= 0;
 
-                        if (pCount < 3) 
+                        if (pCount < 3)
                             pCount      <= pCount + 1;
                         else begin
                             pCount      <= 0;
