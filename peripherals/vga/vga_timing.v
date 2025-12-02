@@ -34,7 +34,7 @@ module vga_timing (
     localparam vBackTime            = 33;
     localparam vFrameTime           = DRAW_HEIGHT + vSyncTime + vFrontTime + vBackTime;
 
-    assign isDrawing = (hCount < MONITOR_WIDTH) && (vCount < MONITOR_HEIGHT);
+    assign isDrawing = (hCount < MONITOR_WIDTH) & (vCount < MONITOR_HEIGHT);
 
     // Simple counting method
     always @(posedge clock_px) begin

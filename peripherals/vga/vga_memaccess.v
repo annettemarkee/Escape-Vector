@@ -25,12 +25,9 @@ module vga_memaccess (
     // Indices
     wire  [4:0] tenIndex    = (hCount) % 10;
     wire [11:0] wordAddr    = (xyRender / 4);       // 0-767
-    reg  [15:0] wordCurrent;
-    reg  [15:0] wordBuffer;
     reg  [15:0] wordMemory;
 
-    reg fetchDone;
-    reg [3:0] finalPixel;
+    reg [3:0] pixel0, pixel1, pixel2, pixel3;
 
     wire prefetchTime = (hCount == 0) && (vCount == 0);
     reg prefetchDone;
@@ -39,12 +36,12 @@ module vga_memaccess (
     always @(posedge clock_px) begin
         if (reset) begin
             // Internal storage
-            wordCurrent         <= 0;
-            wordBuffer          <= 0;
             wordMemory          <= 0;
-            fetchDone        <= 0;
-            finalPixel          <= 0;
-            prefetchDone <= 0;
+            pixel0 <= 0;
+            pixel1 <= 0;
+            pixel2 <= 0;
+            pixel3              <= 0;
+            prefetchDone        <= 0;
             // Memory access
             addr_b              <= BUFFER_START;
             vga_req             <= 0;
@@ -58,7 +55,10 @@ module vga_memaccess (
             end
             if (vga_req) begin
                 if (!prefetchDone) begin
-                    wordCurrent <= data_out_b;
+                    pixel0 <= data_out_b[15:12];
+                    pixel1 <= data_out_b[11:8];
+                    pixel2 <= data_out_b[7:4];
+                    pixel3 <= data_out_b[3:0];
                     prefetchDone <= 1;
                     addr_b <= BUFFER_START + 1;
                 end
@@ -69,47 +69,38 @@ module vga_memaccess (
             if (isDrawing) begin
                 case (pCount)
                     0: begin
-                        pixelToDraw     <= wordCurrent[15:12];
-                        // Request next word
-                        addr_b          <= BUFFER_START + wordAddr + 1;
-                        vga_req         <= 1;
-                        fetchDone       <= 0;
-                        finalPixel      <= wordCurrent[3:0];
+                        pixelToDraw     <= pixel0;
+                        if (rCount == 0) begin
+                            // Request word
+                            addr_b          <= BUFFER_START + wordAddr + 1;
+                            vga_req         <= 1;
+                            pixel3 <= wordMemory[3:0];
+                        end
+                        else
+                            vga_req <= 0;
                     end
                     1: begin
-                        pixelToDraw     <= wordCurrent[11:8];
-                        // Retrieve next word
-                        if (!fetchDone) begin
-                            fetchDone   <= 1;
-                            vga_req     <= 0;
-                        end
+                        pixelToDraw     <= pixel1;
+                        if (rCount == 0)
+                            pixel0 <= wordMemory[15:12];
                     end
                     2: begin
-                        pixelToDraw     <= wordCurrent[7:4];
-                        wordBuffer      <= wordMemory;
+                        pixelToDraw     <= pixel2;
+                        if (rCount == 0)
+                            pixel1 <= wordMemory[11:8];
                     end
                     3: begin
-                        pixelToDraw     <= finalPixel;
-                        wordCurrent     <= wordBuffer;
-                        fetchDone       <= 0;
+                        pixelToDraw     <= pixel3;
+                        if (rCount == 0)
+                            pixel2 <= wordMemory[7:4];
                     end
                     default: begin
-                        pixelToDraw     <= wordCurrent[15:12];
-                        // Request next word
-                        addr_b          <= BUFFER_START + wordAddr;
-                        vga_req         <= 1;
-                        fetchDone       <= 0;
-                        finalPixel      <= wordCurrent[3:0];
+                        pixelToDraw     <= 4'b0000;
                     end
                 endcase
             end else begin
                 // Blanking state
-                pixelToDraw     <= 4'b0000;/*
-                if (xRender > 63 && yRender > 47) begin
-                    vga_req <= 1;
-                    addr_b <= BUFFER_START;
-                end
-                else vga_req <= 0;*/
+                pixelToDraw     <= 4'b0000;
             end
         end
     end
