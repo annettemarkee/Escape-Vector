@@ -6,17 +6,17 @@ module adc_top_test (
     output wire ADC_SCK,
     output wire ADC_SDI,
     input  wire ADC_SDO,
-    // output wire adc_we,
-    // output wire [15:0] adc_addr,
+    output wire adc_we,
+    output wire [15:0] adc_addr,
     output reg [15:0] adc_data_out,
-    // output reg adc_req
+    output reg adc_req
 
     // debug
     //output wire [6:0] HEX0,
-    output wire [6:0] HEX1,
-    output wire [6:0] HEX2,
-    output wire [6:0] HEX3,
-    output wire [6:0] HEX4
+    // output wire [6:0] HEX1,
+    // output wire [6:0] HEX2,
+    // output wire [6:0] HEX3,
+    // output wire [6:0] HEX4
     // output wire [6:0] HEX5
 );
 
@@ -28,7 +28,7 @@ reg [2:0] measure_ch;
 reg [2:0] ch_to_measure;
 
 
-//assign adc_we = 1'b1;  // always write
+assign adc_we = 1'b1;  // always write
 
 wire [11:0] measured_data;
 // reg [15:0] counter;  // width depends on how long you want the period
@@ -45,8 +45,8 @@ wire [11:0] measured_data;
 //     end
 // end
 
-// localparam BASE_ADDR = 16'hA010;
-// assign adc_addr = BASE_ADDR;
+localparam BASE_ADDR = 16'hA010;
+assign adc_addr = BASE_ADDR;
 
 
 reg RESET_N;
@@ -63,7 +63,7 @@ reg [11:0] x2_val;
 reg [11:0] y2_val;
 
 always @(posedge clk_out or negedge RESET_N) begin
-    //adc_req <= 1'b1;
+    adc_req <= 1'b1;
 
     if (!RESET_N) begin
         measure_start <= 0;
@@ -100,7 +100,7 @@ always @(posedge clk_out or negedge RESET_N) begin
             measure_ch <= ch_to_measure;
         end
     end
-    //adc_req <= 1'b0;
+    adc_req <= 1'b0;
 end
 
 always @(posedge CLOCK_50 or negedge RESET_N) begin
@@ -133,24 +133,24 @@ adc_controller adc_test (
 //     .seven_seg(HEX0)
 // );
 
-bch_to_sev_seg seg_decoder_xvalue_1 (
-    .bch(adc_data_out[15:12]),
-    .seven_seg(HEX1)
-);
-bch_to_sev_seg seg_decoder_xvalue_2 (
-    .bch(adc_data_out[11:8]),
-    .seven_seg(HEX2)
-);
+// bch_to_sev_seg seg_decoder_xvalue_1 (
+//     .bch(adc_data_out[15:12]),
+//     .seven_seg(HEX1)
+// );
+// bch_to_sev_seg seg_decoder_xvalue_2 (
+//     .bch(adc_data_out[11:8]),
+//     .seven_seg(HEX2)
+// );
 
-bch_to_sev_seg seg_decoder_xvalue_3 (
-        .bch(adc_data_out[7:4]),
-        .seven_seg(HEX3)
-    );
+// bch_to_sev_seg seg_decoder_xvalue_3 (
+//         .bch(adc_data_out[7:4]),
+//         .seven_seg(HEX3)
+//     );
 
-bch_to_sev_seg seg_decoder_xvalue_4 (
-        .bch(adc_data_out[3:0]),
-        .seven_seg(HEX4)
-    );
+// bch_to_sev_seg seg_decoder_xvalue_4 (
+//         .bch(adc_data_out[3:0]),
+//         .seven_seg(HEX4)
+//     );
 
 // bch_to_sev_seg seg_decoder_xvalue_5 (
 //         .bch(adc_data_out[11:8]),

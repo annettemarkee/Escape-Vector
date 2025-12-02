@@ -92,7 +92,7 @@ module peripherals_top (
             //     ram_data_in_b <= vga_data;
             //     ram_we_b      <= vga_we;
             // end else
-            if (adc_req) begin
+            //if (adc_req) begin
                 // Grant ADC access if VGA is not requesting
                 ram_addr_b    <= adc_addr;
                 ram_data_in_b <= adc_data;
@@ -106,7 +106,7 @@ module peripherals_top (
                 // recency[2] <= recency[1];
                 // recency[1] <= recency[0];
                 // recency[0] <= ID_ADC;
-            end else if (hex_display_req ) begin
+             if (hex_display_req ) begin
                 // Grant HEX display access if no other requests
                 ram_addr_b    <= hex_display_addr;
                 ram_data_in_b <= 0; // Not writing data from HEX display
@@ -131,7 +131,7 @@ module peripherals_top (
     end
 
     // ADC INSTANCE
-    adc_top_test adc_inst (
+    adc_fsm_top adc_inst (
         .CLOCK_50(clock),
 
         .ADC_CONVST(ADC_CONVST),
