@@ -9,7 +9,10 @@ module vga_timing (
     output reg         HSYNC, VSYNC,
     // Output: Internal
     output wire        isDrawing,
-    output reg  [10:0] hCount, vCount
+    output reg  [10:0] hCount, vCount,
+    output reg   [3:0] rCount,
+    output reg   [1:0] pCount
+    
 );
     // -- -- Display Parameters
     // 640x480
@@ -37,20 +40,38 @@ module vga_timing (
     always @(posedge clock_px) begin
         // Reset sets counters to 0, starting fresh
         if (reset) begin
-            hCount <= 0;
-            vCount <= 0;
+            hCount      <= 0;
+            vCount      <= 0;
+            pCount      <= 0;
+            rCount      <= 0;
         end
         // Otherwise, system constantly advances
         else begin
-            // When a row ends, h counter resets
             if (hCount == hRowTime) begin
-                hCount <= 0;
-                // When a frame ends, v counter resets, otherwise it advances
-                if (vCount == vFrameTime)   vCount <= 0;
+                // Row end
+                hCount      <= 0;
+                pCount  <= 0;
+                rCount <= 0;
+                if (vCount == vFrameTime)   vCount <= 0; // Frame end
                 else                        vCount <= vCount + 1;
             end
-            // If we're mid-row, only hCount advances
-            else hCount <= hCount + 1;
+            else begin
+                // Mid-row
+                hCount <= hCount + 1;
+                if (isDrawing) begin
+                    if (rCount < 9) begin
+                        rCount = rCount + 1;   
+                    end
+                    else begin
+                        rCount <= 0;
+
+                        if (pCount < 3) 
+                            pCount <= pCount + 1;
+                        else
+                            pCount <= 0;
+                    end
+                end
+            end
         end
     end
 

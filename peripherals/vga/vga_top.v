@@ -20,9 +20,11 @@ module vga_top (
 );
     // -- -- Local Variables
     wire         reset_inv = ~RESET | ~clock_locked;    // Buttons are passive HI so invert
-    wire   [3:0] colorCode;             // indicator for which of 16 colors is used
-    wire         isDrawing;             // Draw status, active outside of blanking
-    wire  [10:0] hCount, vCount;        // Pixel locations, blanking included
+    wire   [3:0] colorCode;         // indicator for which of 16 colors is used
+    wire         isDrawing;         // Draw status, active outside of blanking
+    wire  [10:0] hCount, vCount;    // Pixel locations, blanking included
+    wire   [3:0] rCount;            // Pixel count in 10px render pixel, 0-9
+    wire   [1:0] pCount;            // Pixel count in word, 0-3
 
     // -- -- Clock Adapter
     // Converts from 50 MHz (FPGA) to 25.175 MHz (VGA 640x480@60)
@@ -47,7 +49,9 @@ module vga_top (
         .VSYNC(VSYNC),
         .isDrawing(isDrawing),
         .hCount(hCount),
-        .vCount(vCount)
+        .vCount(vCount),
+        .rCount(rCount),
+        .pCount(pCount)
     );
 
     // TODO: Delete dual port ram and socket this into main project
@@ -72,6 +76,8 @@ module vga_top (
         .isDrawing(isDrawing),
         .hCount(hCount),
         .vCount(vCount),
+        .rCount(rCount),
+        .pCount(pCount),
         .data_out_b(data_out_b),
         .addr_b(addr_b),
         .pixelToDraw(colorCode),

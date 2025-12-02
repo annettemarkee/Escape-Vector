@@ -7,10 +7,12 @@ module vga_memaccess (
     // Input:  Internal
     input wire        isDrawing,
     input wire [10:0] hCount, vCount,
+    input wire  [3:0] rCount,
+    input wire  [1:0] pCount,
     input      [15:0] data_out_b,
     // Output: Internal
     output reg [15:0] addr_b,
-    output reg [3:0]  pixelToDraw,
+    output reg  [3:0] pixelToDraw,
     output reg        vga_req
 );
     localparam BUFFER_START     = 0; // 16'hA200;    // 0 for test purposes
@@ -21,7 +23,6 @@ module vga_memaccess (
     wire  [9:0] yRender     = (vCount / 10);        // 0-47 plus blanking, 2D Y
     wire [12:0] xyRender    = xRender + (64 * yRender); // 0-3071, 1D
     // Indices
-    wire  [1:0] pixelIndex  = (xRender) % 4;    // current pixel 0 1 2 3 in a given word
     wire  [4:0] tenIndex    = (hCount) % 10;
     wire [11:0] wordAddr    = (xyRender / 4);       // 0-767
     reg  [15:0] wordCurrent;
@@ -66,7 +67,7 @@ module vga_memaccess (
                 end
             end
             if (isDrawing) begin
-                case (pixelIndex)
+                case (pCount)
                     0: begin
                         pixelToDraw     <= wordCurrent[15:12];
                         // Request next word
