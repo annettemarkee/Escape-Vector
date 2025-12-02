@@ -74,7 +74,7 @@ module vga_memaccess (
                             // Request next word
                             addr_b          <= BUFFER_START + wordAddr + 1;
                             vga_req         <= 1;
-                            pixel3 <= wordMemory[3:0];
+                            if (xyRender > 4) pixel3 <= wordMemory[3:0];
                         end
                         else
                             vga_req <= 0;
