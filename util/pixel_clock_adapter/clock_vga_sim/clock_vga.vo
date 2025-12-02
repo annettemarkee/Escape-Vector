@@ -1,5 +1,5 @@
 //IP Functional Simulation Model
-//VERSION_BEGIN 24.1 cbx_mgl 2025:03:05:20:07:01:SC cbx_simgen 2025:03:05:20:06:36:SC  VERSION_END
+//VERSION_BEGIN 25.1 cbx_mgl 2025:10:22:10:31:44:SC cbx_simgen 2025:10:22:10:31:26:SC  VERSION_END
 // synthesis VERILOG_INPUT_VERSION VERILOG_2001
 // altera message_off 10463
 

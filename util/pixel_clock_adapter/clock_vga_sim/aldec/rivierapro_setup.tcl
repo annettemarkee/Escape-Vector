@@ -12,7 +12,7 @@
 # or its authorized distributors. Please refer to the applicable 
 # agreement for further details.
 
-# ACDS 24.1 1077 win32 2025.11.30.19:41:58
+# ACDS 25.1 1129 win32 2025.12.01.19:34:21
 # ----------------------------------------
 # Auto-generated simulation script rivierapro_setup.tcl
 # ----------------------------------------
@@ -113,7 +113,7 @@ if ![info exists QSYS_SIMDIR] {
 }
 
 if ![info exists QUARTUS_INSTALL_DIR] { 
-  set QUARTUS_INSTALL_DIR "C:/intelfpga_lite/24.1std/quartus/"
+  set QUARTUS_INSTALL_DIR "E:/quartus/quartus/"
 }
 
 if ![info exists USER_DEFINED_COMPILE_OPTIONS] { 
