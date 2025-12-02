@@ -2,8 +2,7 @@
     Generates color signals (RGB per-pixel)
 */
 module vga_colors (
-    input  wire        clock_px, isDrawing,
-    input  wire [10:0] hCount, vCount,
+    input  wire        isDrawing,
     input  wire [3:0]  colorCode,
     output reg  [7:0]  RED, GREEN, BLUE
 );
@@ -29,7 +28,7 @@ module vga_colors (
 
     reg [7:0] counter;
 
-    always @(posedge clock_px) begin
+    always @* begin
         RGB     <= colorAdapter(colorCode);
         RED     <= RGB[23:16];
         GREEN   <= RGB[15:8];
