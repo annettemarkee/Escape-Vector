@@ -50,8 +50,8 @@ module vga_timing (
             if (hCount == hRowTime) begin
                 // Row end
                 hCount      <= 0;
-                pCount  <= 0;
-                rCount <= 0;
+                pCount      <= 0;
+                rCount      <= 0;
                 if (vCount == vFrameTime)   vCount <= 0; // Frame end
                 else                        vCount <= vCount + 1;
             end

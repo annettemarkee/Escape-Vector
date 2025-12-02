@@ -37,9 +37,9 @@ module vga_memaccess (
         if (reset) begin
             // Internal storage
             wordMemory          <= 0;
-            pixel0 <= 0;
-            pixel1 <= 0;
-            pixel2 <= 0;
+            pixel0              <= 0;
+            pixel1              <= 0;
+            pixel2              <= 0;
             pixel3              <= 0;
             prefetchDone        <= 0;
             // Memory access

@@ -87,10 +87,7 @@ module vga_top (
     // -- -- Colors Module
 
     vga_colors colors (
-        .clock_px(clock_px),
         .isDrawing(isDrawing),
-        .hCount(hCount),
-        .vCount(vCount),
         .colorCode(colorCode),
         .RED(RED),
         .GREEN(GREEN),
