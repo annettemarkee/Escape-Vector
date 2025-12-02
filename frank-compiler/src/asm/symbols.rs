@@ -2,11 +2,14 @@ use std::{cmp::Ordering, collections::HashMap, fmt::Display};
 
 use indexmap::IndexMap;
 
-use crate::asm::{
-    Error, Span,
-    eval::{EvalFields, EvalType, eval_consts, eval_function, eval_num_expr},
-    param::Parameters,
-    parser::Top,
+use crate::{
+    asm::{
+        Error, Span,
+        eval::{EvalFields, EvalType, eval_consts, eval_function, eval_num_expr},
+        param::Parameters,
+        parser::Top,
+    },
+    images::Palette,
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -89,6 +92,30 @@ fn build_table<'src>(top: &Top<'src>) -> Result<SymbolTable<'src>, Error> {
                 name: store.name.0,
                 tag: IdentifierType::Memory,
                 size: store.contents.len(),
+                location: None,
+            },
+        );
+    }
+
+    let fields = EvalFields {
+        parameters: &Parameters::default(),
+        table: &SymbolTable::empty(),
+        const_variables: &HashMap::new(),
+        context: EvalType::Final,
+        inline_functions: &IndexMap::new(),
+        functions: &HashMap::new(),
+    };
+
+    for image in &top.images {
+        let width = eval_num_expr(&image.width, &HashMap::new(), &fields)?.num(image.width.1)?;
+        let height = eval_num_expr(&image.height, &HashMap::new(), &fields)?.num(image.height.1)?;
+        symbols.insert(
+            image.name.0,
+            Identifier {
+                span: image.name.1,
+                name: image.name.0,
+                tag: IdentifierType::Memory,
+                size: (width * height / 4) as usize, // TODO: magic number alert
                 location: None,
             },
         );
@@ -204,6 +231,29 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
             });
         }
         instructions.push((symbol.location.unwrap(), memory_contents));
+    }
+
+    let palette = Palette::base(); // TODO: not customizable at all right now
+
+    for image in &top.images {
+        let symbol = table
+            .symbols
+            .get(&image.name.0)
+            .expect("Symbol should be indexed");
+
+        let contents = palette.convert_image(image.path.0).map_err(|err| Error {
+            span: image.span,
+            msg: err.to_string(),
+        })?;
+
+        if contents.len() != symbol.size {
+            return Err(Error {
+                span: image.span,
+                msg: "Size mismatch for image".to_string(),
+            });
+        }
+
+        instructions.push((symbol.location.unwrap(), contents));
     }
 
     instructions.sort_by_key(|c| c.0);

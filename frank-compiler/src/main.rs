@@ -1,4 +1,5 @@
 use std::{
+    env::set_current_dir,
     fs::{File, create_dir_all},
     io::{self, BufWriter, Stdout, Write},
     path::PathBuf,
@@ -76,6 +77,9 @@ fn main() -> Result<()> {
             }
 
             let src = std::fs::read_to_string(&from)?;
+            if let Some(parent) = from.parent() {
+                set_current_dir(parent)?;
+            }
 
             let machine = assemble(from.to_string_lossy().to_string(), src);
             if let Some(code) = machine {
