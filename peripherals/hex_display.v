@@ -9,6 +9,7 @@ module hex_display (
     output wire [15:0]  hex_display_addr,
     input  wire [15:0] ram_data_out_b,
     output wire         hex_display_we,
+    output reg         hex_done,
 
     // 7-seg output pins
     output wire [6:0] HEX0,
@@ -87,10 +88,12 @@ end
             IDLE: begin
                 hex_display_req = 0;
                 next_state = REQUEST;
+                hex_done <= 0;
             end
 
             REQUEST: begin
                 hex_display_req = 1;
+                hex_done <= 0;
                 if (hex_display_grant) begin
                     next_state = READ;
                 end
@@ -98,11 +101,13 @@ end
 
             READ: begin
                 hex_display_req = 1;
+                hex_done <= 0;
                 next_state = (read_index == 2 && data_valid) ? DONE : REQUEST; // if last read, go to DONE
             end
 
             DONE: begin
                 hex_display_req <= 0;
+                hex_done <= 1;
                 next_state = IDLE;
             end
 

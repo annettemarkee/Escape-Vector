@@ -45,6 +45,7 @@ module peripherals_top (
     wire [15:0] adc_addr;
     wire [15:0] adc_data;
     wire        adc_we;
+    wire        adc_done;
 
     // VGA
     wire        vga_req;
@@ -66,6 +67,7 @@ module peripherals_top (
     wire [15:0] hex_display_addr;
     //wire [15:0] hex_display_data;
     wire        hex_display_we;
+    wire        hex_done;
 
     reg hex_display_grant;
     reg adc_display_grant;
@@ -86,27 +88,28 @@ module peripherals_top (
 
             hex_display_grant <= 0;
         end else begin
+            if((adc_done) || (hex_done)) begin
             // if (vga_req) begin
             //     // Grant VGA access
             //     ram_addr_b    <= vga_addr;
             //     ram_data_in_b <= vga_data;
             //     ram_we_b      <= vga_we;
             // end else
-            //if (adc_req) begin
-                // Grant ADC access if VGA is not requesting
-                // ram_addr_b    <= adc_addr;
-                // ram_data_in_b <= adc_data;
-                // ram_we_b      <= adc_we;
+            if (adc_req && (last_granted != ID_ADC)) begin
+                //Grant ADC access if VGA is not requesting
+                ram_addr_b    <= adc_addr;
+                ram_data_in_b <= adc_data;
+                ram_we_b      <= adc_we;
 
-                // adc_display_grant <= 1;
-                // hex_display_grant <= 0;
-                // last_granted <= ID_ADC;
+                adc_display_grant <= 1;
+                hex_display_grant <= 0;
+                last_granted <= ID_ADC;
 
                 // // update recency
                 // recency[2] <= recency[1];
                 // recency[1] <= recency[0];
                 // recency[0] <= ID_ADC;
-             if (hex_display_req ) begin
+            end else if (hex_display_req && (last_granted != ID_HEX)) begin
                 // Grant HEX display access if no other requests
                 ram_addr_b    <= hex_display_addr;
                 ram_data_in_b <= 0; // Not writing data from HEX display
@@ -128,6 +131,7 @@ module peripherals_top (
                 adc_display_grant <= 0;
             end
         end
+        end
     end
 
     // ADC INSTANCE
@@ -141,6 +145,7 @@ module peripherals_top (
         .adc_data_out(adc_data),
         .adc_addr(adc_addr),
         .adc_we(adc_we),
+        .adc_done(adc_done),
 
         .adc_req(adc_req)
     );

@@ -12,7 +12,8 @@ module adc_fsm_top (
     output reg [15:0] adc_data_out,
     output reg        adc_req,
     output reg [15:0] adc_addr,
-    output reg        adc_we
+    output reg        adc_we,
+    output reg        adc_done
 );
 
 
@@ -21,6 +22,7 @@ module adc_fsm_top (
     localparam S1_REQUESTING= 4'h1;
     localparam S2_DELAY_GRANTED = 4'h2;
     localparam S3_GRANTED = 4'h3;
+    localparam S4_DONE    = 4'h4;
 
     reg[1:0] sampling_delay;
     reg reset_delay;
@@ -50,7 +52,8 @@ module adc_fsm_top (
             S0_IDLE:           state <= S1_REQUESTING;
             S1_REQUESTING:  if(adc_granted)state <= S2_DELAY_GRANTED;
             S2_DELAY_GRANTED: state <= S3_GRANTED;
-            S3_GRANTED:     if(sampling_delay > 2) state <= S0_IDLE;
+            S3_GRANTED:     if(sampling_delay > 2) state <= S4_DONE;
+            S4_DONE:           state <= S0_IDLE;
             default:  state <= S0_IDLE;
         endcase
     end
@@ -77,6 +80,7 @@ always @(posedge CLOCK_50 or posedge reset) begin
             adc_addr    <= 0;
             adc_we <= 0;
             reset_delay <= 0;
+            adc_done = 0;
             end
 
             S2_DELAY_GRANTED: begin
@@ -85,6 +89,7 @@ always @(posedge CLOCK_50 or posedge reset) begin
             adc_addr    <= inst_req;
             adc_we <= inst_we;
             reset_delay <= 1;
+            adc_done = 0;
             end
 
             S3_GRANTED: begin
@@ -93,6 +98,16 @@ always @(posedge CLOCK_50 or posedge reset) begin
             adc_addr    <= inst_req;
             adc_we <= inst_we;
             reset_delay <= 0;
+            adc_done = 0;
+            end
+
+            S4_DONE: begin
+            adc_data_out <=  inst_out;
+            adc_req <= 0;
+            adc_addr    <= inst_req;
+            adc_we <= inst_we;
+            reset_delay <= 0;
+            adc_done = 1;
             end
         endcase
     end
