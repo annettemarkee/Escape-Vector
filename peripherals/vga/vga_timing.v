@@ -15,27 +15,24 @@ module vga_timing (
     output wire        isDrawing,
     output reg  [10:0] hCount, vCount,
     output reg   [3:0] rCount,
-    output reg   [1:0] pCount,
-    output reg  [11:0] wordAddr
+    output reg   [1:0] pCount
 );
     // -- -- Display Parameters
     // 640x480
-    localparam MONITOR_WIDTH        = 11'd640;
-    localparam MONITOR_HEIGHT       = 11'd480;
+    localparam MONITOR_WIDTH        = 640;
+    localparam MONITOR_HEIGHT       = 480;
 
     // Horizontal
-    localparam hSyncTime            = 11'd96;
-    localparam hFrontTime           = 11'd16;
-    localparam hBackTime            = 11'd48;
-    localparam hBlankTime           = hFrontTime + hSyncTime + hBackTime;
-    localparam hRowEnd              = 11'd799;
+    localparam hSyncTime            = 96;
+    localparam hFrontTime           = 16;
+    localparam hBackTime            = 48;
+    localparam hRowTime             = MONITOR_WIDTH  + hFrontTime + hSyncTime + hBackTime;
 
     // Vertical
-    localparam vSyncTime            = 11'd2;
-    localparam vFrontTime           = 11'd10;
-    localparam vBackTime            = 11'd33;
-    localparam vBlankTime           = vFrontTime + vSyncTime + vBackTime;
-    localparam vFrameEnd            = 11'd524;
+    localparam vSyncTime            = 2;
+    localparam vFrontTime           = 10;
+    localparam vBackTime            = 33;
+    localparam vFrameTime           = MONITOR_HEIGHT + vFrontTime + vSyncTime + vBackTime;
 
 
     assign isDrawing =  (hCount >= hBlankTime && hCount <= hRowEnd) &&
@@ -52,23 +49,29 @@ module vga_timing (
             wordAddr    <= 11'd0;
         end
         else begin
-            // Non-reset
-            if (hCount < hRowEnd) begin
+            if (hCount >= hRowTime) begin
+                // Row end
+                hCount      <= 0;
+                pCount      <= 0;
+                rCount      <= 0;
+                if (vCount >= vFrameTime)   vCount <= 0; // Frame end
+                else                        vCount <= vCount + 1;
+            end
+            else begin
                 // Mid-row
                 hCount <= hCount + 11'd1;
 
                 if (isDrawing) begin
-                    if (rCount < 4'd9) begin
-                        rCount      <= rCount + 4'd1;
+                    if (rCount < 9) begin
+                        rCount = rCount + 1;
                     end
                     else begin
-                        rCount      <= 4'd0;
-                        if (pCount < 2'd3)
-                            pCount      <= pCount + 2'd1;
-                        else begin
-                            pCount      <= 2'd0;
-                            wordAddr    <= wordAddr + 12'd1;
-                        end
+                        rCount <= 0;
+
+                        if (pCount < 3)
+                            pCount <= pCount + 1;
+                        else
+                            pCount <= 0;
                     end
                 end
             end else begin
@@ -88,8 +91,11 @@ module vga_timing (
     end
 
     always @* begin
-        HSYNC = ~((hCount >= hFrontTime) &&
-            (hCount < hSyncTime + hBackTime));
-        VSYNC = ~((vCount >= vFrontTime) && (vCount < vSyncTime + vBackTime));
+        HSYNC = ~(
+            (hCount >= MONITOR_WIDTH  + hFrontTime) &&
+            (hCount <  MONITOR_WIDTH  + hFrontTime + hSyncTime));
+        VSYNC = ~(
+            (vCount >= MONITOR_HEIGHT + vFrontTime) &&
+            (vCount <  MONITOR_HEIGHT + vFrontTime + vSyncTime));
     end
 endmodule

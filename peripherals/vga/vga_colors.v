@@ -24,7 +24,7 @@ module vga_colors (
     localparam SPACE        = 4'b1100;
     localparam STAR_SHADE   = 4'b1101;
     localparam FULLWHITE    = 4'b1110;
-    localparam COLOR16      = 4'b1111;
+    localparam METEOR_DARK  = 4'b1111;
 
     reg [7:0] counter;
 
@@ -47,8 +47,8 @@ module vga_colors (
                 P1_SHADE:       colorAdapter = 24'h289E9E;
                 P2_BASE:        colorAdapter = 24'hED5FB4;
                 P2_SHADE:       colorAdapter = 24'hC54B74;
-                SHIP_BASE:      colorAdapter = 24'hBCA3AE;
-                SHIP_SHADE:     colorAdapter = 24'hAA7F80;
+                SHIP_BASE:      colorAdapter = 24'hCCCCCC;
+                SHIP_SHADE:     colorAdapter = 24'hA5A5A5;
                 ALIEN_BASE:     colorAdapter = 24'h8458E2;
                 ALIEN_SHADE:    colorAdapter = 24'h2C1882;
                 ALIEN_BLUSH:    colorAdapter = 24'hFF97AC;
@@ -57,7 +57,7 @@ module vga_colors (
                 SPACE:          colorAdapter = 24'h0E0E1E;
                 STAR_SHADE:     colorAdapter = 24'h363042;
                 FULLWHITE:      colorAdapter = 24'hFFFFFF;
-                COLOR16:        colorAdapter = 24'h000000;
+                METEOR_DARK:    colorAdapter = 24'h7F7F7F;
                 default:        colorAdapter = 24'h000000;
             endcase
         end

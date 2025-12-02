@@ -73,20 +73,13 @@ module vga_memaccess (
             // -- -- Draw
             if (isDrawing) begin
                 case (pCount)
-                    0: pixelToDraw <= pixel0;
-                    1: pixelToDraw <= pixel1;
-                    2: begin
-                        pixelToDraw <= pixel2;
-
-                        if (rCount == 0)
-                            vga_req         <= 1'd1;
-                        else
-                        if (rCount == 1) begin
-                            vga_req         <= 1'd0;
-                            // Prep next word
-                            pixel0      <= wordMemory[15:12];
-                            pixel1      <= wordMemory[11:8];
-                            pixel3      <= wordMemory[3:0];
+                    0: begin
+                        pixelToDraw     <= pixel0;
+                        if (rCount == 0) begin
+                            // Request next word
+                            addr_b          <= BUFFER_START + wordAddr + 1;
+                            vga_req         <= 1;
+                            if (xyRender > 4) pixel3 <= wordMemory[3:0];
                         end
                         else
                             vga_req     <= 1'd0;
