@@ -18,50 +18,46 @@ module vga_memaccess (
 );
 
     // -- -- Local Declarations
-    localparam BUFFER_START     = 0; // 16'hA200;    // 0 for test purposes
+    localparam BUFFER_START     = 11'd0; // 16'hA200;    // 0 for test purposes
 
-    localparam hSyncTime        = 96;
-    localparam hFrontTime       = 16;
-    localparam hBackTime        = 48;
-    localparam hDrawStart       = hSyncTime + hFrontTime;
+    localparam hSyncTime            = 11'd96;
+    localparam hFrontTime           = 11'd16;
+    localparam hBackTime            = 11'd48;
+    localparam hBlankTime           = hBackTime + hSyncTime + hFrontTime;
+    localparam hRowEnd              = 11'd799;
 
-    reg  [15:0] wordMemory;
-    reg [3:0] pixel0, pixel1, pixel2, pixel3;
+    localparam vSyncTime            = 11'd2;
+    localparam vFrontTime           = 11'd10;
+    localparam vBackTime            = 11'd33;
+    localparam vBlankTime           = vBackTime + vSyncTime + vFrontTime;
+    localparam vFrameEnd            = 11'd524;
 
-    wire prefetch_req = (vCount == 0 && hCount == hDrawStart - 3);
-    wire prefetch_get = (vCount == 0 && hCount == hDrawStart - 2);
-    wire prefetch_set = (vCount == 0 && hCount == hDrawStart - 1);
+    reg [15:0] wordMemory;
+    reg  [3:0] pixel0, pixel1, pixel2, pixel3;
 
-    // -- Address Definition
-    always @* begin
-        if (prefetch_req)
-            addr_b <= BUFFER_START + wordAddr;
-        else
-            addr_b <= BUFFER_START + wordAddr + 1;
-
-        if (isDrawing) begin
-            case (pCount)
-                0: pixelToDraw <= pixel0;
-                1: pixelToDraw <= pixel1;
-                2: pixelToDraw <= pixel2;
-                3: pixelToDraw <= pixel3;
-            endcase
-        end
-        else pixelToDraw <= 4'b0000;
-    end
+    wire prefetch_req = (vCount == vBlankTime - 11'd1 && hCount == hBlankTime - 11'd3);
+    wire prefetch_get = (vCount == vBlankTime - 11'd1 && hCount == hBlankTime - 11'd2);
+    wire prefetch_set = (vCount == vBlankTime - 11'd1 && hCount == hBlankTime - 11'd1);
 
     always @(posedge clock_px) begin
         // -- -- Reset
         if (reset) begin
             // Internal storage
-            wordMemory          <= 0;
-            pixel0              <= 0;
-            pixel1              <= 0;
-            pixel2              <= 0;
-            pixel3              <= 0;
+            wordMemory          <= 15'd0;
+            pixel0              <= 4'd0;
+            pixel1              <= 4'd0;
+            pixel2              <= 4'd0;
+            pixel3              <= 4'd0;
             // Memory access
-            vga_req             <= 0;
+            vga_req             <= 1'd0;
+            addr_b              <= BUFFER_START;
         end else begin
+
+            // Address Selection
+            if (prefetch_req)
+                addr_b <= BUFFER_START + wordAddr;
+            else
+                addr_b <= BUFFER_START + wordAddr + 12'd1;
 
             // -- -- Fetch
             if (vga_req) begin
@@ -76,25 +72,34 @@ module vga_memaccess (
 
             // -- -- Draw
             if (isDrawing) begin
-                if (pCount == 2) begin
-                    if (rCount == 0)
-                        vga_req         <= 1;
-                    else
-                    if (rCount == 1) begin
-                        vga_req         <= 0;
-                        // Prep next word
-                        pixel0      <= wordMemory[15:12];
-                        pixel1      <= wordMemory[11:8];
-                        pixel3      <= wordMemory[3:0];
+                case (pCount)
+                    0: pixelToDraw <= pixel0;
+                    1: pixelToDraw <= pixel1;
+                    2: begin
+                        pixelToDraw <= pixel2;
+
+                        if (rCount == 0)
+                            vga_req         <= 1'd1;
+                        else
+                        if (rCount == 1) begin
+                            vga_req         <= 1'd0;
+                            // Prep next word
+                            pixel0      <= wordMemory[15:12];
+                            pixel1      <= wordMemory[11:8];
+                            pixel3      <= wordMemory[3:0];
+                        end
+                        else
+                            vga_req     <= 1'd0;
                     end
-                    else
-                        vga_req     <= 0;
-                end
-                else if (pCount == 3) begin
-                    if (rCount == 0)
+                    3: begin
+                        pixelToDraw <= pixel3;
+
+                        if (rCount == 4'd0)
                         pixel2 <= wordMemory[7:4];
-                end
+                    end
+                endcase
             end
+            else pixelToDraw <= 4'b0000;
         end
     end
 endmodule
