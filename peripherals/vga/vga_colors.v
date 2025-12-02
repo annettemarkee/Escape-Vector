@@ -19,8 +19,8 @@ module vga_colors (
     localparam ALIEN_BASE   = 4'b0111;
     localparam ALIEN_SHADE  = 4'b1000;
     localparam ALIEN_BLUSH  = 4'b1001;
-    localparam HEART_BASE   = 4'b1010;
-    localparam HEART_SHADE  = 4'b1011;
+    localparam P1_DAMAGED   = 4'b1010;
+    localparam P2_DAMAGED   = 4'b1011;
     localparam SPACE        = 4'b1100;
     localparam STAR_SHADE   = 4'b1101;
     localparam FULLWHITE    = 4'b1110;
@@ -52,8 +52,8 @@ module vga_colors (
                 ALIEN_BASE:     colorAdapter = 24'h8458E2;
                 ALIEN_SHADE:    colorAdapter = 24'h2C1882;
                 ALIEN_BLUSH:    colorAdapter = 24'hFF97AC;
-                HEART_BASE:     colorAdapter = 24'hFF1D21;
-                HEART_SHADE:    colorAdapter = 24'h7A0A0C;
+                P1_DAMAGED:     colorAdapter = 24'h0E3838;
+                P2_DAMAGED:     colorAdapter = 24'h5E2438;
                 SPACE:          colorAdapter = 24'h0E0E1E;
                 STAR_SHADE:     colorAdapter = 24'h363042;
                 FULLWHITE:      colorAdapter = 24'hFFFFFF;
