@@ -25,6 +25,7 @@ module vga_top (
     wire  [10:0] hCount, vCount;    // Pixel locations, blanking included
     wire   [3:0] rCount;            // Pixel count in 10px render pixel, 0-9
     wire   [1:0] pCount;            // Pixel count in word, 0-3
+    wire  [11:0] wordAddr;
 
     // -- -- Clock Adapter
     // Converts from 50 MHz (FPGA) to 25.175 MHz (VGA 640x480@60)
@@ -51,7 +52,8 @@ module vga_top (
         .hCount(hCount),
         .vCount(vCount),
         .rCount(rCount),
-        .pCount(pCount)
+        .pCount(pCount),
+        .wordAddr(wordAddr)
     );
 
     // TODO: Delete dual port ram and socket this into main project
