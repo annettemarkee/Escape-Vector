@@ -71,7 +71,7 @@ module vga_memaccess (
                     0: begin
                         pixelToDraw     <= pixel0;
                         if (rCount == 0) begin
-                            // Request word
+                            // Request next word
                             addr_b          <= BUFFER_START + wordAddr + 1;
                             vga_req         <= 1;
                             pixel3 <= wordMemory[3:0];
