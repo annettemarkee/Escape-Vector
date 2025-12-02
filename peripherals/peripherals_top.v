@@ -94,13 +94,13 @@ module peripherals_top (
             // end else
             //if (adc_req) begin
                 // Grant ADC access if VGA is not requesting
-                ram_addr_b    <= adc_addr;
-                ram_data_in_b <= adc_data;
-                ram_we_b      <= adc_we;
+                // ram_addr_b    <= adc_addr;
+                // ram_data_in_b <= adc_data;
+                // ram_we_b      <= adc_we;
 
-                adc_display_grant <= 1;
-                hex_display_grant <= 0;
-                last_granted <= ID_ADC;
+                // adc_display_grant <= 1;
+                // hex_display_grant <= 0;
+                // last_granted <= ID_ADC;
 
                 // // update recency
                 // recency[2] <= recency[1];

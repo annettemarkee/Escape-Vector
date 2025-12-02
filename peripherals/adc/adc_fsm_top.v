@@ -108,7 +108,7 @@ end
         .adc_we(inst_we),
         .adc_addr(isnt_addr),
         .adc_data_out(inst_out),
-        .adc_req(inst_req),
+        .adc_req(inst_req)
     );
 
 endmodule

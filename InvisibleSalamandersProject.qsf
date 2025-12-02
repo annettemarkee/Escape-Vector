@@ -144,6 +144,7 @@ set_global_assignment -name EDA_TEST_BENCH_NAME load_and_store_demo_tb -section_
 set_global_assignment -name EDA_DESIGN_INSTANCE_NAME NA -section_id load_and_store_demo_tb
 set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME load_and_store_demo_tb -section_id load_and_store_demo_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE cpu/cpu_testing/load_and_store_demo_tb.v -section_id load_and_store_demo_tb
+set_global_assignment -name VERILOG_FILE peripherals/adc/adc_fsm_top.v
 set_global_assignment -name VERILOG_FILE cpu/cpu_testing/load_and_store_demo_tb.v
 set_global_assignment -name VERILOG_FILE cpu/alu/regbank.v
 set_global_assignment -name VERILOG_FILE cpu/alu/decoder_4_16.v

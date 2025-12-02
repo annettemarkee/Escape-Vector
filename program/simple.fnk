@@ -1,7 +1,25 @@
+const tmp = 14;
+const tmp2 = 13;
+
+const ADDR_SIZE = 16;
 const IMM_SIZE = 8;
 
+
+const HEX_ADDR = 0xA000;
+
+inline init() {
+    // Do nothing for now
+}
+
+// --------------------
+// HELPER INLINE FUNCTIONS
+
+inline clear($reg) {
+    xor $reg $reg;
+}
+
 inline __move16_safe_internal(imm) -> $out {
-    addi $out (imm >> 8);
+    addi $out ((imm >> 8) & ((1 << IMM_SIZE) - 1));
     lshi $out 8;
     addi $out (imm & ((1 << IMM_SIZE) - 1));
 }
@@ -16,14 +34,213 @@ inline move16(imm) -> $out {
     };
 }
 
-inline clear($reg) {
-    xor $reg $reg;
+inline move16r($in) -> $out {
+    #clear($out);
+    addu $out $in;
 }
 
-const HEX_ADDR = 0xA000;
+inline swap($one, $two) {
+    set $tmp = #move16r($one);
+    set $one = #move16r($two);
+    set $two = #move16r($tmp);
+}
 
-inline init() {
-    // Do nothing for now
+inline move16_safe(imm) -> $out {
+    #clear($out);
+    set $out = #__move16_safe_internal(imm);
+}
+
+inline pop() -> $out {
+    // stor <dest> <addr>
+    // load <dest> <addr>
+    load $out $sp;
+    addui $sp 1;
+}
+
+inline push(imm) {
+    set $tmp = #move16(imm);
+    // TODO: is subi the correct choice?
+    subi $sp 1;
+    stor $sp $tmp;
+}
+
+inline push_safe(imm) {
+    set $tmp = #move16_safe(imm);
+    subi $sp 1;
+    stor $sp $tmp;
+}
+
+// --------------------
+// REQUIRED COMPILER FUNCTIONS
+
+inline __push_addr($sp, addr) {
+    #push_safe(addr);
+}
+
+inline __jump_addr(addr) {
+    set $tmp = #move16_safe(addr);
+    jmpa $tmp;
+}
+
+inline __jump_stack($sp) {
+    set $tmp = #pop();
+    jmpa $tmp;
+}
+
+// Comparison functions
+inline __cmpi_internal($lhs, rhs_imm) {
+    #if rhs_imm < (1 << IMM_SIZE) {
+        // Can fit in immediate
+        cmpi $lhs rhs_imm;
+    } else {
+        // Larger imm
+        set $tmp2 = #move16(rhs_imm);
+        cmp $lhs $tmp2;
+    };
+}
+
+inline __be($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    be $tmp;
+}
+
+inline __be_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    be $tmp;
+}
+
+inline __bne($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bne $tmp;
+}
+
+inline __bne_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bne $tmp;
+}
+
+inline __blt($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    blt $tmp;
+}
+
+inline __blt_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    blt $tmp;
+}
+
+inline __bgt($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bgt $tmp;
+}
+
+inline __bgt_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bgt $tmp;
+}
+
+inline __blte($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    blte $tmp;
+}
+
+inline __blte_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    blte $tmp;
+}
+
+inline __bgte($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bgte $tmp;
+}
+
+inline __bgte_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bgte $tmp;
+}
+
+inline __bb($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bb $tmp;
+}
+
+inline __bb_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bb $tmp;
+}
+
+inline __ba($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    ba $tmp;
+}
+
+inline __ba_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    ba $tmp;
+}
+
+inline __bbe($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bbe $tmp;
+}
+
+inline __bbe_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bbe $tmp;
+}
+
+inline __bae($lhs, $rhs, address) {
+    set $tmp = #move16_safe(address);
+    cmp $lhs $rhs;
+    bae $tmp;
+}
+
+inline __bae_i($lhs, rhs_imm, address) {
+    set $tmp = #move16_safe(address);
+    #__cmpi_internal($lhs, rhs_imm);
+    bae $tmp;
+}
+
+inline game_loop() {
+    let hex0 = 8;
+    let hex1 = 9;
+    let hex2 = 10;
+    set $hex0 = #move16(HEX_ADDR);
+    set $hex1 = #move16(HEX_ADDR + 1);
+    set $hex2 = #move16(HEX_ADDR + 2);
+
+    addui $6 1;
+    if $6 > 10000000 {
+        addui $11 1;
+        stor $11 $hex0;
+        #clear($6);
+    };
+    addui $7 1;
+    if $7 > 100000000 {
+        addui $12 1;
+        stor $12 $hex1;
+        #clear($7);
+    };
+    set $5 = #move16(0xFF);
+    stor $5 $hex2;
 }
 
 fn main() {
@@ -48,5 +265,11 @@ fn main() {
     stor $0 $hex0;
     stor $1 $hex1;
     stor $2 $hex2;
-    halt;
+
+    loop {
+        #game_loop();
+    };
+
+    set $0 = #move16(0xAA);
+    stor $0 $hex2;
 }

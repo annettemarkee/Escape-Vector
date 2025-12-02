@@ -55,6 +55,14 @@ module driver_fsm (
                         state <= S4_LOAD;
                     end else if ((instruction[15:8] === OP_JUMP_ABSOLUTE[11:4])  ||
                         (instruction[15:8] === OP_JUMP_BZN[11:4])              ||
+                        (instruction[15:8] === OP_BGT[11:4])              ||
+                        (instruction[15:8] === OP_BGTE[11:4])              ||
+                        (instruction[15:8] === OP_BLT[11:4])              ||
+                        (instruction[15:8] === OP_BLTE[11:4])              ||
+                        (instruction[15:8] === OP_BA[11:4])              ||
+                        (instruction[15:8] === OP_BAE[11:4])              ||
+                        (instruction[15:8] === OP_BB[11:4])              ||
+                        (instruction[15:8] === OP_BBE[11:4])              ||
                         (instruction[15:8] === OP_JUMP_BZE[11:4])) begin
                         state <= S6_JUMP;
                     end else begin
@@ -197,6 +205,7 @@ module driver_fsm (
                 //     jump_offset <= {4'b0000, instruction[11:0]};
                 //     offset_mux_sel <= 1'b0;
 
+                    $display("digity dog");
                  if (instruction[15:8] === OP_JUMP_BZE[11:4]) begin
                     // check zero flag at bit 2
                     flags_cmp_value <= (flags >> instruction[7:4]) & 4'b0001;
