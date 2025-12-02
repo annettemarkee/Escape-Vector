@@ -72,7 +72,6 @@ module peripherals_top (
     reg hex_display_grant;
     reg adc_display_grant;
 
-    reg grant_hold;
 
     // VGA has higher priority
     always @(posedge clock or posedge reset) begin
@@ -81,14 +80,16 @@ module peripherals_top (
             ram_addr_b     <= 0;
             ram_data_in_b  <= 0;
             ram_we_b       <= 0;
+            hex_display_grant <= 0;
+            adc_display_grant <= 0;
 
             // recency[0] <= 0;
             // recency[1] <= 0;
             // recency[2] <= 0;
 
-            hex_display_grant <= 0;
         end else begin
-            if((adc_done) || (hex_done)) begin
+            if((adc_display_grant && adc_done) || (hex_display_grant && hex_done) || (!adc_display_grant && !hex_display_grant)) begin
+            $display("yolo");
             // if (vga_req) begin
             //     // Grant VGA access
             //     ram_addr_b    <= vga_addr;
@@ -143,7 +144,9 @@ module peripherals_top (
         .ADC_SDI(ADC_SDI),
         .ADC_SDO(ADC_SDO),
         .adc_data_out(adc_data),
+        .reset(reset),
         .adc_addr(adc_addr),
+        .adc_granted(adc_display_grant),
         .adc_we(adc_we),
         .adc_done(adc_done),
 
@@ -159,6 +162,7 @@ module peripherals_top (
         .hex_display_addr(hex_display_addr),
         .ram_data_out_b(ram_data_out_b),
         .hex_display_we(hex_display_we),
+        .hex_done(hex_done),
 
         .HEX0(HEX0),
         .HEX1(HEX1),

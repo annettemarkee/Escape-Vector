@@ -18,6 +18,7 @@ module adc_fsm_top (
 
 
     reg [2:0] state;
+
     localparam S0_IDLE     = 4'h0;
     localparam S1_REQUESTING= 4'h1;
     localparam S2_DELAY_GRANTED = 4'h2;

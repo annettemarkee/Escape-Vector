@@ -227,20 +227,25 @@ inline game_loop() {
     set $hex1 = #move16(HEX_ADDR + 1);
     set $hex2 = #move16(HEX_ADDR + 2);
 
-    addui $6 1;
-    if $6 > 10000000 {
-        addui $11 1;
-        stor $11 $hex0;
-        #clear($6);
+    addui $0 1;
+    if $0 |> 60000 {
+        #clear($0);
+        addui $6 1;
+        addui $7 1;
+
+        if $6 |> 1 {
+            addui $11 1;
+            stor $11 $hex0;
+            #clear($6);
+        };
+        if $7 |> 10 {
+            addui $12 1;
+            stor $12 $hex1;
+            #clear($7);
+        };
+        set $5 = #move16(0xFF);
+        stor $5 $hex2;
     };
-    addui $7 1;
-    if $7 > 100000000 {
-        addui $12 1;
-        stor $12 $hex1;
-        #clear($7);
-    };
-    set $5 = #move16(0xFF);
-    stor $5 $hex2;
 }
 
 fn main() {

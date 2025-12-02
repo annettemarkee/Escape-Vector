@@ -36,7 +36,6 @@ module hex_display (
 
     // Registers for current and next state
     reg [1:0] state;
-    reg [1:0] next_state;
 
     localparam BASE_ADDR = 16'hA000;
 
@@ -44,15 +43,33 @@ module hex_display (
 
     reg data_valid;
 
-always @(posedge clk or posedge reset) begin
-    if (reset) begin
-        data_valid <= 0;
-    end else begin
-        data_valid <= (state == READ);
-    end
-end
-
     // Move between states
+    always @(state) begin
+            case (state)
+                IDLE: begin
+                    hex_display_req <= 0;
+                    hex_done <= 0;
+                end
+
+                REQUEST: begin
+                    hex_display_req <= 1;
+                    hex_done <= 0;
+                end
+                READ: begin
+                    hex_display_req <= 1;
+                    hex_done <= 0;
+                end
+
+                DONE: begin
+                    hex_display_req <= 0;
+                    hex_done <= 1;
+                end
+
+                default: begin
+                end
+            endcase
+    end
+
     always @(posedge clk or posedge reset) begin
         if (reset) begin
             read_index <= 0;
@@ -62,59 +79,42 @@ end
             state <= IDLE;
         end else begin 
 
-            if (data_valid) begin
-                case (read_index)
-                    1: value_0 <= ram_data_out_b;
-                    2: value_1 <= ram_data_out_b;
-                    0: value_2 <= ram_data_out_b;
-                endcase
-                if (read_index == 2) begin
-                    read_index <= 0;
-                end else begin
-                    read_index <= read_index + 1;
+            case (state)
+                IDLE: begin
+                    state <= REQUEST;
                 end
-            end
 
-            // Not in reset
-            state <= next_state;
+                REQUEST: begin
+                    if (hex_display_grant) begin
+                        state <= READ;
+                    end
+                end
+
+                READ: begin
+                    case (read_index)
+                        0: value_0 <= ram_data_out_b;
+                        1: value_1 <= ram_data_out_b;
+                        2: value_2 <= ram_data_out_b;
+
+                    endcase
+                    if (read_index == 2) begin
+                        read_index <= 0;
+                    end else begin
+                        read_index <= read_index + 1;
+                    end
+                    state <= DONE; // if last read, go to DONE
+                end
+
+                DONE: begin
+                    state <= IDLE;
+                end
+
+                default: begin
+                    state <= IDLE;
+                end
+            endcase
+
         end
-
-    end
-
-    always @(state) begin
-        next_state = state;
-
-        case (state)
-            IDLE: begin
-                hex_display_req = 0;
-                next_state = REQUEST;
-                hex_done <= 0;
-            end
-
-            REQUEST: begin
-                hex_display_req = 1;
-                hex_done <= 0;
-                if (hex_display_grant) begin
-                    next_state = READ;
-                end
-            end
-
-            READ: begin
-                hex_display_req = 1;
-                hex_done <= 0;
-                next_state = (read_index == 2 && data_valid) ? DONE : REQUEST; // if last read, go to DONE
-            end
-
-            DONE: begin
-                hex_display_req <= 0;
-                hex_done <= 1;
-                next_state = IDLE;
-            end
-
-            default: begin
-                next_state = IDLE;
-            end
-        endcase
     end
 
 
