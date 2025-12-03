@@ -6,6 +6,7 @@ const IMM_SIZE = 8;
 
 
 const HEX_ADDR = 0xA000;
+const ADC_ADDR = 0xA010;
 
 inline init() {
     // Do nothing for now
@@ -219,6 +220,11 @@ inline __bae_i($lhs, rhs_imm, address) {
     bae $tmp;
 }
 
+inline get_adc() -> $out {
+    set $tmp = #move16(ADC_ADDR);
+    load $out $tmp;
+}
+
 inline game_loop() {
     let hex0 = 8;
     let hex1 = 9;
@@ -238,13 +244,12 @@ inline game_loop() {
             stor $11 $hex0;
             #clear($6);
         };
-        if $7 |> 10 {
-            addui $12 1;
-            stor $12 $hex1;
-            #clear($7);
-        };
-        set $5 = #move16(0xFF);
-        stor $5 $hex2;
+
+        set $0 = #get_adc();
+        stor $0 $hex2;
+
+        ashi $0 -8;
+        stor $0 $hex1;
     };
 }
 

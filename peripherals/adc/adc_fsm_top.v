@@ -9,13 +9,15 @@ module adc_fsm_top (
     input wire         adc_granted,
     // Outputs
     // output reg         data_ready,
-    output reg [15:0] adc_data_out,
+    output wire [15:0] adc_data_out,
     output reg        adc_req,
-    output reg [15:0] adc_addr,
-    output reg        adc_we,
+    output wire [15:0] adc_addr,
+    output wire        adc_we,
     output reg        adc_done
 );
 
+    assign adc_data_out = inst_out;
+    assign adc_addr = 16'hA010;
 
     reg [2:0] state;
 
@@ -30,6 +32,7 @@ module adc_fsm_top (
     wire [15:0] inst_out;
     wire        inst_req;
     wire        inst_we;
+    assign adc_we = 1;
     wire        isnt_addr;
 
     always @(posedge CLOCK_50 or posedge reset) begin
@@ -63,10 +66,7 @@ end
 always @(posedge CLOCK_50 or posedge reset) begin
     if (reset) begin
 
-        adc_data_out    <= 0;
         adc_req <= 0;
-        adc_addr    <= 0;
-        adc_we <= 0;
         reset_delay <= 0;
     end else begin
         case (state)
@@ -77,36 +77,24 @@ always @(posedge CLOCK_50 or posedge reset) begin
             S1_REQUESTING: begin
             adc_req <= 1;
 
-            adc_data_out    <= 0;
-            adc_addr    <= 0;
-            adc_we <= 0;
             reset_delay <= 0;
             adc_done = 0;
             end
 
             S2_DELAY_GRANTED: begin
-            adc_data_out <=  inst_out;
             adc_req <= 0;
-            adc_addr    <= inst_req;
-            adc_we <= inst_we;
             reset_delay <= 1;
             adc_done = 0;
             end
 
             S3_GRANTED: begin
-            adc_data_out <=  inst_out;
             adc_req <= 0;
-            adc_addr    <= inst_req;
-            adc_we <= inst_we;
             reset_delay <= 0;
             adc_done = 0;
             end
 
             S4_DONE: begin
-            adc_data_out <=  inst_out;
             adc_req <= 0;
-            adc_addr    <= inst_req;
-            adc_we <= inst_we;
             reset_delay <= 0;
             adc_done = 1;
             end
