@@ -19,6 +19,14 @@ module peripherals_top (
     output wire [6:0] HEX4,
     output wire [6:0] HEX5,
 
+    output wire hSync,
+    output wire vSync,
+    output wire bright,
+    output wire hCount,
+    output wire vCount,
+
+
+
     // VGA
     // input  wire        vga_req,
     // input  wire [15:0] vga_addr,
@@ -53,6 +61,7 @@ module peripherals_top (
     wire [15:0] vga_data;
     wire        vga_we;
     wire        vga_grant;
+    wire        adc_done;
 
     localparam ID_ADC = 0;
     localparam ID_HEX = 1;
@@ -88,14 +97,18 @@ module peripherals_top (
             // recency[2] <= 0;
 
         end else begin
-            if((adc_display_grant && adc_done) || (hex_display_grant && hex_done) || (!adc_display_grant && !hex_display_grant)) begin
+            if((adc_display_grant && adc_done) || (hex_display_grant && hex_done) || (vga_grant && vga_done) || (!adc_display_grant && !hex_display_grant && !vga_grant)) begin
             $display("yolo");
-            // if (vga_req) begin
-            //     // Grant VGA access
-            //     ram_addr_b    <= vga_addr;
-            //     ram_data_in_b <= vga_data;
-            //     ram_we_b      <= vga_we;
-            // end else
+            if (adc_req && (last_granted != ID_ADC)) begin
+                // Grant VGA access
+                ram_addr_b    <= vga_addr;
+                ram_data_in_b <= vga_data;
+                ram_we_b      <= vga_we;
+                adc_display_grant <= 0;
+                hex_display_grant <= 0;
+                vga_grant <= 1;
+                last_granted <= ID_VGA;
+            end else
             if (adc_req && (last_granted != ID_ADC)) begin
                 //Grant ADC access if VGA is not requesting
                 ram_addr_b    <= adc_addr;
@@ -104,6 +117,7 @@ module peripherals_top (
 
                 adc_display_grant <= 1;
                 hex_display_grant <= 0;
+                vga_grant <= 0;
                 last_granted <= ID_ADC;
 
                 // // update recency
@@ -118,6 +132,7 @@ module peripherals_top (
 
                 adc_display_grant <= 0;
                 hex_display_grant <= 1;
+                vga_grant <= 0;
 
                 last_granted <= ID_HEX;
 
@@ -173,6 +188,20 @@ module peripherals_top (
     );
 
     // VGA INSTANCE
-    // (Not implemented yet)
+    // Inputs: Clock, Reset, vga_grant
+    // Outputs: hSync, vSync, bright, hCount, vCount, vga_req, vga_done
+
+    vga_controller vga_controller_instance(
+        .clock(clock),
+        .reset(reset),
+        .vga_grant(vga_grant),
+        .vga_done(vga_done),
+        .hSync(hSync),
+        .vSync(vSync),
+        .bright(bright),
+        .hCount(hCount),
+        .vCount(vCount),
+        vga_req(vga_req)
+    );
 
 endmodule

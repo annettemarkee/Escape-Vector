@@ -28,7 +28,7 @@ reg [2:0] measure_ch;
 reg [2:0] ch_to_measure;
 
 
-assign adc_we = 1'b1;  // always write
+assign adc_we = 1;  // always write
 
 wire [11:0] measured_data;
 // reg [15:0] counter;  // width depends on how long you want the period
