@@ -19,11 +19,8 @@ module peripherals_top (
     output wire [6:0] HEX4,
     output wire [6:0] HEX5,
 
-    output wire hSync,
-    output wire vSync,
-    output wire bright,
-    output wire hCount,
-    output wire vCount,
+    output wire HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N,
+    output wire [7:0] RED, GREEN, BLUE,
 
 
 
@@ -189,19 +186,23 @@ module peripherals_top (
 
     // VGA INSTANCE
     // Inputs: Clock, Reset, vga_grant
-    // Outputs: hSync, vSync, bright, hCount, vCount, vga_req, vga_done
+    // Outputs: HSYNC, VSYNC, bright, hCount, vCount, vga_req, vga_done
 
-    vga_controller vga_controller_instance(
-        .clock(clock),
-        .reset(reset),
-        .vga_grant(vga_grant),
-        .vga_done(vga_done),
-        .hSync(hSync),
-        .vSync(vSync),
-        .bright(bright),
-        .hCount(hCount),
-        .vCount(vCount),
-        vga_req(vga_req)
+    vga_top vga_inst (
+        .CLOCK(clock),
+        .RESET(reset),
+        .data_out_b(ram_data_out_b),
+        .addr_b(ram_addr_b),
+        .vga_req(vga_grant),
+        .vga_req_done(vga_done),
+        .HSYNC(HSYNC),
+        .VSYNC(VSYNC),
+        .VGA_CLK(VGA_CLK),
+        .VGA_BLANK_N(VGA_BLANK_N),
+        .VGA_SYNC_N(VGA_SYNC_N),
+        .RED(RED),
+        .GREEN(GREEN),
+        .BLUE(BLUE)
     );
 
 endmodule
