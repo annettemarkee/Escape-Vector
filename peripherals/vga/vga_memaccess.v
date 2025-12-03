@@ -10,13 +10,14 @@ module vga_memaccess (
     input wire  [3:0] rCount,
     input wire  [1:0] pCount,
     input      [15:0] data_out_b,
+    input wire        vga_grant,
     // Output: Internal
     output reg [15:0] addr_b,
     output reg  [3:0] pixelToDraw,
     output reg        vga_req,
     output reg        vga_req_done
 );
-    localparam BUFFER_START     = 0; // 16'hA200;    // 0 for test purposes
+    localparam BUFFER_START     = 16'hA200;    // 0 for test purposes
 
     // -- -- Local Variables
     // Pixel position (64x48 res)
@@ -28,6 +29,8 @@ module vga_memaccess (
     reg  [15:0] wordMemory;
 
     reg [3:0] pixel0, pixel1, pixel2, pixel3;
+    reg hasRetrievedMemory;
+    reg memoryTimer;
 
     // -- -- Clock Logic
     always @(posedge clock_px) begin
@@ -38,6 +41,8 @@ module vga_memaccess (
             pixel1              <= 0;
             pixel2              <= 0;
             pixel3              <= 0;
+            hasRetrievedMemory  <= 1'd0;
+            memoryTimer         <= 1'd0;
             // Memory access
             addr_b              <= BUFFER_START;
             vga_req             <= 0;
@@ -53,18 +58,41 @@ module vga_memaccess (
                     0: begin
                         pixelToDraw     <= pixel0;
                         if (rCount == 0) begin
-                            vga_req         <= 1;
+                            // Set final pixel before memory retrieval
                             pixel3 <= wordMemory[3:0];
+                            vga_req <= 1'd1;
+                            vga_req_done <= 0;
                         end
-                        else if (rCount == 1) begin
-                            pixel1 <= wordMemory[11:8];
-                            pixel2 <= wordMemory[7:4];
+                        else begin
+                            // Only retrieve from memory once
+                            if (!hasRetrievedMemory) begin
+                                if (vga_grant) begin
+                                    if (memoryTimer == 0) begin
+                                        // Wait 1 tick for memory retrieval
+                                        vga_req             <= 1'd0;
+                                        vga_req_done        <= 1'd0;
+                                        memoryTimer         <= memoryTimer + 1'd1;
+                                    end
+                                    else if (memoryTimer == 1) begin
+                                        // Memory loaded, stop requesting
+                                        vga_req             <= 1'd0;
+                                        vga_req_done        <= 1'd1;
+                                        memoryTimer         <= memoryTimer + 1'd1;
+
+                                        // Set remaining pixels, except current one
+                                        pixel1              <= wordMemory[11:8];
+                                        pixel2              <= wordMemory[7:4];
+
+                                        hasRetrievedMemory  <= 1'd1;
+                                    end
+                                end
+                            end
+                            else begin
+                                vga_req         <= 1'd0;
+                                vga_req_done    <= 1'd1;
+                                memoryTimer     <= 1'd0;
+                            end
                         end
-                        else if (rCount == 2) begin
-                            vga_req <= 0;
-                            vga_req_done <= 1;
-                        end
-                        else if (rCount == 3) vga_req_done <= 0;
                     end
                     1: begin
                         pixelToDraw     <= pixel1;
