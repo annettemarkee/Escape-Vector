@@ -4,16 +4,13 @@
 module vga_top (
     // Input: FPGA
     input        CLOCK, RESET,
-    /* TODO: connect memory from main system, rather than internal
     // Input: Memory
     input  [15:0] data_out_b,
     // Output: Memory
     output [15:0] addr_b,
-    output [15:0] data_in_b;
-    output        vga_write, // 1 if VGA is writing memory
-    */
     // Internal Output: ADC
     output       vga_req, // 1 if VGA is reading or writing memory
+    output       vga_req_done, // 1 after vga_req done
     // External Output: VGA Display
     output       HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N,
     output [7:0] RED, GREEN, BLUE
@@ -25,7 +22,6 @@ module vga_top (
     wire  [10:0] hCount, vCount;    // Pixel locations, blanking included
     wire   [3:0] rCount;            // Pixel count in 10px render pixel, 0-9
     wire   [1:0] pCount;            // Pixel count in word, 0-3
-    wire  [11:0] wordAddr;
 
     // -- -- Clock Adapter
     // Converts from 50 MHz (FPGA) to 25.175 MHz (VGA 640x480@60)
@@ -53,7 +49,6 @@ module vga_top (
         .vCount(vCount),
         .rCount(rCount),
         .pCount(pCount),
-        .wordAddr(wordAddr)
     );
 
     // TODO: Delete dual port ram and socket this into main project
@@ -80,7 +75,6 @@ module vga_top (
         .vCount(vCount),
         .rCount(rCount),
         .pCount(pCount),
-        .wordAddr(wordAddr),
         .data_out_b(data_out_b),
         .addr_b(addr_b),
         .pixelToDraw(colorCode),

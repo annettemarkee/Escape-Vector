@@ -1,10 +1,6 @@
 /*
     Generates timing signals (horizontal and vertical sync)
-    Structure:
-    VFRONTPORCH
-    VSYNC
-    VBACKPORCH
-    HFRONTPORCH | HSYNC | HBACKPORCH | DRAW
+    Reports draw position
 */
 module vga_timing (
     // Input:  FPGA
@@ -34,20 +30,18 @@ module vga_timing (
     localparam vBackTime            = 33;
     localparam vFrameTime           = MONITOR_HEIGHT + vFrontTime + vSyncTime + vBackTime;
 
-
-    assign isDrawing =  (hCount >= hBlankTime && hCount <= hRowEnd) &&
-                        (vCount >= vBlankTime && vCount <= vFrameEnd);
+    assign isDrawing = (hCount < MONITOR_WIDTH) & (vCount < MONITOR_HEIGHT);
 
     // Simple counting method
     always @(posedge clock_px) begin
         // Reset sets counters to 0, starting fresh
         if (reset) begin
-            hCount      <= 11'd0;
-            vCount      <= 11'd0;
-            pCount      <=  2'd0;
-            rCount      <=  4'd0;
-            wordAddr    <= 11'd0;
+            hCount      <= 0;
+            vCount      <= 0;
+            pCount      <= 0;
+            rCount      <= 0;
         end
+        // Otherwise, system constantly advances
         else begin
             if (hCount >= hRowTime) begin
                 // Row end
@@ -59,8 +53,7 @@ module vga_timing (
             end
             else begin
                 // Mid-row
-                hCount <= hCount + 11'd1;
-
+                hCount <= hCount + 1;
                 if (isDrawing) begin
                     if (rCount < 9) begin
                         rCount = rCount + 1;
@@ -74,22 +67,11 @@ module vga_timing (
                             pCount <= 0;
                     end
                 end
-            end else begin
-                // Row end
-                hCount      <= 11'd0;
-                pCount      <= 2'd0;
-                rCount      <= 4'd0;
-
-                if (vCount == vFrameEnd) begin
-                    vCount      <= 11'd0;
-                    wordAddr    <= 11'd0;
-                end
-                else
-                    vCount <= vCount + 11'd1;
             end
         end
     end
 
+    // Syncs happen between front and back porches
     always @* begin
         HSYNC = ~(
             (hCount >= MONITOR_WIDTH  + hFrontTime) &&
