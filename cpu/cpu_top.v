@@ -51,6 +51,8 @@ module cpu_top (
         .flags(current_flags),
         .IR_value(instruction_register_output),
 
+        .flags(current_flags),
+
         .pc_enable(pc_increment_enable),
         .regbank_enable(regbank_enable),
         .memory_port_a_enable(memory_port_a_enable),
