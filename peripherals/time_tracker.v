@@ -1,4 +1,4 @@
-module hex_display (
+module time_tracker (
     input  wire        clk,
     input  wire        reset,
 
@@ -9,10 +9,12 @@ module hex_display (
     output wire [15:0]  time_track_addr,
     output  wire [15:0] ram_data_in_b,
     output wire         time_track_we,
-    output reg         time_track_done
+    output reg        time_track_done,
+    output wire [15:0]       time_data_out
 );
 
-    assign time_track_we = 1'b1; // WRITE ONly
+    assign time_track_we = 1'b1; // WRITE ONLY
+    assign time_data_out = 1;
 
 
     // State machine
@@ -33,26 +35,28 @@ module hex_display (
     reg time_was_reached;
 
     always @(posedge clk or posedge reset) begin
-        if (reset) begin
-            counter <= 0;
-        end else begin
-            if (counter == DIVISOR - 1) begin
-                counter <= 0;
-                time_was_reached <= 1;
+    if (reset) begin
+        counter           <= 0;
+        time_was_reached  <= 0;
+    end else begin
+        // Default: not reached
+        time_was_reached <= 0;
 
-            end else begin
-                counter <= counter + 1;
-            end
+        if (counter == DIVISOR - 1) begin
+            counter <= 0;
+            time_was_reached <= 1;   // pulse for 1 cycle
+        end else begin
+            counter <= counter + 1;
         end
     end
-
+end
 
     // Move between states
     always @(state) begin
             case (state)
                 IDLE: begin
                     time_track_req <= 0;
-                    time_track <= 0;
+                    time_track_done <= 0;
                 end
 
                 REQUEST: begin
@@ -77,7 +81,7 @@ module hex_display (
     always @(posedge clk or posedge reset) begin
         if (reset) begin
             state <= IDLE;
-        end else begin 
+        end else begin
 
             case (state)
                 IDLE: begin
@@ -87,12 +91,11 @@ module hex_display (
 
                 REQUEST: begin
                     if (time_track_grant) begin
-                        state <= READ;
+                        state <= WRITE;
                     end
                 end
 
                 WRITE: begin
-                   ram_data_in_b <= 16'h1;
                     state <= DONE; // if last read, go to DONE
                 end
 

@@ -63,6 +63,7 @@ module peripherals_top (
     localparam ID_ADC = 0;
     localparam ID_HEX = 1;
     localparam ID_VGA = 2;
+    localparam ID_TIMER = 3;
 
     reg [1:0] last_granted;  // holds the last granted
 
@@ -74,6 +75,14 @@ module peripherals_top (
     //wire [15:0] hex_display_data;
     wire        hex_display_we;
     wire        hex_done;
+
+    // time track
+    wire    time_track_req;
+    wire [15:0] time_track_addr;
+    wire    time_track_we;
+    wire    time_track_done;
+    reg    time_track_grant;
+    wire   [15:0] time_data_out;
 
     reg hex_display_grant;
     reg adc_display_grant;
@@ -94,9 +103,10 @@ module peripherals_top (
             // recency[2] <= 0;
 
         end else begin
-            if((adc_display_grant && adc_done) || (hex_display_grant && hex_done) || (vga_grant && vga_done) || (!adc_display_grant && !hex_display_grant && !vga_grant)) begin
+            if((adc_display_grant && adc_done) || (hex_display_grant && hex_done) ||
+            (vga_grant && vga_done) || (time_track_grant && time_track_done )|| (!adc_display_grant && !hex_display_grant && !vga_grant && !time_track_grant)) begin
             $display("yolo");
-            if (adc_req && (last_granted != ID_ADC)) begin
+            if (vga_req && (last_granted != ID_VGA)) begin
                 // Grant VGA access
                 ram_addr_b    <= vga_addr;
                 ram_data_in_b <= vga_data;
@@ -104,6 +114,7 @@ module peripherals_top (
                 adc_display_grant <= 0;
                 hex_display_grant <= 0;
                 vga_grant <= 1;
+                time_track_grant <= 0;
                 last_granted <= ID_VGA;
             end else
             if (adc_req && (last_granted != ID_ADC)) begin
@@ -115,6 +126,7 @@ module peripherals_top (
                 adc_display_grant <= 1;
                 hex_display_grant <= 0;
                 vga_grant <= 0;
+                time_track_grant <= 0;
                 last_granted <= ID_ADC;
 
                 // // update recency
@@ -130,18 +142,29 @@ module peripherals_top (
                 adc_display_grant <= 0;
                 hex_display_grant <= 1;
                 vga_grant <= 0;
+                time_track_grant <= 0;
 
                 last_granted <= ID_HEX;
 
-                // recency[2] <= recency[1];
-                // recency[1] <= recency[0];
-                // recency[0] <= ID_HEX;
+            end else if (time_track_req && (last_granted != ID_TIMER))begin
+                ram_addr_b    <= time_track_addr;
+                ram_data_in_b <= time_data_out;
+                ram_we_b      <= time_track_we;
+
+                adc_display_grant <= 0;
+                hex_display_grant <= 0;
+                time_track_grant <= 1;
+                vga_grant <= 0;
+
+                last_granted <= ID_TIMER;
             end else begin
                 // No rquests
                 ram_we_b      <= 0;
 
                 hex_display_grant <= 0;
                 adc_display_grant <= 0;
+                time_track_grant <= 0;
+                vga_grant <= 0;
             end
         end
         end
@@ -204,6 +227,18 @@ module peripherals_top (
         .RED(RED),
         .GREEN(GREEN),
         .BLUE(BLUE)
+    );
+
+    // TIMER INSTANCE
+    time_tracker time_inst(
+        .clk(clock),
+        .reset(reset),
+        .time_track_req(time_track_req),
+        .time_track_addr(time_track_addr),
+        .time_track_grant(time_track_grant),
+        .time_track_done(time_track_done),
+        .time_track_we(time_track_we),
+        .time_data_out(time_data_out),
     );
 
 endmodule
