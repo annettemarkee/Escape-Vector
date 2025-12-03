@@ -144,6 +144,42 @@ set_global_assignment -name EDA_TEST_BENCH_NAME load_and_store_demo_tb -section_
 set_global_assignment -name EDA_DESIGN_INSTANCE_NAME NA -section_id load_and_store_demo_tb
 set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME load_and_store_demo_tb -section_id load_and_store_demo_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE cpu/cpu_testing/load_and_store_demo_tb.v -section_id load_and_store_demo_tb
+
+set_location_assignment PIN_B13 -to BLUE[0]
+set_location_assignment PIN_G13 -to BLUE[1]
+set_location_assignment PIN_H13 -to BLUE[2]
+set_location_assignment PIN_F14 -to BLUE[3]
+set_location_assignment PIN_H14 -to BLUE[4]
+set_location_assignment PIN_F15 -to BLUE[5]
+set_location_assignment PIN_G15 -to BLUE[6]
+set_location_assignment PIN_J14 -to BLUE[7]
+set_location_assignment PIN_J9 -to GREEN[0]
+set_location_assignment PIN_J10 -to GREEN[1]
+set_location_assignment PIN_H12 -to GREEN[2]
+set_location_assignment PIN_G10 -to GREEN[3]
+set_location_assignment PIN_G11 -to GREEN[4]
+set_location_assignment PIN_G12 -to GREEN[5]
+set_location_assignment PIN_F11 -to GREEN[6]
+set_location_assignment PIN_E11 -to GREEN[7]
+set_location_assignment PIN_B11 -to HSYNC
+set_location_assignment PIN_A13 -to RED[0]
+set_location_assignment PIN_C13 -to RED[1]
+set_location_assignment PIN_E13 -to RED[2]
+set_location_assignment PIN_B12 -to RED[3]
+set_location_assignment PIN_C12 -to RED[4]
+set_location_assignment PIN_D12 -to RED[5]
+set_location_assignment PIN_E12 -to RED[6]
+set_location_assignment PIN_F13 -to RED[7]
+set_location_assignment PIN_F10 -to VGA_BLANK_N
+set_location_assignment PIN_A11 -to VGA_CLK
+set_location_assignment PIN_C10 -to VGA_SYNC_N
+set_location_assignment PIN_D11 -to VSYNC
+set_global_assignment -name SIP_FILE util/pixel_clock_adapter/clock_vga.sip
+set_global_assignment -name QIP_FILE util/pixel_clock_adapter/clock_vga.qip
+set_global_assignment -name VERILOG_FILE peripherals/vga/vga_top.v
+set_global_assignment -name VERILOG_FILE peripherals/vga/vga_timing.v
+set_global_assignment -name VERILOG_FILE peripherals/vga/vga_memaccess.v
+set_global_assignment -name VERILOG_FILE peripherals/vga/vga_colors.v
 set_global_assignment -name VERILOG_FILE peripherals/adc/adc_fsm_top.v
 set_global_assignment -name VERILOG_FILE cpu/cpu_testing/load_and_store_demo_tb.v
 set_global_assignment -name VERILOG_FILE cpu/alu/regbank.v

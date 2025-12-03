@@ -39,9 +39,9 @@ module peripherals_top (
     // output wire [15:0] hex_display_grant,
 
     // Shared RAM port B signals
-    output reg  [15:0]  ram_addr_b,
+    output reg  [15:0] ram_addr_b,
     output reg  [15:0] ram_data_in_b,
-    input wire [15:0] ram_data_out_b,
+    input wire  [15:0] ram_data_out_b,
     output reg         ram_we_b
 );
 
@@ -57,8 +57,8 @@ module peripherals_top (
     wire [15:0] vga_addr;
     wire [15:0] vga_data;
     wire        vga_we;
-    wire        vga_grant;
-    wire        adc_done;
+    reg         vga_grant;
+    wire        vga_done;
 
     localparam ID_ADC = 0;
     localparam ID_HEX = 1;
@@ -191,9 +191,10 @@ module peripherals_top (
     vga_top vga_inst (
         .CLOCK(clock),
         .RESET(reset),
+        .vga_grant(vga_grant),
         .data_out_b(ram_data_out_b),
-        .addr_b(ram_addr_b),
-        .vga_req(vga_grant),
+        .addr_b(vga_addr),
+        .vga_req(vga_req),
         .vga_req_done(vga_done),
         .HSYNC(HSYNC),
         .VSYNC(VSYNC),

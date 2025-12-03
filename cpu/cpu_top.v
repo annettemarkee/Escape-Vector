@@ -48,7 +48,6 @@ module cpu_top (
         .reset(reset),
         .instruction(memory_port_a_out), // not from instruction reg, very important
 
-        .flags(current_flags),
         .IR_value(instruction_register_output),
 
         .flags(current_flags),

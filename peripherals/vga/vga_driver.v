@@ -1,5 +1,0 @@
-/*
-VGA Driver
-
-Determines display pulse rate and position
-*/

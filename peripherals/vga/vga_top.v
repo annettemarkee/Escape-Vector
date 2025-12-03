@@ -4,10 +4,11 @@
 module vga_top (
     // Input: FPGA
     input         CLOCK, RESET,
-    // Input: Memory
-    input  [15:0] data_out_b,
+    // Internal Input: ADC
     input         vga_grant,
-    // Output: Memory
+    // Internal Input: Memory
+    input  [15:0] data_out_b,
+    // Internal Output: Memory
     output [15:0] addr_b,
     // Internal Output: ADC
     output        vga_req, // 1 if VGA is reading or writing memory
@@ -26,7 +27,7 @@ module vga_top (
 
     // -- -- Clock Adapter
     // Converts from 50 MHz (FPGA) to 25.175 MHz (VGA 640x480@60)
-    reg clock_px, clock_locked;
+    wire clock_px, clock_locked;
     clock_vga clock_vga_adapter (
         .refclk(CLOCK),
         .rst(~RESET),
