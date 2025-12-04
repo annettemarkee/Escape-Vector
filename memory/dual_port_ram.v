@@ -27,6 +27,7 @@ module dual_port_ram #(
         // $readmemb("./branch_and_jump.bin", ram);
 
 
+$readmemb("out.bin", ram);
 $readmemb("sprite_data.bin", ram, 16'hA200);
 
 

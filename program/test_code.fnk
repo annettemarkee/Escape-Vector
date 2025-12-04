@@ -377,13 +377,58 @@ fn wait($5, $6) {
     while $5 == $6 {
         timr $6;
     };
+
+}
+
+inline push_pos() {
+    #pushr($5);
+    #pushr($6);
+    #pushr($7);
+    #pushr($8);
+}
+
+inline pop_pos() {
+    set $8 = #pop();
+    set $7 = #pop();
+    set $6 = #pop();
+    set $5 = #pop();
+}
+
+inline set_pixel($x, $y, id) {
+    set $4 = #move16(0xA200);
+    lshi $y 4;
+    add $4 $y;
+    set $9 = #move16r($x);
+    ashi $9 -2;
+    add $4 $9;
+    // nine is the memory contents at that point
+    load $9 $4;
+
+    set $tmp = #move16(3);
+    and $x $tmp; // this is now the offset
+    lshi $x 2;
+
+    set $tmp = #move16(0xF);
+    lsh $tmp $x;
+
+    set $tmp2 = #move16(0xFFFF);
+    xor $tmp $tmp2; // tmp now has mask
+    and $9 $tmp;
+
+    set $tmp = #move16(id);
+    lsh $tmp $x;
+    or $9 $tmp;
+    stor $9 $4;
 }
 
 // Inline so we don't waste stack space
 inline game_loop() {
-    @wait($5, $6);
-    addui $8 1;
-    if $8 |>= 200 {
+    #pushr($5);
+    #pushr($6);
+    set $6 = #pop();
+    set $5 = #pop();
+    addui $10 1;
+    if $10 |>= 50000 {
         let x1 = 0;
         let y1 = 1;
         let x2 = 2;
@@ -396,9 +441,89 @@ inline game_loop() {
         ashi $x2 -8;
         ashi $y2 -12;
 
-        #clear($8);
+        #push_pos();
+        #set_pixel($5, $6, 0b1100);
+        #set_pixel($7, $8, 0b1100);
+        #pop_pos();
+
+        #update_player_pos();
+
+        #push_pos();
+        #set_pixel($5, $6, 0b0001);
+        #set_pixel($7, $8, 0b0011);
+        #pop_pos();
+
+        #clear($10);
     };
 }
+
+inline update_player_pos(){
+     // CONTRACTS
+// Registers 0-5 are owned by the callee function (the function that is called)
+// Registers 6-11 are owned by the caller function (the function that calls)
+// Registers 13/14 are entirely free game
+// Registers 15 is stack pointer
+    let x1 = 0;
+    let y1 = 1;
+    let x2 = 2;
+    let y2 = 3;
+    
+
+    // comparisons for adjusting positions
+    let middle = 0x8;
+
+    // change player positions
+    if $x1 |> middle {
+        addi $5 0x1;
+        if $5 > 64 {
+            set $5 = #move16(32);
+        };
+    };
+
+     if $x1 |<= middle {
+        subi $5 0x1;
+        if $5 < 0{
+            set $5 = #move16(32);
+        };
+    };
+
+    if $y1 |> middle{
+        subi $6 0x1;
+        if $6 < 0 {
+            set $6 = #move16(32);
+        };
+    };
+
+    if $y1 |<= middle{
+        addi $6 0x1;
+        if $6 >= 48 {
+            set $6 = #move16(32);
+        };
+    };
+
+    if $x2 |> middle{
+        addi $7 0x1;
+        if $7 > 64 {
+            set $7 = #move16(32);
+        };
+    };
+
+     if $x2 |<= middle{
+         subi $7 0x1;
+         if $7 < 0 {
+            set $7 = #move16(32);
+         };
+   };
+
+
+
+        addi $8 0x1;
+        if $8 >= 48 {
+            set $8 = #move16(32);
+        };
+}
+
+
 
 // Entry point into the code
 fn main() {
