@@ -7,7 +7,6 @@ module time_tracker (
     output reg         time_track_req,
     input  wire        time_track_grant,
     output wire [15:0]  time_track_addr,
-    output  wire [15:0] ram_data_in_b,
     output wire         time_track_we,
     output reg        time_track_done,
     output wire [15:0]       time_data_out

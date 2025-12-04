@@ -17,6 +17,8 @@ module vga_top (
     output        HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N,
     output  [7:0] RED, GREEN, BLUE
 );
+
+    wire clock_px, clock_locked;
     // -- -- Local Variables
     wire         reset_locked = RESET | ~clock_locked;    // Buttons are passive HI so invert
     wire   [3:0] colorCode;         // indicator for which of 16 colors is used
@@ -27,7 +29,6 @@ module vga_top (
 
     // -- -- Clock Adapter
     // Converts from 50 MHz (FPGA) to 25.175 MHz (VGA 640x480@60)
-    wire clock_px, clock_locked;
     clock_vga clock_vga_adapter (
         .refclk(CLOCK),
         .rst(RESET),
@@ -50,7 +51,7 @@ module vga_top (
         .hCount(hCount),
         .vCount(vCount),
         .rCount(rCount),
-        .pCount(pCount),
+        .pCount(pCount)
     );
 
     // -- -- Memory Access Module

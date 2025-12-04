@@ -18,15 +18,15 @@ const IMM_SIZE = 8;
 
 
 const ADC_ADDR = 0xA010;
-const HEX_BASE_ADDR = 0xA000;
-const HEX0_ADDR = (HEX_BASE_ADDR + 0);
-const HEX1_ADDR = (HEX_BASE_ADDR + 1);
-const HEX2_ADDR = (HEX_BASE_ADDR + 2);
+const CLOCK_ADDR = 0xA020;
+const HEX_ADDR = 0xA000;
 
 const sp = sp;
 
 // --------------------
 // STATIC DATA
+
+store timer = [0, 0];
 
 store player1_x_pos = [0];
 store player1_y_pos = [0];
@@ -46,16 +46,16 @@ inline clear($reg) {
 }
 
 inline __move16_safe_internal(imm) -> $out {
-    addi $out (imm >> 8);
+    addui $out (imm >> 8);
     lshi $out 8;
-    addi $out (imm & ((1 << IMM_SIZE) - 1));
+    addui $out (imm & ((1 << IMM_SIZE) - 1));
 }
 
 inline move16(imm) -> $out {
     #clear($out);
     #if imm < (1 << IMM_SIZE) {
         // Immediate is less that 8 bits
-        addi $out imm;
+        addui $out imm;
     } else {
         set $out = #__move16_safe_internal(imm);
     };
@@ -66,7 +66,7 @@ inline move16r($in) -> $out {
     addu $out $in;
 }
 
-inline swap($one, $two) {
+inline swap($one, $two) {  
     set $tmp = #move16r($one);
     set $one = #move16r($two);
     set $two = #move16r($tmp);
@@ -88,13 +88,19 @@ inline push(imm) {
     set $tmp = #move16(imm);
     // TODO: is subi the correct choice?
     subi $sp 1;
-    stor $sp $tmp;
+    stor $tmp $sp;
+}
+
+inline pushr($in) {
+    // TODO: is subi the correct choice?
+    subi $sp 1;
+    stor $tmp $sp;
 }
 
 inline push_safe(imm) {
     set $tmp = #move16_safe(imm);
     subi $sp 1;
-    stor $sp $tmp;
+    stor $tmp $sp;
 }
 
 // --------------------
@@ -121,7 +127,7 @@ inline __cmpi_internal($lhs, rhs_imm) {
         cmpi $lhs rhs_imm;
     } else {
         // Larger imm
-        set tmp2 = #move16(rhs_imm);
+        set $tmp2 = #move16(rhs_imm);
         cmp $lhs $tmp2;
     };
 }
@@ -259,7 +265,7 @@ store XOROSHIRO_SEED = [0xF0CA, 0xCC1A];
 inline __xoro_add_entropy($seed_high, $seed_low, $entr) {
     // Xor, then switch
     xor $seed_low $entr;
-    rotl(
+    #rotl($seed_low, 3);
     #swap($seed_high, $seed_low);
 }
 
@@ -299,7 +305,7 @@ inline __xoro_next($seed_high, $seed_low, $reserved) -> $out {
     #rotl($seed_high, 10);
 }
 
-// TODO: mark $0) as an output
+// TODO: mark $0 as an output
 fn xoro_next($0) {
     let seed_low = 1;
     let seed_high = 2;
@@ -336,9 +342,34 @@ fn xoro_add_entropy($0) {
 // PROGRAM CODE
 
 fn busy_wait() {
-    set $1 = #move16_safe(CLOCK_ADDR);
-    load $0 $1;
-    while $0 == 0 {
+    set $2 = #move16_safe(timer);
+    load $3 $2;
+
+    addui $9 1;
+    #set_hex(0, $9);
+    addui $3 1;
+    if $2 |>= 60000 {
+        // been a minute
+        #clear($3);
+        
+        set $4 = #move16_safe(timer + 1);
+        load $5 $4;
+        addui $5 1;
+        stor $5 $4;
+
+        set $0 = #get_adc();  
+        @xoro_add_entropy($0);
+    };
+
+    addui $9 1;
+    // put back in the timer
+    stor $3 $2;
+
+    set $1 = #move16(CLOCK_ADDR);
+    // load $0 $1;
+    #clear($8);
+    while $8 == 0 {
+        // load $0 $1;
         // busy
     };
     #clear($0);
@@ -365,89 +396,42 @@ inline get_adc() -> $out {
 }
 
 inline set_hex(index, $val) {
-    #if index == 0 {
-        set $tmp = #move16(HEX0_ADDR);
-    } else {
-        #if index == 1 {
-            set $tmp = #move16(HEX1_ADDR);
-        } else {
-            set $tmp = #move16(HEX2_ADDR);
-        };
-    };
+    set $tmp = #move16_safe(HEX_ADDR + index);
     stor $val $tmp;
 }
 
-fn poll_adc() {
-    let x1 = 0;
-    let y1 = 1;
-    let x2 = 2;
-    let y2 = 3;
-    let work = 4;
+store cringe_divider = [0];
 
-    set $work = #move16(0xF);
-    set $x1 = #get_adc();
+fn poll() {
+    #pushr($10);
+    #pushr($11);
+    
+    set $11 = #move16_safe(cringe_divider);
+    load $10 $11;
 
-    // Grab, shift, truncate
-    set $y1 = #move16r($x1);
-    ashi $y1 -4;
-    and $y1 $work;
+    addui $10 1;
 
-    set $x2 = #move16r($x1);
-    ashi $x2 -8;
-    and $x2 $work;
-
-    set $y2 = #move16r($x1);
-    ashi $y2 -12;
-    and $y2 $work;
-
-    // Finally do the x stuff
-    and $x1 $work;
-
-    // ADC values are 0-15
-
-    let low = 6;
-    let high = 11;
-    #clear($0);
-    if $x1 > low {
-        addi $0 1;
-    };
-    if $x1 > high {
-        addi $0 1;
-    };
-    lshi $0 4;
-    if $y1 > low {
-        addi $0 1;
-    };
-    if $y1 > high {
-        addi $0 1;
+    if $10 |>= 10000 {
+        // one second
+        #clear($10);
+        @xoro_next($0);
+        #set_hex(0, $0);
+        ashi $0 -8;
+        #set_hex(1, $0);
+        addui $0 8;
+        #set_hex(2, $0);
     };
 
-    #set_hex(0, $0);
+    stor $10 $11;
 
-    #clear($0);
-    if $x2 > low {
-        addi $0 1;
-    };
-    if $x2 > high {
-        addi $0 1;
-    };
-    lshi $0 4;
-    if $y2 > low {
-        addi $0 1;
-    };
-    if $y2 > high {
-        addi $0 1;
-    };
-
-    #set_hex(1, $0);
-
-    set $0 = #move16(0xF);
-    #set_hex(2, $0);
+    set $11 = #pop();
+    set $10 = #pop();
 }
 
 // Inline so we don't waste stack space
 inline game_loop() {
-    @poll_adc();
+    @poll();
+    @busy_wait();
 }
 
 // Entry point into the code

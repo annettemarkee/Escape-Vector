@@ -2,6 +2,8 @@
 * Testbench for just running reg_to_reg_demo, we're just gonna peer inside the uut from sim
 */
 
+`timescale 1ps/1ps
+
 module load_and_store_demo_tb();
 
     // Inputs: Advance button, reset button
@@ -109,7 +111,7 @@ module load_and_store_demo_tb();
         CLOCK_50 = 0;
         #1;
 
-        for (i = 0; i < 1000; i = i +1) begin
+        for (i = 0; i < 10000; i = i +1) begin
             CLOCK_50 = 1; #1;
             CLOCK_50 = 0; #1;
             // $display("button advance: %d", CLOCK_50);

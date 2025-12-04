@@ -238,7 +238,7 @@ module peripherals_top (
         .time_track_grant(time_track_grant),
         .time_track_done(time_track_done),
         .time_track_we(time_track_we),
-        .time_data_out(time_data_out),
+        .time_data_out(time_data_out)
     );
 
 endmodule

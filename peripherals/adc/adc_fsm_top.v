@@ -16,6 +16,8 @@ module adc_fsm_top (
     output reg        adc_done
 );
 
+    wire [15:0] inst_out;
+    
     assign adc_data_out = inst_out;
     assign adc_addr = 16'hA010;
 
@@ -29,7 +31,6 @@ module adc_fsm_top (
 
     reg[1:0] sampling_delay;
     reg reset_delay;
-    wire [15:0] inst_out;
     wire        inst_req;
     wire        inst_we;
     assign adc_we = 1;
