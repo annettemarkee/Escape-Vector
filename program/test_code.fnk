@@ -380,10 +380,17 @@ fn wait($5, $6) {
 // Inline so we don't waste stack space
 inline game_loop() {
     @wait($5, $6);
-    addui $0 1;
-    if $0 |>= 1000 {
-        addui $1 1;
-        #clear($0);
+    addui $8 1;
+    if $8 |>= 100 {
+        adc $0;
+        set $1 = #move16r($0);
+        set $2 = #move16r($0);
+        set $3 = #move16r($0);
+        ashi $1 -4;
+        ashi $2 -8;
+        ashi $3 -12;
+
+        #clear($8);
     };
 }
 

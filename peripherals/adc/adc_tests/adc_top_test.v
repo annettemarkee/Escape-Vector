@@ -60,6 +60,26 @@ reg [11:0] y1_val;
 reg [11:0] x2_val;
 reg [11:0] y2_val;
 
+reg [15:0] x1_val_num;
+reg [15:0] y1_val_num;
+reg [15:0] x2_val_num;
+reg [15:0] y2_val_num;
+
+reg [6:0] x1_val_off;
+reg [6:0] y1_val_off;
+reg [6:0] x2_val_off;
+reg [6:0] y2_val_off;
+
+reg [3:0] x1_val_fin;
+reg [3:0] y1_val_fin;
+reg [3:0] x2_val_fin;
+reg [3:0] y2_val_fin;
+
+// x1 1.26 - 1.82     1280 - 1800
+// y1 2.84 - 4.46     2850 - 4095
+// x2 1.36 - 1.99     1370 - 2000
+// y2 2.82 - 3.78     2840 - 3760
+
 always @(posedge clk_out or negedge RESET_N) begin
 
     if (!RESET_N) begin
@@ -70,8 +90,52 @@ always @(posedge clk_out or negedge RESET_N) begin
         y2_val <= 0;
     end else begin
         measure_start <= 1'b0;
-        adc_data_out <= {x1_val[11:8], y1_val[11:8], x2_val[11:8], y2_val[11:8]};
 
+        x1_val_num <= (x1_val[11:0] - 640) * 16;
+        y1_val_num <= (y1_val[11:0] - 1425) * 16;
+        x2_val_num <= (x2_val[11:0] - 685) * 16;
+        y2_val_num <= (y2_val[11:0] - 1425) * 16;
+
+        x1_val_off <= x1_val_num / (900 - 640);
+        y1_val_off <= y1_val_num / (2230 - 1425);
+        x2_val_off <= x2_val_num / (1000 - 685);
+        y2_val_off <= y2_val_num / (1880 - 1425);
+
+        if (x1_val_off[6] == 1) begin 
+            x1_val_fin <= 0;
+        end else if (x1_val_off > 15) begin
+            x1_val_fin <= 15;
+        end else begin
+            x1_val_fin <= x1_val_off[3:0];
+        end
+
+        if (y1_val_off[6] == 1) begin 
+            y1_val_fin <= 0;
+        end else if (y1_val_off > 15) begin
+            y1_val_fin <= 15;
+        end else begin
+            y1_val_fin <= y1_val_off[3:0];
+        end
+
+        if (x2_val_off[6] == 1) begin 
+            x2_val_fin <= 0;
+        end else if (x2_val_off > 15) begin
+            x2_val_fin <= 15;
+        end else begin
+            x2_val_fin <= x2_val_off[3:0];
+        end
+
+        if (y2_val_off[6] == 1) begin 
+            y2_val_fin <= 0;
+        end else if (y2_val_off > 15) begin
+            y2_val_fin <= 15;
+        end else begin
+            y2_val_fin <= y2_val_off[3:0];
+        end
+
+        adc_data_out <= {
+           x1_val_fin, y1_val_fin, x2_val_fin, y2_val_fin
+        };
 
         // capture data when conversion done
         if (measurment_done) begin

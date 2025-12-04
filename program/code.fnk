@@ -23,6 +23,8 @@ const HEX_ADDR = 0xA000;
 
 const sp = sp;
 
+image shot_p1 = (1, 4, "../sprites/shot_p1.png");
+
 // --------------------
 // STATIC DATA
 
