@@ -16,7 +16,15 @@ module load_and_store_demo (
     ADC_CONVST,
     ADC_SCK,
     ADC_SDI,
-    ADC_SDO
+    ADC_SDO,
+    HSYNC,
+    VSYNC,
+    VGA_CLK,
+    VGA_BLANK_N,
+    VGA_SYNC_N,
+    RED,
+    GREEN,
+    BLUE
 );
 
     // Inputs: Advance button, reset button
@@ -41,6 +49,10 @@ module load_and_store_demo (
     output wire ADC_SCK;
     output wire ADC_SDI;
     input  wire ADC_SDO;
+
+    // VGA Out
+    output wire HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N;
+    output wire [7:0] RED, GREEN, BLUE;
 
     // Locals: CPU and RAM I/O
     // RAM In, CPU Out
@@ -107,7 +119,17 @@ module load_and_store_demo (
         .ram_addr_b(addr_b),
         .ram_data_in_b(data_in_b),
         .ram_data_out_b(data_out_b),
-        .ram_we_b(write_enable_b)
+        .ram_we_b(write_enable_b),
+
+        // VGA
+        .HSYNC(HSYNC),
+        .VSYNC(VSYNC),
+        .VGA_CLK(VGA_CLK),
+        .VGA_BLANK_N(VGA_BLANK_N),
+        .VGA_SYNC_N(VGA_SYNC_N),
+        .RED(RED),
+        .GREEN(GREEN),
+        .BLUE(BLUE)
     );
 
 

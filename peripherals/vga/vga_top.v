@@ -18,7 +18,7 @@ module vga_top (
     output  [7:0] RED, GREEN, BLUE
 );
     // -- -- Local Variables
-    wire         reset_inv = ~RESET | ~clock_locked;    // Buttons are passive HI so invert
+    wire         reset_locked = RESET | ~clock_locked;    // Buttons are passive HI so invert
     wire   [3:0] colorCode;         // indicator for which of 16 colors is used
     wire         isDrawing;         // Draw status, active outside of blanking
     wire  [10:0] hCount, vCount;    // Pixel locations, blanking included
@@ -43,7 +43,7 @@ module vga_top (
     // -- -- Timing Module
     vga_timing timing (
         .clock_px(clock_px),
-        .reset(reset_inv),
+        .reset(reset_locked),
         .HSYNC(HSYNC),
         .VSYNC(VSYNC),
         .isDrawing(isDrawing),
@@ -56,7 +56,7 @@ module vga_top (
     // -- -- Memory Access Module
     vga_memaccess memaccess (
         .clock_px(clock_px),
-        .reset(reset_inv),
+        .reset(reset_locked),
         .isDrawing(isDrawing),
         .hCount(hCount),
         .vCount(vCount),
