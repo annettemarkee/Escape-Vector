@@ -51,7 +51,7 @@ module vga_memaccess (
             pixelToDraw         <= 4'b0000;
         end else begin
             addr_b <= BUFFER_START + wordAddr + 1;
-            if (vga_req) wordMemory <= data_out_b;
+            if (vga_req && vga_grant) wordMemory <= data_out_b;
             end
             if (isDrawing) begin
                 case (pCount)
@@ -69,15 +69,15 @@ module vga_memaccess (
                                 if (vga_grant) begin
                                     if (memoryTimer == 0) begin
                                         // Wait 1 tick for memory retrieval
-                                        vga_req             <= 1'd0;
+                                        vga_req             <= 1'd1;
                                         vga_req_done        <= 1'd0;
-                                        memoryTimer         <= memoryTimer + 1'd1;
+                                        memoryTimer         <= 1'd1;
                                     end
                                     else if (memoryTimer == 1) begin
                                         // Memory loaded, stop requesting
                                         vga_req             <= 1'd0;
                                         vga_req_done        <= 1'd1;
-                                        memoryTimer         <= memoryTimer + 1'd1;
+                                        memoryTimer         <= 1'd0;
 
                                         // Set remaining pixels, except current one
                                         pixel1              <= wordMemory[11:8];
