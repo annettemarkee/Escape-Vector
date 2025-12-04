@@ -30,7 +30,7 @@ module vga_top (
     wire clock_px, clock_locked;
     clock_vga clock_vga_adapter (
         .refclk(CLOCK),
-        .rst(~RESET),
+        .rst(RESET),
         .outclk_0(clock_px),
         .locked(clock_locked)
     );
