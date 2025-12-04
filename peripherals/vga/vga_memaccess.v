@@ -12,10 +12,9 @@ module vga_memaccess (
     input      [15:0] data_out_b,
     // Output: Internal
     output reg [15:0] addr_b,
-    output reg  [3:0] pixelToDraw,
-    output reg        vga_req
+    output reg  [3:0] pixelToDraw
 );
-    localparam BUFFER_START     = 0; // 16'hA200;    // 0 for test purposes
+    localparam BUFFER_START     = 16'hA200;    // 0 for test purposes
 
     // -- -- Local Variables
     // Pixel position (64x48 res)
@@ -28,6 +27,8 @@ module vga_memaccess (
 
     reg [3:0] pixel0, pixel1, pixel2, pixel3;
 
+    reg vga_req, vga_req_done;
+
     // -- -- Clock Logic
     always @(posedge clock_px) begin
         if (reset) begin
@@ -39,7 +40,8 @@ module vga_memaccess (
             pixel3              <= 0;
             // Memory access
             addr_b              <= BUFFER_START;
-            vga_req             <= 1;
+            vga_req             <= 0;
+            vga_req_done        <= 0;
             // Output blank
             pixelToDraw         <= 4'b0000;
         end else begin
@@ -58,8 +60,11 @@ module vga_memaccess (
                             pixel1 <= wordMemory[11:8];
                             pixel2 <= wordMemory[7:4];
                         end
-                        else
-                            vga_req <= 1;
+                        else if (rCount == 2) begin
+                            vga_req <= 0;
+                            vga_req_done <= 1;
+                        end
+                        else if (rCount == 3) vga_req_done <= 0;
                     end
                     1: begin
                         pixelToDraw     <= pixel1;
