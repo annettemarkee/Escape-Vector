@@ -39,7 +39,7 @@ module vga_memaccess (
             pixel3              <= 0;
             // Memory access
             addr_b              <= BUFFER_START;
-            vga_req             <= 0;
+            vga_req             <= 1;
             // Output blank
             pixelToDraw         <= 4'b0000;
         end else begin
@@ -59,7 +59,7 @@ module vga_memaccess (
                             pixel2 <= wordMemory[7:4];
                         end
                         else
-                            vga_req <= 0;
+                            vga_req <= 1;
                     end
                     1: begin
                         pixelToDraw     <= pixel1;
