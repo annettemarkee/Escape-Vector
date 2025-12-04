@@ -64,6 +64,8 @@ module peripherals_top (
     localparam ID_HEX = 1;
     localparam ID_VGA = 2;
     localparam ID_TIMER = 3;
+    
+    reg [1:0] current_id;   // the next requester to *try* granting
 
     reg [1:0] last_granted;  // holds the last granted
 
@@ -91,83 +93,79 @@ module peripherals_top (
     // VGA has higher priority
     always @(posedge clock or posedge reset) begin
         if (reset) begin
-            last_granted <= ID_VGA; // default
-            ram_addr_b     <= 0;
-            ram_data_in_b  <= 0;
-            ram_we_b       <= 0;
-            hex_display_grant <= 0;
-            adc_display_grant <= 0;
+        // current_id <= ID_ADC;
+        // ram_we_b   <= 0;
+
+        adc_display_grant <= 0;
+        hex_display_grant <= 0;
+        vga_grant         <= 0;
+        time_track_grant  <= 0;
 
             // recency[0] <= 0;
             // recency[1] <= 0;
             // recency[2] <= 0;
 
         end else begin
-            if((adc_display_grant && adc_done) || (hex_display_grant && hex_done) ||
-            (vga_grant && vga_done) || (time_track_grant && time_track_done )|| (!adc_display_grant && !hex_display_grant && !vga_grant && !time_track_grant)) begin
-            $display("yolo");
-            if (vga_req && (last_granted != ID_VGA)) begin
-                // Grant VGA access
-                ram_addr_b    <= vga_addr;
-                ram_data_in_b <= vga_data;
-                ram_we_b      <= vga_we;
-                adc_display_grant <= 0;
-                hex_display_grant <= 0;
-                vga_grant <= 1;
-                time_track_grant <= 0;
-                last_granted <= ID_VGA;
-            end else
-            if (adc_req && (last_granted != ID_ADC)) begin
-                //Grant ADC access if VGA is not requesting
-                ram_addr_b    <= adc_addr;
-                ram_data_in_b <= adc_data;
-                ram_we_b      <= adc_we;
+            // Clear all grants until we decide who gets bus
+        adc_display_grant <= 0;
+        hex_display_grant <= 0;
+        vga_grant         <= 0;
+        time_track_grant  <= 0;
+        ram_we_b          <= 0;
 
-                adc_display_grant <= 1;
-                hex_display_grant <= 0;
-                vga_grant <= 0;
-                time_track_grant <= 0;
-                last_granted <= ID_ADC;
+        // If the previously granted device finished, rotate pointer
+        if (adc_done)        current_id <= ID_HEX;
+        else if (hex_done)   current_id <= ID_VGA;
+        else if (vga_done)   current_id <= ID_TIMER;
+        else if (time_track_done) current_id <= ID_ADC;
 
-                // // update recency
-                // recency[2] <= recency[1];
-                // recency[1] <= recency[0];
-                // recency[0] <= ID_ADC;
-            end else if (hex_display_req && (last_granted != ID_HEX)) begin
-                // Grant HEX display access if no other requests
-                ram_addr_b    <= hex_display_addr;
-                ram_data_in_b <= 0; // Not writing data from HEX display
-                ram_we_b      <= hex_display_we;
+        // ROUND ROBIN SELECTION
+        case (current_id)
 
-                adc_display_grant <= 0;
-                hex_display_grant <= 1;
-                vga_grant <= 0;
-                time_track_grant <= 0;
+            ID_ADC: begin
+                if (adc_req) begin
+                    ram_addr_b    <= adc_addr;
+                    ram_data_in_b <= adc_data;
+                    ram_we_b      <= adc_we;
 
-                last_granted <= ID_HEX;
-
-            end else if (time_track_req && (last_granted != ID_TIMER))begin
-                ram_addr_b    <= time_track_addr;
-                ram_data_in_b <= time_data_out;
-                ram_we_b      <= time_track_we;
-
-                adc_display_grant <= 0;
-                hex_display_grant <= 0;
-                time_track_grant <= 1;
-                vga_grant <= 0;
-
-                last_granted <= ID_TIMER;
-            end else begin
-                // No rquests
-                ram_we_b      <= 0;
-
-                hex_display_grant <= 0;
-                adc_display_grant <= 0;
-                time_track_grant <= 0;
-                vga_grant <= 0;
+                    adc_display_grant <= 1;
+                end else
+                    current_id <= ID_HEX;    // skip
             end
-        end
-        end
+
+            ID_HEX: begin
+                if (hex_display_req) begin
+                    ram_addr_b    <= hex_display_addr;
+                    ram_data_in_b <= 0;
+                    ram_we_b      <= hex_display_we;
+
+                    hex_display_grant <= 1;
+                end else
+                    current_id <= ID_VGA;
+            end
+
+            ID_VGA: begin
+                if (vga_req) begin
+                    ram_addr_b    <= vga_addr;
+                    ram_we_b      <= vga_we;
+                    vga_grant     <= 1;
+                end else
+                    current_id <= ID_TIMER;
+            end
+
+            ID_TIMER: begin
+                if (time_track_req) begin
+                    ram_addr_b    <= time_track_addr;
+                    ram_data_in_b <= time_data_out;
+                    ram_we_b      <= time_track_we;
+
+                    time_track_grant <= 1;
+                end else
+                    current_id <= ID_ADC;
+            end
+
+        endcase
+    end
     end
 
     // ADC INSTANCE

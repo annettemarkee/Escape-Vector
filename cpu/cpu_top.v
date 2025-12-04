@@ -9,6 +9,7 @@ module cpu_top (
     input  [15:0] memory_port_a_out,
     output [15:0] memory_port_a_address,
     output        memory_port_a_enable,
+    input  [15:0] adc_data,
 
     output [15:0] register_debug_data, // lsbs of 4 registers for debugging
     output [15:0] current_pc // for debugging (erm actually we need this for memory addressing now)
@@ -32,6 +33,7 @@ module cpu_top (
     wire pc_mux_sel;
     wire alu_mux_selector;
     wire alu_flags_mux_selector;
+    wire adc_selector;
     wire [15:0] jump_value;
     wire [15:0] regbank_enable;
     wire [15:0] r_dest_data;
@@ -57,6 +59,7 @@ module cpu_top (
         .memory_port_a_enable(memory_port_a_enable),
         .pc_mux_sel(pc_mux_sel),
         .alu_flags_mux_selector(alu_flags_mux_selector),
+        .adc_selector(adc_selector),
         .flags_enable(flags_write_enable),
         .alu_mux_selector(alu_mux_selector),
         .ir_enable(ir_capture_enable),
@@ -97,6 +100,8 @@ module cpu_top (
         .data_from_memory(memory_port_a_out),
         .regbank_enable(regbank_enable),
         .flags_write_enable(flags_write_enable),
+        .adc_selector(adc_selector),
+        .adc_data(adc_data),
 
         .r_dest_data(r_dest_data),
         .r_source_data(r_source_data),

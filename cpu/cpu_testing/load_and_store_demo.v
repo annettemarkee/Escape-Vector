@@ -61,6 +61,9 @@ module load_and_store_demo (
     wire write_enable_a;
     wire write_enable_b;
 
+    //adc
+    wire [15:0] adc_data;
+
     // RAM Out, CPU In
     wire [15:0] data_out_a, data_out_b;
 
@@ -69,6 +72,9 @@ module load_and_store_demo (
 
     //PC Out
     wire [15:0] pc_debug_data;
+
+    //dummy for reguest
+    wire dummy_for_request;
 
     // Instantiate memory
     dual_port_ram ram_internal (
@@ -91,37 +97,30 @@ module load_and_store_demo (
         .memory_port_a_out(data_out_a),
         .memory_port_a_address(addr_a),
         .memory_port_a_enable(write_enable_a),
+        .adc_data(adc_data),
 
         // First 6 registers passed up for debugging
         .register_debug_data(register_debug_data),
         .current_pc(pc_debug_data)
     );
 
-    peripherals_top peripherals_internal (
-        .clock(CLOCK_50),
+    adc_fsm_top adc_inst (
+        .CLOCK_50(CLOCK_50),
         .reset(reset_inverted),
 
-        // ADC
         .ADC_CONVST(ADC_CONVST),
         .ADC_SCK(ADC_SCK),
         .ADC_SDI(ADC_SDI),
         .ADC_SDO(ADC_SDO),
+        .adc_data_out(adc_data),
+    );
 
-        // 7-seg output pins
-        .HEX0(HEX0),
-        .HEX1(HEX1),
-        .HEX2(HEX2),
-        .HEX3(HEX3),
-        .HEX4(HEX4),
-        .HEX5(HEX5),
-
-        // Shared RAM port B signals
-        .ram_addr_b(addr_b),
-        .ram_data_in_b(data_in_b),
-        .ram_data_out_b(data_out_b),
-        .ram_we_b(write_enable_b),
-
-        // VGA
+vga_top vga_inst (
+        .CLOCK(CLOCK_50),
+        .RESET(reset_inverted),
+        .data_out_b(data_out_b),
+        .addr_b(addr_b),
+        .vga_write(write_enable_b),
         .HSYNC(HSYNC),
         .VSYNC(VSYNC),
         .VGA_CLK(VGA_CLK),
@@ -129,8 +128,44 @@ module load_and_store_demo (
         .VGA_SYNC_N(VGA_SYNC_N),
         .RED(RED),
         .GREEN(GREEN),
-        .BLUE(BLUE)
+        .BLUE(BLUE),
+        .vga_req(dummy_for_request)
     );
+
+    // peripherals_top peripherals_internal (
+    //     .clock(CLOCK_50),
+    //     .reset(reset_inverted),
+
+    //     // ADC
+    //     .ADC_CONVST(ADC_CONVST),
+    //     .ADC_SCK(ADC_SCK),
+    //     .ADC_SDI(ADC_SDI),
+    //     .ADC_SDO(ADC_SDO),
+
+    //     // 7-seg output pins
+    //     .HEX0(HEX0),
+    //     .HEX1(HEX1),
+    //     .HEX2(HEX2),
+    //     .HEX3(HEX3),
+    //     .HEX4(HEX4),
+    //     .HEX5(HEX5),
+
+    //     // Shared RAM port B signals
+    //     .ram_addr_b(addr_b),
+    //     .ram_data_in_b(data_in_b),
+    //     .ram_data_out_b(data_out_b),
+    //     .ram_we_b(write_enable_b),
+
+    //     // VGA
+    //     .HSYNC(HSYNC),
+    //     .VSYNC(VSYNC),
+    //     .VGA_CLK(VGA_CLK),
+    //     .VGA_BLANK_N(VGA_BLANK_N),
+    //     .VGA_SYNC_N(VGA_SYNC_N),
+    //     .RED(RED),
+    //     .GREEN(GREEN),
+    //     .BLUE(BLUE)
+    // );
 
 
     // This is just decoding the concatenated register 4lsb data of the first 6

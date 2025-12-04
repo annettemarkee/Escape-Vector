@@ -16,6 +16,7 @@ module driver_fsm (
     output reg flags_enable,
     output reg alu_mux_selector,
     output reg alu_flags_mux_selector,
+    output reg adc_selector,
     output reg memory_port_a_enable,
     output reg pc_mux_sel,
     output reg flags_cmp_value,
@@ -112,6 +113,7 @@ module driver_fsm (
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
                 alu_flags_mux_selector <= 1'b0;
+                adc_selector <= 0;
 
             end
             S1_DECODE: begin
@@ -125,6 +127,7 @@ module driver_fsm (
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
                 alu_flags_mux_selector <= 1'b0;
+                adc_selector <= 0;
             end
             S2_RTYPE_EXEC_WB: begin
                 pc_enable <= 1'b1;
@@ -135,13 +138,20 @@ module driver_fsm (
                 if (instruction[15:8] === OP_CMP[11:4] || instruction[15:12] === OP_CMPI[11:8]) begin
                     regbank_enable <= 0;
                     alu_flags_mux_selector <= 1'b0;
+                    adc_selector <= 0;
                 end else if (instruction[15:8] === OP_FLGS[11:4]) begin
                     regbank_enable <= reg_array_to_r_type_wb_enable;
                     alu_flags_mux_selector <= 1'b1;  // mux selects FLAGS instead of ALU result
+                    adc_selector <= 0;
+                end else if(instruction === OP_ADC[11:4]) begin
+                    alu_flags_mux_selector <= 1'b0;
+                    regbank_enable <= reg_array_to_r_type_wb_enable;
+                    adc_selector <= 1;
                 end else begin
                     regbank_enable <= reg_array_to_r_type_wb_enable;
                     alu_flags_mux_selector <= 1'b0;
-                end 
+                    adc_selector <= 0;
+                end
                 flags_enable <= 1;
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
@@ -159,6 +169,7 @@ module driver_fsm (
                 memory_port_a_enable <= 1;
                 flags_cmp_value <= 0;
                 alu_flags_mux_selector <= 1'b0;
+                adc_selector <= 0;
 
             end
 
@@ -173,6 +184,7 @@ module driver_fsm (
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
                 alu_flags_mux_selector <= 1'b0;
+                adc_selector <= 0;
 
             end
 
@@ -187,6 +199,7 @@ module driver_fsm (
                 memory_port_a_enable <= 0;
                 flags_cmp_value <= 0;
                 alu_flags_mux_selector <= 1'b0;
+                adc_selector <= 0;
 
             end
 
@@ -199,6 +212,7 @@ module driver_fsm (
                 memory_port_a_enable <= 0;
                 pc_enable <= 1'b1;
                 alu_flags_mux_selector <= 1'b0;
+                adc_selector <= 0;
                 // if (instruction[15:8] === OP_JUMP_RELATIVE[11:4]) begin
                 //     pc_enable <= 1'b1;
                 //     regbank_enable <= 16'h0000;

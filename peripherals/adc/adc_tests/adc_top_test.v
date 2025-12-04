@@ -6,10 +6,8 @@ module adc_top_test (
     output wire ADC_SCK,
     output wire ADC_SDI,
     input  wire ADC_SDO,
-    output wire adc_we,
-    output wire [15:0] adc_addr,
-    output reg [15:0] adc_data_out,
-    output reg adc_req
+    output reg adc_data_out
+
 
     // debug
     //output wire [6:0] HEX0,
@@ -23,12 +21,12 @@ module adc_top_test (
 wire measurment_done;
 reg clk_out;
 
+reg adc_req;
 reg measure_start;
 reg [2:0] measure_ch;
 reg [2:0] ch_to_measure;
 
 
-assign adc_we = 1;  // always write
 
 wire [11:0] measured_data;
 // reg [15:0] counter;  // width depends on how long you want the period
@@ -45,8 +43,8 @@ wire [11:0] measured_data;
 //     end
 // end
 
-localparam BASE_ADDR = 16'hA010;
-assign adc_addr = BASE_ADDR;
+
+
 
 
 reg RESET_N;
@@ -63,7 +61,6 @@ reg [11:0] x2_val;
 reg [11:0] y2_val;
 
 always @(posedge clk_out or negedge RESET_N) begin
-    adc_req <= 1'b1;
 
     if (!RESET_N) begin
         measure_start <= 0;
@@ -100,7 +97,6 @@ always @(posedge clk_out or negedge RESET_N) begin
             measure_ch <= ch_to_measure;
         end
     end
-    adc_req <= 1'b0;
 end
 
 always @(posedge CLOCK_50 or negedge RESET_N) begin
