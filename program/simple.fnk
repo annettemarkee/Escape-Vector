@@ -7,9 +7,12 @@ const IMM_SIZE = 8;
 
 const HEX_ADDR = 0xA000;
 const ADC_ADDR = 0xA010;
+const CLOCK_ADDR = 0xA020;
 
 inline init() {
     // Do nothing for now
+
+    set $sp = #move16((1 << ADDR_SIZE) - 1);
 }
 
 // --------------------
@@ -233,24 +236,33 @@ inline game_loop() {
     set $hex1 = #move16(HEX_ADDR + 1);
     set $hex2 = #move16(HEX_ADDR + 2);
 
-    addui $0 1;
-    if $0 |> 60000 {
-        #clear($0);
-        addui $6 1;
-        addui $7 1;
+    @busy_wait();
+    #clear($0);
+    addui $6 1;
 
-        if $6 |> 1 {
-            addui $11 1;
-            stor $11 $hex0;
-            #clear($6);
-        };
-
-        set $0 = #get_adc();
-        stor $0 $hex2;
-
-        ashi $0 -8;
-        stor $0 $hex1;
+    if $6 |> 1 {
+        addui $11 1;
+        stor $11 $hex0;
+        #clear($6);
     };
+
+    set $0 = #get_adc();
+    stor $0 $hex2;
+
+    ashi $0 -8;
+    stor $0 $hex1;
+}
+
+fn busy_wait() {
+    set $1 = #move16_safe(CLOCK_ADDR);
+    load $0 $1;
+    while $0 == 0 {
+        load $0 $1;
+        // busy
+    };
+    #clear($0);
+    // clear it
+    stor $0 $1;
 }
 
 fn main() {

@@ -259,6 +259,7 @@ store XOROSHIRO_SEED = [0xF0CA, 0xCC1A];
 inline __xoro_add_entropy($seed_high, $seed_low, $entr) {
     // Xor, then switch
     xor $seed_low $entr;
+    rotl(
     #swap($seed_high, $seed_low);
 }
 
@@ -317,12 +318,33 @@ fn xoro_next($0) {
     stor $seed_high $seed_high_addr;
 }
 
-fn xoro_add_entropy() {
+fn xoro_add_entropy($0) {
+    let seed_low = 1;
+    let seed_high = 2;
+    let seed_low_addr = 3;
+    let seed_high_addr = 4;
 
+    set $seed_low_addr = #move16_safe(XOROSHIRO_SEED + 0);
+    set $seed_high_addr = #move16_safe(XOROSHIRO_SEED + 1);
+
+    load $seed_low $seed_low_addr;
+    load $seed_high $seed_high_addr;
+    #__xoro_add_entropy($seed_high, $seed_low, $0);
 }
 
 // --------------------
 // PROGRAM CODE
+
+fn busy_wait() {
+    set $1 = #move16_safe(CLOCK_ADDR);
+    load $0 $1;
+    while $0 == 0 {
+        // busy
+    };
+    #clear($0);
+    // clear it
+    stor $0 $1;
+}
 
 // First code to be called when the program starts.
 // This should just be used to set up state, not
