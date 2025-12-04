@@ -22,6 +22,7 @@ pub struct Palette {
 impl Palette {
     pub fn base() -> Palette {
         let colors = vec![
+            // FULLBLACK
             Color {
                 red: 0,
                 green: 0,
@@ -29,6 +30,7 @@ impl Palette {
                 alpha: 255,
                 id: 0b0000,
             },
+            // P1_BASE
             Color {
                 red: 22,
                 green: 188,
@@ -36,6 +38,7 @@ impl Palette {
                 alpha: 255,
                 id: 0b0001,
             },
+            // P1_SHADE
             Color {
                 red: 40,
                 green: 158,
@@ -43,6 +46,7 @@ impl Palette {
                 alpha: 255,
                 id: 0b0010,
             },
+            // P2_BASE
             Color {
                 red: 237,
                 green: 95,
@@ -50,6 +54,7 @@ impl Palette {
                 alpha: 255,
                 id: 0b0011,
             },
+            // P2_SHADE
             Color {
                 red: 197,
                 green: 75,
@@ -57,55 +62,63 @@ impl Palette {
                 alpha: 255,
                 id: 0b0100,
             },
+            // SHIP_BASE
             Color {
-                red: 188,
-                green: 163,
-                blue: 174,
+                red: 204,
+                green: 204,
+                blue: 204,
                 alpha: 255,
                 id: 0b0101,
             },
+            // SHIP_SHADE
             Color {
-                red: 170,
-                green: 127,
-                blue: 128,
+                red: 165,
+                green: 165,
+                blue: 165,
                 alpha: 255,
                 id: 0b0110,
             },
+            // EXPLOSION_BRIGHT
             Color {
-                red: 132,
-                green: 88,
-                blue: 226,
+                red: 252,
+                green: 222,
+                blue: 103,
                 alpha: 255,
                 id: 0b0111,
             },
+            // EXPLOSION_MID
             Color {
-                red: 44,
-                green: 24,
-                blue: 130,
+                red: 247,
+                green: 173,
+                blue: 61,
                 alpha: 255,
                 id: 0b1000,
             },
+            // EXPLOSION_DIM
             Color {
-                red: 255,
-                green: 151,
+                red: 249,
+                green: 87,
                 blue: 172,
-                alpha: 255,
+                alpha: 62,
                 id: 0b1001,
             },
+            // P1_DAMAGED
             Color {
-                red: 255,
-                green: 29,
-                blue: 33,
+                red: 14,
+                green: 56,
+                blue: 56,
                 alpha: 255,
                 id: 0b1010,
             },
+            // P2_DAMAGED
             Color {
-                red: 122,
-                green: 10,
-                blue: 12,
+                red: 94,
+                green: 36,
+                blue: 36,
                 alpha: 255,
                 id: 0b1011,
             },
+            // SPACE
             Color {
                 red: 14,
                 green: 14,
@@ -113,6 +126,7 @@ impl Palette {
                 alpha: 255,
                 id: 0b1100,
             },
+            // STAR_SHADE
             Color {
                 red: 54,
                 green: 48,
@@ -120,6 +134,7 @@ impl Palette {
                 alpha: 255,
                 id: 0b1101,
             },
+            // FULLWHITE
             Color {
                 red: 255,
                 green: 255,
@@ -127,11 +142,12 @@ impl Palette {
                 alpha: 255,
                 id: 0b1110,
             },
+            // METEOR_DARK
             Color {
-                red: 0,
-                green: 0,
-                blue: 0,
-                alpha: 0,
+                red: 127,
+                green: 127,
+                blue: 127,
+                alpha: 255,
                 id: 0b1111,
             },
         ];

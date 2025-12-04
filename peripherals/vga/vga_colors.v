@@ -16,9 +16,9 @@ module vga_colors (
     localparam P2_SHADE     = 4'b0100;
     localparam SHIP_BASE    = 4'b0101;
     localparam SHIP_SHADE   = 4'b0110;
-    localparam ALIEN_BASE   = 4'b0111;
-    localparam ALIEN_SHADE  = 4'b1000;
-    localparam ALIEN_BLUSH  = 4'b1001;
+    localparam EXPLOSION_BRIGHT   = 4'b0111;
+    localparam EXPLOSION_MID  = 4'b1000;
+    localparam EXPLOSION_DIM  = 4'b1001;
     localparam P1_DAMAGED   = 4'b1010;
     localparam P2_DAMAGED   = 4'b1011;
     localparam SPACE        = 4'b1100;
@@ -49,9 +49,9 @@ module vga_colors (
                 P2_SHADE:       colorAdapter = 24'hC54B74;
                 SHIP_BASE:      colorAdapter = 24'hCCCCCC;
                 SHIP_SHADE:     colorAdapter = 24'hA5A5A5;
-                ALIEN_BASE:     colorAdapter = 24'h8458E2;
-                ALIEN_SHADE:    colorAdapter = 24'h2C1882;
-                ALIEN_BLUSH:    colorAdapter = 24'hFF97AC;
+                EXPLOSION_BRIGHT:     colorAdapter = 24'hFCDE67;
+                EXPLOSION_MID:    colorAdapter = 24'hF7AD3D;
+                EXPLOSION_DIM:    colorAdapter = 24'hF9573E;
                 P1_DAMAGED:     colorAdapter = 24'h0E3838;
                 P2_DAMAGED:     colorAdapter = 24'h5E2438;
                 SPACE:          colorAdapter = 24'h0E0E1E;
