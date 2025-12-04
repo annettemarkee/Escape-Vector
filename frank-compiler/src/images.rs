@@ -171,7 +171,7 @@ impl Palette {
     }
 
     pub fn convert_image(&self, path: &str) -> Result<Vec<MachineCode>> {
-        let image = ImageReader::open(path)?.decode()?;
+        let image = image::open(path)?;
         let mut pixels: Vec<_> = image
             .pixels()
             .map(|(x, y, c)| {
@@ -186,6 +186,8 @@ impl Palette {
             .collect();
         pixels.sort_unstable_by(|(x1, y1, _), (x2, y2, _)| x1.cmp(x2).then_with(|| y1.cmp(y2)));
         let mut assembled = Vec::new();
+
+        println!("{:?}", image.pixels().collect::<Vec<_>>());
 
         let mut i = 0u8;
         let mut current_word = 0u16;

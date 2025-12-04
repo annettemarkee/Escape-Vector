@@ -115,13 +115,13 @@ module load_and_store_demo (
         .ADC_SCK(ADC_SCK),
         .ADC_SDI(ADC_SDI),
         .ADC_SDO(ADC_SDO),
-        .adc_data_out(adc_data),
+        .adc_data_out(adc_data)
     );
 
     timer_direct timer_inst (
         .clk(CLOCK_50),
         .reset(reset_inverted),
-        .timer_out(timer_data),
+        .timer_out(timer_data)
     );
 
 vga_top vga_inst (

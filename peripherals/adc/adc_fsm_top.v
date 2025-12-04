@@ -54,7 +54,7 @@ end
         .ADC_SDI(ADC_SDI),
         .ADC_SDO(ADC_SDO),
 
-        .adc_data_out(inst_out),
+        .adc_data_out(inst_out)
 
     );
 

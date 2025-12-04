@@ -6,7 +6,7 @@ JedecChain;
 	P ActionCode(Ign)
 		Device PartName(SOCVHPS) MfrSpec(OpMask(0));
 	P ActionCode(Cfg)
-		Device PartName(5CSEMA5F31) Path("C:/Users/annet/Documents/School/2025-2 Fall/4_Computer Design Lab/Invisible Salamanders/project/output_files/") File("InvisibleSalamandersProject.sof") MfrSpec(OpMask(1));
+		Device PartName(5CSEMA5F31) Path("/home/darkkronicle/Documents/atlas/assets/school/2025-fall/ece3710/project-synced-frank/output_files/") File("InvisibleSalamandersProject.sof") MfrSpec(OpMask(1));
 
 ChainEnd;
 

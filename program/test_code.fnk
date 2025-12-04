@@ -371,7 +371,7 @@ store divider = [0];
 
 fn wait($5, $6) {
     timr $5;
-    timr $6;
+    set $6 = #move16r($5);
     while $5 == $6 {
         timr $6;
     };

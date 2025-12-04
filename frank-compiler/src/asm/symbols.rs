@@ -245,8 +245,8 @@ pub(super) fn evaluate_with_symbols<'src>(top: Top<'src>) -> Result<Vec<MachineC
             span: image.span,
             msg: err.to_string(),
         })?;
-
         if contents.len() != symbol.size {
+            println!("{}, {}", contents.len(), symbol.size);
             return Err(Error {
                 span: image.span,
                 msg: "Size mismatch for image".to_string(),

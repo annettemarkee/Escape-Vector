@@ -148,12 +148,13 @@ module driver_fsm (
                     alu_flags_mux_selector <= 1'b1;  // mux selects FLAGS instead of ALU result
                     adc_selector <= 0;
                     timer_selector <= 0;
-                end else if(instruction === OP_ADC[11:4]) begin
+                end else if(instruction[15:8] === OP_ADC[11:4]) begin
                     alu_flags_mux_selector <= 1'b0;
                     regbank_enable <= reg_array_to_r_type_wb_enable;
                     adc_selector <= 1;
                     timer_selector <= 0;
-                end else if(instruction === OP_TIMER[11:4]) begin
+                end else if(instruction[15:8] === OP_TIMER[11:4]) begin
+                    $display("why are you here");
                     alu_flags_mux_selector <= 1'b0;
                     regbank_enable <= reg_array_to_r_type_wb_enable;
                     adc_selector <= 0;
@@ -236,27 +237,26 @@ module driver_fsm (
                 //     offset_mux_sel <= 1'b0;
 
                     $display("digity dog");
+                    // not equal
                  if (instruction[15:8] === OP_JUMP_BZE[11:4]) begin
                     // check zero flag at bit 2
-                    flags_cmp_value <= (flags >> instruction[7:4]) & 4'b0001;
-                    if (flags_cmp_value === 1) begin
+                    if (flags[FLAG_ZERO_INDEX] == 0) begin
                         pc_enable <= 1'b1; // branch taken
                         pc_mux_sel <= 1'b1;
-                        end else begin
+                    end else begin
                         pc_mux_sel <= 1'b0;
                         pc_enable <= 1'b1; // branch not taken
                     end
                     regbank_enable <= 0;
                 end else if(instruction[15:8] === OP_JUMP_BZN[11:4]) begin
-                    flags_cmp_value <= (flags >> instruction[7:4]) & 4'b0001;
                     // check zero flag at bit 2
-                     if (flags_cmp_value === 0) begin
+                    if (flags[FLAG_ZERO_INDEX] == 1) begin
                         pc_enable <= 1'b1; // branch taken
                         pc_mux_sel <= 1'b1;
-                     end else begin
+                    end else begin
                         pc_mux_sel <= 1'b0;
                         pc_enable <= 1'b1; // branch not taken
-                     end
+                    end
                      regbank_enable <= 0;
                 end else if (instruction[15:8] === OP_BGT[11:4]) begin
                     // check if N = 1 and Z = 0

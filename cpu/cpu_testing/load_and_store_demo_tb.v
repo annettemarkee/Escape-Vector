@@ -33,82 +33,19 @@ module load_and_store_demo_tb();
 
     reg ADC_SDO;
 
-    // Locals: CPU and RAM I/O
-    // RAM In, CPU Out
-    wire [15:0] data_in_a, data_in_b;
-    wire [15:0] addr_a, addr_b;
-    wire write_enable_a;
-    wire write_enable_b;
-
-    // ADC
-    wire [15:0] adc_data;
-    // RAM Out, CPU In
-    wire [15:0] data_out_a, data_out_b;
-
-    // FSM Out
-    wire [15:0] register_debug_data;
-
-    //PC Out
-    wire [15:0] pc_debug_data;
-
-    //
-    wire dummy_for_request;
-
-    // Instantiate memory
-    dual_port_ram ram_internal (
-        .data_in_a(data_in_a),
-        .data_in_b(data_in_b),
-        .addr_a(addr_a),
-        .addr_b(addr_b),
-        .we_a(write_enable_a),
-        .we_b(write_enable_b),
-        .clk(CLOCK_50),
-        .data_out_a(data_out_a),
-        .data_out_b(data_out_b)
-    );
-
-
-    cpu_top cpu_internal (
-        .clock(CLOCK_50),
-        .reset(reset_inverted),
-        .memory_port_a_in(data_in_a),
-        .memory_port_a_out(data_out_a),
-        .memory_port_a_address(addr_a),
-        .memory_port_a_enable(write_enable_a),
-        .adc_data(adc_data),
-
-        // First 6 registers passed up for debugging
-        .register_debug_data(register_debug_data),
-        .current_pc(pc_debug_data)
-    );
-
-     adc_fsm_top adc_inst (
+    load_and_store_demo demo(
         .CLOCK_50(CLOCK_50),
-        .reset(reset_inverted),
-
-        .ADC_CONVST(ADC_CONVST),
-        .ADC_SCK(ADC_SCK),
-        .ADC_SDI(ADC_SDI),
-        .ADC_SDO(ADC_SDO),
-        .adc_data_out(adc_data),
+        .BTN_RESET(BTN_RESET),
+        .HEX0(HEX0),
+        .HEX1(HEX1),
+        .HEX2(HEX2),
+        .HEX3(HEX3),
+        .HEX4(HEX4),
+        .HEX5(HEX5)
     );
 
-     vga_top vga_inst (
-        .CLOCK(CLOCK_50),
-        .RESET(reset_inverted),
-        .data_out_b(data_out_b),
-        .addr_b(addr_b),
-        .vga_write(write_enable_b),
-        .HSYNC(HSYNC),
-        .VSYNC(VSYNC),
-        .VGA_CLK(VGA_CLK),
-        .VGA_BLANK_N(VGA_BLANK_N),
-        .VGA_SYNC_N(VGA_SYNC_N),
-        .RED(RED),
-        .GREEN(GREEN),
-        .BLUE(BLUE),
-        .vga_req(dummy_for_request)
-    );
+    // Inputs: AdvancRED, GREEN, BLUE;
+
 
     // peripherals_top peripherals_internal (
     //     .clock(CLOCK_50),

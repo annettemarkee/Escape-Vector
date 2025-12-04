@@ -6,7 +6,7 @@ module adc_top_test (
     output wire ADC_SCK,
     output wire ADC_SDI,
     input  wire ADC_SDO,
-    output reg adc_data_out
+    output reg [15:0] adc_data_out
 
 
     // debug

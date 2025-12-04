@@ -14,7 +14,7 @@ module timer_direct (
     end else begin
         divider <= divider + 1;
         // thousand times per second
-        if (divider >= 500000) begin
+        if (divider >= 50000) begin
             divider <= 0;
             timer_out <= timer_out + 1;
         end
