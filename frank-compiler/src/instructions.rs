@@ -51,6 +51,8 @@ const FLAG_NEGATIVE: u16 = 7;
 #[discriminant(u16)]
 #[derive(Debug, PartialEq)]
 pub enum SInstruction {
+    Timr = 0b111111100000u16,
+    Adc = 0b111111110000u16,
     Jmpa = 0b111100000000u16,
 
     // Special instructions in the CPU
@@ -178,6 +180,8 @@ impl TryFrom<&str> for SInstruction {
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
         match value {
+            "timr" => Ok(SInstruction::Timr),
+            "adc" => Ok(SInstruction::Adc),
             "jmpa" => Ok(SInstruction::Jmpa),
             "flgs" => Ok(SInstruction::Flgs),
             "be" | "bz" => Ok(SInstruction::Be),

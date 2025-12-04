@@ -148,7 +148,7 @@ module load_and_store_demo_tb();
         CLOCK_50 = 0;
         #1;
 
-        for (i = 0; i < 10000; i = i +1) begin
+        for (i = 0; i < 1000000; i = i +1) begin
             CLOCK_50 = 1; #1;
             CLOCK_50 = 0; #1;
             // $display("button advance: %d", CLOCK_50);

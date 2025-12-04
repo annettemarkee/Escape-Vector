@@ -52,6 +52,7 @@ parameter OP_BBE     = 12'b1110_0111_xxxx;
 
 // GET ADC INTO reg
 parameter OP_ADC   = 12'b1111_1111_xxxx;
+parameter OP_TIMER   = 12'b1111_1110_xxxx;
 
 // Jump Instructions
 //parameter OP_JUMP_RELATIVE = 12'b0111_xxxx_xxxx;

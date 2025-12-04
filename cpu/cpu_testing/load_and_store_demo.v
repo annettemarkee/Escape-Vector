@@ -64,6 +64,8 @@ module load_and_store_demo (
     //adc
     wire [15:0] adc_data;
 
+    wire [15:0] timer_data;
+
     // RAM Out, CPU In
     wire [15:0] data_out_a, data_out_b;
 
@@ -98,6 +100,7 @@ module load_and_store_demo (
         .memory_port_a_address(addr_a),
         .memory_port_a_enable(write_enable_a),
         .adc_data(adc_data),
+        .timer_data(timer_data),
 
         // First 6 registers passed up for debugging
         .register_debug_data(register_debug_data),
@@ -113,6 +116,12 @@ module load_and_store_demo (
         .ADC_SDI(ADC_SDI),
         .ADC_SDO(ADC_SDO),
         .adc_data_out(adc_data),
+    );
+
+    timer_direct timer_inst (
+        .clk(CLOCK_50),
+        .reset(reset_inverted),
+        .timer_out(timer_data),
     );
 
 vga_top vga_inst (
@@ -170,35 +179,29 @@ vga_top vga_inst (
 
     // This is just decoding the concatenated register 4lsb data of the first 6
     // registers. -- for debugging so we can readout on hardware
-    // bch_to_sev_seg seg_decoder_pc_upper (
-    //     .bch(pc_debug_data[7:4]),
-    //     .seven_seg(HEX5)
-    // );
-    // bch_to_sev_seg seg_decoder_pc_lower (
-    //     .bch(pc_debug_data[3:0]),
-    //     .seven_seg(HEX4)
-    // );
-    // TODO: Change these to be the 4 memory locations
-    // r0: 0xC8;
-    // r1: 0xC9;
-    // r2: 0xCA;
-    // r3: 0xCB;
-    // make sure to convert to verilog hex format! h'C8 etc
-    // bch_to_sev_seg seg_decoder_register_0 (
-    //     .bch(register_debug_data[3:0]),
-    //     .seven_seg(HEX3)
-    // );
-    // bch_to_sev_seg seg_decoder_register_1 (
-    //     .bch(register_debug_data[7:4]),
-    //     .seven_seg(HEX2)
-    // );
-    // bch_to_sev_seg seg_decoder_register_2 (
-    //     .bch(register_debug_data[11:8]),
-    //     .seven_seg(HEX1)
-    // );
-    // bch_to_sev_seg seg_decoder_register_3 (
-    //     .bch(register_debug_data[15:12]),
-    //     .seven_seg(HEX0)
-    // );
+    bch_to_sev_seg seg_decoder_pc_upper (
+        .bch(pc_debug_data[7:4]),
+        .seven_seg(HEX5)
+    );
+    bch_to_sev_seg seg_decoder_pc_lower (
+        .bch(pc_debug_data[3:0]),
+        .seven_seg(HEX4)
+    );
+    bch_to_sev_seg seg_decoder_register_0 (
+        .bch(register_debug_data[3:0]),
+        .seven_seg(HEX3)
+    );
+    bch_to_sev_seg seg_decoder_register_1 (
+        .bch(register_debug_data[7:4]),
+        .seven_seg(HEX2)
+    );
+    bch_to_sev_seg seg_decoder_register_2 (
+        .bch(register_debug_data[11:8]),
+        .seven_seg(HEX1)
+    );
+    bch_to_sev_seg seg_decoder_register_3 (
+        .bch(register_debug_data[15:12]),
+        .seven_seg(HEX0)
+    );
 
 endmodule

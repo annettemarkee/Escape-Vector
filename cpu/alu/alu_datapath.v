@@ -18,8 +18,12 @@ module alu_datapath (
 
     input [15:0] regbank_enable,  // selector bits for what register(s) to write to
     input flags_write_enable,  // controls if the alu's flags output is written to flags registe
+
     input [15:0]adc_data,
     input adc_selector,
+
+    input [15:0]timer_data,
+    input timer_selector,
 
     output [15:0] r_dest_data,
     output [15:0] r_source_data,
@@ -35,6 +39,9 @@ module alu_datapath (
     wire [15:0] alu_bus_a;  // Connects output of muxA to alu.A
     wire [15:0] alu_bus_b;  // Connects output of muxB to alu.B
     wire [15:0] write_bus;  // Connects alu.C (output) to regbank0.alubus
+
+    wire [15:0] inter_write_bus;  // Connects alu.C (output) to regbank0.alubus
+
     wire [15:0] alu_memory_mux_ouput; // alu memory mux output
     wire [15:0] flags_alu_mux_output;
     wire [15:0] alu_output;  // Output from the ALU
@@ -99,6 +106,13 @@ module alu_datapath (
         .sel(adc_selector),
         .in0(flags_alu_mux_output),
         .in1(adc_data),
+        .out(inter_write_bus)
+    );
+
+    mux2_16 timer_into_reg_mux(
+        .sel(timer_selector),
+        .in0(inter_write_bus),
+        .in1(timer_data),
         .out(write_bus)
     );
 

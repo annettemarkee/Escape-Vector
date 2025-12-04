@@ -102,9 +102,9 @@ pub(super) fn lexer<'src>()
         "addi" | "addui" | "addci" | "addcui" | "subi" | "cmpi" | "lshi" | "ashi" => {
             Token::Instr(InstrType::I, ident)
         }
-        "be" | "bne" | "blow" | "bnlow" | "bflow" | "bnflow" | "bcar" | "bncar" | "bneg"
-        | "bnneg" | "bz" | "bnz" | "jmpa" | "flgs" | "bgt" | "bgte" | "blt" | "blte" | "ba"
-        | "bae" | "bb" | "bbe" => Token::Instr(InstrType::S, ident),
+        "adc" | "timr" | "be" | "bne" | "blow" | "bnlow" | "bflow" | "bnflow" | "bcar"
+        | "bncar" | "bneg" | "bnneg" | "bz" | "bnz" | "jmpa" | "flgs" | "bgt" | "bgte" | "blt"
+        | "blte" | "ba" | "bae" | "bb" | "bbe" => Token::Instr(InstrType::S, ident),
         "nop" | "halt" => Token::Instr(InstrType::N, ident),
         "if" => Token::If,
         "else" => Token::Else,

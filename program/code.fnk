@@ -338,10 +338,23 @@ fn xoro_add_entropy($0) {
     #__xoro_add_entropy($seed_high, $seed_low, $0);
 }
 
+
+fn busy_wait() {
+    set $1 = #move16_safe(CLOCK_ADDR);
+    load $0 $1;
+    while $0 != 1 {
+        load $0 $1;
+        // busy
+    };
+    #clear($0);
+    // clear it
+    stor $0 $1;
+}
+
 // --------------------
 // PROGRAM CODE
 
-fn busy_wait() {
+fn wait() {
     set $2 = #move16_safe(timer);
     load $3 $2;
 
@@ -365,16 +378,7 @@ fn busy_wait() {
     // put back in the timer
     stor $3 $2;
 
-    set $1 = #move16(CLOCK_ADDR);
-    // load $0 $1;
-    #clear($8);
-    while $8 == 0 {
-        // load $0 $1;
-        // busy
-    };
-    #clear($0);
-    // clear it
-    stor $0 $1;
+    @busy_wait();
 }
 
 // First code to be called when the program starts.
@@ -400,13 +404,13 @@ inline set_hex(index, $val) {
     stor $val $tmp;
 }
 
-store cringe_divider = [0];
+store divider = [0];
 
 fn poll() {
     #pushr($10);
     #pushr($11);
     
-    set $11 = #move16_safe(cringe_divider);
+    set $11 = #move16_safe(divider);
     load $10 $11;
 
     addui $10 1;
@@ -431,7 +435,7 @@ fn poll() {
 // Inline so we don't waste stack space
 inline game_loop() {
     @poll();
-    @busy_wait();
+    @wait();
 }
 
 // Entry point into the code
