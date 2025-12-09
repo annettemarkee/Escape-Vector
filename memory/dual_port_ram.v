@@ -23,22 +23,8 @@ module dual_port_ram #(
 
     initial begin
         // Load program into memory
-        // $readmemb("reg_to_reg_asm.bin", ram);
-        // $readmemb("./branch_and_jump.bin", ram);
-
-
-$readmemb("out.bin", ram);
-$readmemb("sprite_data.bin", ram, 16'hA200);
-
-
-
-
-        /*
-        // Store initial data into memory
-        ram['hC8] = 'h0;
-        ram['hC9] = 'h2;
-        ram['hCA] = 'h4;
-        ram['hCB] = 'hA;*/
+        $readmemb("final_program.bin", ram);
+        $readmemb("sprite_data.bin", ram, 16'hA200);
     end
 
 

@@ -96,7 +96,7 @@ inline push(imm) {
 inline pushr($in) {
     // TODO: is subi the correct choice?
     subi $sp 1;
-    stor $tmp $sp;
+    stor $in $sp;
 }
 
 inline push_safe(imm) {
@@ -307,7 +307,6 @@ inline __xoro_next($seed_high, $seed_low, $reserved) -> $out {
     #rotl($seed_high, 10);
 }
 
-// TODO: mark $0 as an output
 fn xoro_next($0) {
     let seed_low = 1;
     let seed_high = 2;
@@ -407,6 +406,7 @@ inline set_pixel($x, $y, id) {
     set $tmp = #move16(3);
     and $x $tmp; // this is now the offset
     lshi $x 2;
+    xor $x $tmp;
 
     set $tmp = #move16(0xF);
     lsh $tmp $x;
@@ -428,7 +428,7 @@ inline game_loop() {
     set $6 = #pop();
     set $5 = #pop();
     addui $10 1;
-    if $10 |>= 50000 {
+    if $10 |>= 5000 {
         let x1 = 0;
         let y1 = 1;
         let x2 = 2;
@@ -516,11 +516,19 @@ inline update_player_pos(){
    };
 
 
+    if $y2 |> middle{
+        subi $8 0x1;
+        if $8 < 0 {
+            set $8 = #move16(32);
+        };
+    };
 
+    if $y2 |<= middle{
         addi $8 0x1;
         if $8 >= 48 {
             set $8 = #move16(32);
         };
+    };
 }
 
 
