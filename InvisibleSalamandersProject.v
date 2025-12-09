@@ -7,7 +7,7 @@ module InvisibleSalamandersProject (
     output wire ADC_CONVST,
     output wire ADC_SCK,
     output wire ADC_SDI,
-    input  wire ADC_SDO,
+    input wire ADC_SDO,
     output wire [6:0] HEX0,
     output wire [6:0] HEX1,
     output wire [6:0] HEX2,
@@ -42,7 +42,7 @@ module InvisibleSalamandersProject (
     wire [15:0] memory_port_a_out;
     wire [15:0] memory_port_a_address;
     wire        memory_port_a_enable;
-    wire [15:0] memory_port_b_in;   // TODO: Have peripherals and use this
+    wire [15:0] memory_port_b_in;  // TODO: Have peripherals and use this
     wire [15:0] memory_port_b_out;
     wire [15:0] memory_port_b_address;
     wire        memory_port_b_enable;
@@ -62,7 +62,7 @@ module InvisibleSalamandersProject (
         .ADC_SDI(ADC_SDI),
         .ADC_SDO(ADC_SDO),
 
-        
+
 
         // Shared RAM port B signals
         .ram_addr_b(memory_port_b_address),

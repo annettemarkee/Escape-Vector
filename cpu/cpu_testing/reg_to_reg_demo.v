@@ -23,7 +23,7 @@ module reg_to_reg_demo (
     wire advance_inverted;
     wire reset_inverted;
     assign advance_inverted = ~BTN_ADVANCE;
-    assign reset_inverted = ~BTN_RESET;
+    assign reset_inverted   = ~BTN_RESET;
 
     // Outputs: 7-seg display signals for each digit
     output wire [6:0] HEX0;
@@ -79,8 +79,8 @@ module reg_to_reg_demo (
     );
 
     // TODO: Read file and place in ram
-        // reg [7:0] my_memory [0:255];
-        // $readmemh("reg_to_reg_asm.bin", my_memory);
+    // reg [7:0] my_memory [0:255];
+    // $readmemh("reg_to_reg_asm.bin", my_memory);
 
 
     // This is just decoding the concatenated register 4lsb data of the first 6

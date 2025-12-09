@@ -6,18 +6,18 @@
 
 `timescale 1 ps / 1 ps
 module clock_vga (
-		input  wire  refclk,   //  refclk.clk
-		input  wire  rst,      //   reset.reset
-		output wire  outclk_0, // outclk0.clk
-		output wire  locked    //  locked.export
-	);
+    input  wire refclk,    //  refclk.clk
+    input  wire rst,       //   reset.reset
+    output wire outclk_0,  // outclk0.clk
+    output wire locked     //  locked.export
+);
 
-	clock_vga_0002 clock_vga_inst (
-		.refclk   (refclk),   //  refclk.clk
-		.rst      (rst),      //   reset.reset
-		.outclk_0 (outclk_0), // outclk0.clk
-		.locked   (locked)    //  locked.export
-	);
+    clock_vga_0002 clock_vga_inst (
+        .refclk  (refclk),    //  refclk.clk
+        .rst     (rst),       //   reset.reset
+        .outclk_0(outclk_0),  // outclk0.clk
+        .locked  (locked)     //  locked.export
+    );
 
 endmodule
 // Retrieval info: <?xml version="1.0"?>

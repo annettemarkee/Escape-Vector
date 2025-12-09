@@ -23,39 +23,39 @@ module memory_fsm (
     block_index
 );
     // Declarations: Parameters, Inputs, Outputs, Locals
-        // Parameters: State IDs
-            // First 4 operate on lower side of a block,
-            // Last 4 operate on upper side of a block
-            parameter S0_LOWER_WRITE     = 4'b0000;
-            parameter S1_LOWER_READ      = 4'b0001;
-            parameter S2_LOWER_MODIFY    = 4'b0010;
-            parameter S3_LOWER_READ      = 4'b0011;
-            parameter S4_UPPER_WRITE     = 4'b0100;
-            parameter S5_UPPER_READ      = 4'b0101;
-            parameter S6_UPPER_MODIFY    = 4'b0110;
-            parameter S7_UPPER_READ      = 4'b0111;
+    // Parameters: State IDs
+    // First 4 operate on lower side of a block,
+    // Last 4 operate on upper side of a block
+    parameter S0_LOWER_WRITE = 4'b0000;
+    parameter S1_LOWER_READ = 4'b0001;
+    parameter S2_LOWER_MODIFY = 4'b0010;
+    parameter S3_LOWER_READ = 4'b0011;
+    parameter S4_UPPER_WRITE = 4'b0100;
+    parameter S5_UPPER_READ = 4'b0101;
+    parameter S6_UPPER_MODIFY = 4'b0110;
+    parameter S7_UPPER_READ = 4'b0111;
 
-        // Inputs: Buttons, RAM Data Outputs input wire clock;
-            input wire clock;
-            input wire reset;
-            input wire increment_block_index;
-            input wire [15:0]data_out_a;
-            input wire [15:0]data_out_b;
+    // Inputs: Buttons, RAM Data Outputs input wire clock;
+    input wire clock;
+    input wire reset;
+    input wire increment_block_index;
+    input wire [15:0] data_out_a;
+    input wire [15:0] data_out_b;
 
-        // Outputs: RAM Inputs, 7Seg Displays, Current State and Block
-            // RAM Inputs
-            output reg [15:0] data_in_a, data_in_b;
-            output reg [15:0] addr_a, addr_b;
-            output reg write_enable_a, write_enable_b;
-            // 7Seg Displays
-            output wire [15:0] display_a, display_b;
-            // Current State and Block
-            output reg [3:0] state;
-            output reg [6:0] block_index;
+    // Outputs: RAM Inputs, 7Seg Displays, Current State and Block
+    // RAM Inputs
+    output reg [15:0] data_in_a, data_in_b;
+    output reg [15:0] addr_a, addr_b;
+    output reg write_enable_a, write_enable_b;
+    // 7Seg Displays
+    output wire [15:0] display_a, display_b;
+    // Current State and Block
+    output reg [3:0] state;
+    output reg [6:0] block_index;
 
-        // Calculate index
-        wire [15:0] block_start;
-        assign block_start = {block_index, 9'b000000000};
+    // Calculate index
+    wire [15:0] block_start;
+    assign block_start = {block_index, 9'b000000000};
 
     // State Cycling
     always @(posedge clock or posedge reset) begin
@@ -88,7 +88,7 @@ module memory_fsm (
     assign display_b = data_out_b;
 
     // State Logic
-        /* Always update all outputs to prevent latches:
+    /* Always update all outputs to prevent latches:
             // RAM Inputs
             output reg [15:0] data_in_a, data_in_b;
             output reg [15:0] addr_a, addr_b;

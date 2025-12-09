@@ -48,7 +48,7 @@ module load_and_store_demo (
     output wire ADC_CONVST;
     output wire ADC_SCK;
     output wire ADC_SDI;
-    input  wire ADC_SDO;
+    input wire ADC_SDO;
 
     // VGA Out
     output wire HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N;
@@ -124,7 +124,7 @@ module load_and_store_demo (
         .timer_out(timer_data)
     );
 
-vga_top vga_inst (
+    vga_top vga_inst (
         .CLOCK(CLOCK_50),
         .RESET(reset_inverted),
         .data_out_b(data_out_b),

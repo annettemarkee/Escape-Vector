@@ -12,8 +12,8 @@ module cpu_top (
     input  [15:0] adc_data,
     input  [15:0] timer_data,
 
-    output [15:0] register_debug_data, // lsbs of 4 registers for debugging
-    output [15:0] current_pc // for debugging (erm actually we need this for memory addressing now)
+    output [15:0] register_debug_data,  // lsbs of 4 registers for debugging
+    output [15:0] current_pc  // for debugging (erm actually we need this for memory addressing now)
 
 );
 
@@ -40,17 +40,17 @@ module cpu_top (
     wire [15:0] regbank_enable;
     wire [15:0] r_dest_data;
     wire [15:0] r_source_data;
-    wire[15:0] instruction_register_output;
+    wire [15:0] instruction_register_output;
 
     wire [15:0] current_flags;
 
 
-    assign memory_port_a_in = r_source_data; // write data to memory from cpu
+    assign memory_port_a_in = r_source_data;  // write data to memory from cpu
 
     driver_fsm driver_instance (
         .clock(clock),
         .reset(reset),
-        .instruction(memory_port_a_out), // not from instruction reg, very important
+        .instruction(memory_port_a_out),  // not from instruction reg, very important
 
         .IR_value(instruction_register_output),
 
@@ -70,7 +70,7 @@ module cpu_top (
     );
 
     // Instruction Register ======================================================================
-    register instruction_register(
+    register instruction_register (
         .D_in(memory_port_a_out),
         .wEnable(ir_capture_enable),
         .reset(reset),
@@ -85,7 +85,7 @@ module cpu_top (
         .reset(reset),
         .increment_enable(pc_increment_enable),
         .pc_mux_sel(pc_mux_sel),
-        .next_pc_offset(r_source_data), // for jumps/branches
+        .next_pc_offset(r_source_data),  // for jumps/branches
         .current_pc(current_pc)
     );
 
@@ -108,7 +108,7 @@ module cpu_top (
         .timer_selector(timer_selector),
         .timer_data(timer_data),
 
-        .r_dest_data(r_dest_data),
+        .r_dest_data  (r_dest_data),
         .r_source_data(r_source_data),
 
         .flags_out(current_flags),
@@ -119,10 +119,10 @@ module cpu_top (
     // MEMORY INTERFACE ========================================================
 
     // mux for store instructions to write to memory vs cpu writes
-    mux2_16 store_mux(
-        .sel(store_selector), // TODO: wire from cpu fsm
-        .in0(current_pc), // from cpu
-        .in1(r_dest_data), // from reg for store instructions
+    mux2_16 store_mux (
+        .sel(store_selector),  // TODO: wire from cpu fsm
+        .in0(current_pc),  // from cpu
+        .in1(r_dest_data),  // from reg for store instructions
         .out(memory_port_a_address)
     );
 

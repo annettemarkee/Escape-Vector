@@ -5,24 +5,24 @@
 
 module alu_datapath (
     input clk,
-    input reset,  // passed through to stateful components
+    input reset, // passed through to stateful components
 
     // ALU_MUX signals
     input alu_mux_selector,
     input alu_flags_mux_selector,
     input [15:0] data_from_memory,
 
-    input [3:0] mux_a_selector,
-    input [3:0] mux_b_selector,
+    input [ 3:0] mux_a_selector,
+    input [ 3:0] mux_b_selector,
     input [11:0] twelve_bit_opcode,
 
     input [15:0] regbank_enable,  // selector bits for what register(s) to write to
     input flags_write_enable,  // controls if the alu's flags output is written to flags registe
 
-    input [15:0]adc_data,
+    input [15:0] adc_data,
     input adc_selector,
 
-    input [15:0]timer_data,
+    input [15:0] timer_data,
     input timer_selector,
 
     output [15:0] r_dest_data,
@@ -42,7 +42,7 @@ module alu_datapath (
 
     wire [15:0] inter_write_bus;  // Connects alu.C (output) to regbank0.alubus
 
-    wire [15:0] alu_memory_mux_ouput; // alu memory mux output
+    wire [15:0] alu_memory_mux_ouput;  // alu memory mux output
     wire [15:0] flags_alu_mux_output;
     wire [15:0] alu_output;  // Output from the ALU
     wire [15:0] new_flags;  // alu's flags output
@@ -66,23 +66,65 @@ module alu_datapath (
         .reset(reset),
         .ALUBus(write_bus),  // input for reg writes
         .regEnable(regbank_enable),  // which registers to write to (16b input)
-        .r0(r0),  .r1(r1),  .r2(r2),   .r3(r3),   .r4(r4),   .r5(r5),   .r6(r6),   .r7(r7),
-        .r8(r8),  .r9(r9),  .r10(r10), .r11(r11), .r12(r12), .r13(r13), .r14(r14), .r15(r15)
+        .r0(r0),
+        .r1(r1),
+        .r2(r2),
+        .r3(r3),
+        .r4(r4),
+        .r5(r5),
+        .r6(r6),
+        .r7(r7),
+        .r8(r8),
+        .r9(r9),
+        .r10(r10),
+        .r11(r11),
+        .r12(r12),
+        .r13(r13),
+        .r14(r14),
+        .r15(r15)
     );
 
     // Selects register from regbank0, for ALU.A
     mux16_16 muxA (
-        .sel(mux_a_selector),   // 4 lsb from instruction
-        .in0(r0), .in1(r1), .in2(r2),   .in3(r3),   .in4(r4),   .in5(r5),   .in6(r6),   .in7(r7),
-        .in8(r8), .in9(r9), .in10(r10), .in11(r11), .in12(r12), .in13(r13), .in14(r14), .in15(r15),
-        .out(alu_bus_a)
+        .sel (mux_a_selector),  // 4 lsb from instruction
+        .in0 (r0),
+        .in1 (r1),
+        .in2 (r2),
+        .in3 (r3),
+        .in4 (r4),
+        .in5 (r5),
+        .in6 (r6),
+        .in7 (r7),
+        .in8 (r8),
+        .in9 (r9),
+        .in10(r10),
+        .in11(r11),
+        .in12(r12),
+        .in13(r13),
+        .in14(r14),
+        .in15(r15),
+        .out (alu_bus_a)
     );
 
     // Selects register from regbank0, for ALU.B
     mux16_16 muxB (
-        .sel (mux_b_selector),   // 4b from instruction per our machine code format
-        .in0(r0), .in1(r1), .in2(r2),   .in3(r3),   .in4(r4),   .in5(r5),   .in6(r6),   .in7(r7),
-        .in8(r8), .in9(r9), .in10(r10), .in11(r11), .in12(r12), .in13(r13), .in14(r14), .in15(r15),
+        .sel (mux_b_selector),  // 4b from instruction per our machine code format
+        .in0 (r0),
+        .in1 (r1),
+        .in2 (r2),
+        .in3 (r3),
+        .in4 (r4),
+        .in5 (r5),
+        .in6 (r6),
+        .in7 (r7),
+        .in8 (r8),
+        .in9 (r9),
+        .in10(r10),
+        .in11(r11),
+        .in12(r12),
+        .in13(r13),
+        .in14(r14),
+        .in15(r15),
         .out (alu_bus_b)
     );
 
@@ -95,21 +137,21 @@ module alu_datapath (
     );
 
     // selects betwen alu_memory mux or the flags register for writing to regbank
-        mux2_16 alu_flags_mux (
+    mux2_16 alu_flags_mux (
         .sel(alu_flags_mux_selector),
         .in0(alu_memory_mux_ouput),
         .in1(current_flags),
         .out(flags_alu_mux_output)
     );
 
-    mux2_16 adc_into_reg_mux(
+    mux2_16 adc_into_reg_mux (
         .sel(adc_selector),
         .in0(flags_alu_mux_output),
         .in1(adc_data),
         .out(inter_write_bus)
     );
 
-    mux2_16 timer_into_reg_mux(
+    mux2_16 timer_into_reg_mux (
         .sel(timer_selector),
         .in0(inter_write_bus),
         .in1(timer_data),

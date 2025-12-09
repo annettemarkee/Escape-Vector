@@ -3,7 +3,8 @@
 */
 module vga_top (
     // Input: FPGA
-    input         CLOCK, RESET,
+    input         CLOCK,
+    RESET,
     // Internal Input: ADC
     input         vga_grant,
     // Internal Input: Memory
@@ -11,21 +12,27 @@ module vga_top (
     // Internal Output: Memory
     output [15:0] addr_b,
     // Internal Output: ADC
-    output        vga_req, // 1 if VGA is reading or writing memory
-    output        vga_req_done, // 1 after vga_req done, 0 during vga_req
-    output vga_write,
+    output        vga_req,       // 1 if VGA is reading or writing memory
+    output        vga_req_done,  // 1 after vga_req done, 0 during vga_req
+    output        vga_write,
     // External Output: VGA Display
-    output        HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N,
-    output  [7:0] RED, GREEN, BLUE
+    output        HSYNC,
+    VSYNC,
+    VGA_CLK,
+    VGA_BLANK_N,
+    VGA_SYNC_N,
+    output [ 7:0] RED,
+    GREEN,
+    BLUE
 );
     wire clock_px, clock_locked;
     // -- -- Local Variables
-    wire         reset_locked = RESET | ~clock_locked;    // Buttons are passive HI so invert
-    wire   [3:0] colorCode;         // indicator for which of 16 colors is used
-    wire         isDrawing;         // Draw status, active outside of blanking
-    wire  [10:0] hCount, vCount;    // Pixel locations, blanking included
-    wire   [3:0] rCount;            // Pixel count in 10px render pixel, 0-9
-    wire   [1:0] pCount;            // Pixel count in word, 0-3
+    wire       reset_locked = RESET | ~clock_locked;  // Buttons are passive HI so invert
+    wire [3:0] colorCode;  // indicator for which of 16 colors is used
+    wire       isDrawing;  // Draw status, active outside of blanking
+    wire [10:0] hCount, vCount;  // Pixel locations, blanking included
+    wire [3:0] rCount;  // Pixel count in 10px render pixel, 0-9
+    wire [1:0] pCount;  // Pixel count in word, 0-3
 
     // -- -- Clock Adapter
     // Converts from 50 MHz (FPGA) to 25.175 MHz (VGA 640x480@60)
@@ -39,7 +46,7 @@ module vga_top (
     // Output assignments
     assign VGA_CLK = clock_px;
     assign VGA_BLANK_N = isDrawing;
-    assign VGA_SYNC_N = 1'b0; // composite sync off
+    assign VGA_SYNC_N = 1'b0;  // composite sync off
     assign vga_req = 1'b1;
     assign vga_write = 1'b0;
 

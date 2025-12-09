@@ -1,14 +1,14 @@
 module hex_display (
-    input  wire        clk,
-    input  wire        reset,
+    input wire clk,
+    input wire reset,
 
 
     // Arbiter interface
     output reg         hex_display_req,
     input  wire        hex_display_grant,
-    output wire [15:0]  hex_display_addr,
+    output wire [15:0] hex_display_addr,
     input  wire [15:0] ram_data_out_b,
-    output wire         hex_display_we,
+    output wire        hex_display_we,
     output reg         hex_done,
 
     // 7-seg output pins
@@ -20,19 +20,19 @@ module hex_display (
     output wire [6:0] HEX5
 );
 
-    assign hex_display_we = 1'b0; // READ ONLY, NEVER WRITE
+    assign hex_display_we = 1'b0;  // READ ONLY, NEVER WRITE
 
     // Store the returned values for display
     reg [15:0] value_0;
     reg [15:0] value_1;
     reg [15:0] value_2;
-    reg [1:0] read_index;
+    reg [ 1:0] read_index;
 
     // State machine
-    localparam IDLE    = 2'b00;
+    localparam IDLE = 2'b00;
     localparam REQUEST = 2'b01;
-    localparam READ    = 2'b10;
-    localparam DONE    = 2'b11;
+    localparam READ = 2'b10;
+    localparam DONE = 2'b11;
 
     // Registers for current and next state
     reg [1:0] state;
@@ -45,29 +45,29 @@ module hex_display (
 
     // Move between states
     always @(state) begin
-            case (state)
-                IDLE: begin
-                    hex_display_req <= 0;
-                    hex_done <= 0;
-                end
+        case (state)
+            IDLE: begin
+                hex_display_req <= 0;
+                hex_done <= 0;
+            end
 
-                REQUEST: begin
-                    hex_display_req <= 1;
-                    hex_done <= 0;
-                end
-                READ: begin
-                    hex_display_req <= 1;
-                    hex_done <= 0;
-                end
+            REQUEST: begin
+                hex_display_req <= 1;
+                hex_done <= 0;
+            end
+            READ: begin
+                hex_display_req <= 1;
+                hex_done <= 0;
+            end
 
-                DONE: begin
-                    hex_display_req <= 0;
-                    hex_done <= 1;
-                end
+            DONE: begin
+                hex_display_req <= 0;
+                hex_done <= 1;
+            end
 
-                default: begin
-                end
-            endcase
+            default: begin
+            end
+        endcase
     end
 
     always @(posedge clk or posedge reset) begin
@@ -77,7 +77,7 @@ module hex_display (
             value_1 <= 0;
             value_2 <= 0;
             state <= IDLE;
-        end else begin 
+        end else begin
 
             case (state)
                 IDLE: begin
@@ -102,7 +102,7 @@ module hex_display (
                     end else begin
                         read_index <= read_index + 1;
                     end
-                    state <= DONE; // if last read, go to DONE
+                    state <= DONE;  // if last read, go to DONE
                 end
 
                 DONE: begin
@@ -119,7 +119,7 @@ module hex_display (
 
 
 
-        // 7 Segment Converters
+    // 7 Segment Converters
     bch_to_sev_seg seg_decoder_0 (
         .bch(value_0[3:0]),
         .seven_seg(HEX0)
@@ -140,7 +140,7 @@ module hex_display (
         .seven_seg(HEX3)
     );
 
-        bch_to_sev_seg seg_decoder_4 (
+    bch_to_sev_seg seg_decoder_4 (
         .bch(value_2[3:0]),
         .seven_seg(HEX4)
     );

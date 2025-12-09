@@ -1,6 +1,6 @@
 module peripherals_top (
-    input  wire        clock,
-    input  wire        reset,
+    input wire clock,
+    input wire reset,
 
     // ADC
     // input  wire [15:0] adc_addr,
@@ -11,7 +11,7 @@ module peripherals_top (
     output wire ADC_SDI,
     input  wire ADC_SDO,
 
-      // 7-seg output pins
+    // 7-seg output pins
     output wire [6:0] HEX0,
     output wire [6:0] HEX1,
     output wire [6:0] HEX2,
@@ -19,8 +19,14 @@ module peripherals_top (
     output wire [6:0] HEX4,
     output wire [6:0] HEX5,
 
-    output wire HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N,
-    output wire [7:0] RED, GREEN, BLUE,
+    output wire HSYNC,
+    VSYNC,
+    VGA_CLK,
+    VGA_BLANK_N,
+    VGA_SYNC_N,
+    output wire [7:0] RED,
+    GREEN,
+    BLUE,
 
 
 
@@ -41,7 +47,7 @@ module peripherals_top (
     // Shared RAM port B signals
     output reg  [15:0] ram_addr_b,
     output reg  [15:0] ram_data_in_b,
-    input wire  [15:0] ram_data_out_b,
+    input  wire [15:0] ram_data_out_b,
     output reg         ram_we_b
 );
 
@@ -64,12 +70,12 @@ module peripherals_top (
     localparam ID_HEX = 1;
     localparam ID_VGA = 2;
     localparam ID_TIMER = 3;
-    
-    reg [1:0] current_id;   // the next requester to *try* granting
 
-    reg [1:0] last_granted;  // holds the last granted
+    reg  [ 1:0] current_id;  // the next requester to *try* granting
 
-    reg [1:0] recency [2:0];
+    reg  [ 1:0] last_granted;  // holds the last granted
+
+    reg  [ 1:0] recency                                              [2:0];
 
     // Hex display
     wire        hex_display_req;
@@ -79,27 +85,27 @@ module peripherals_top (
     wire        hex_done;
 
     // time track
-    wire    time_track_req;
+    wire        time_track_req;
     wire [15:0] time_track_addr;
-    wire    time_track_we;
-    wire    time_track_done;
-    reg    time_track_grant;
-    wire   [15:0] time_data_out;
+    wire        time_track_we;
+    wire        time_track_done;
+    reg         time_track_grant;
+    wire [15:0] time_data_out;
 
-    reg hex_display_grant;
-    reg adc_display_grant;
+    reg         hex_display_grant;
+    reg         adc_display_grant;
 
 
     // VGA has higher priority
     always @(posedge clock or posedge reset) begin
         if (reset) begin
-        // current_id <= ID_ADC;
-        // ram_we_b   <= 0;
+            // current_id <= ID_ADC;
+            // ram_we_b   <= 0;
 
-        adc_display_grant <= 0;
-        hex_display_grant <= 0;
-        vga_grant         <= 0;
-        time_track_grant  <= 0;
+            adc_display_grant <= 0;
+            hex_display_grant <= 0;
+            vga_grant         <= 0;
+            time_track_grant  <= 0;
 
             // recency[0] <= 0;
             // recency[1] <= 0;
@@ -107,65 +113,61 @@ module peripherals_top (
 
         end else begin
             // Clear all grants until we decide who gets bus
-        adc_display_grant <= 0;
-        hex_display_grant <= 0;
-        vga_grant         <= 0;
-        time_track_grant  <= 0;
-        ram_we_b          <= 0;
+            adc_display_grant <= 0;
+            hex_display_grant <= 0;
+            vga_grant         <= 0;
+            time_track_grant  <= 0;
+            ram_we_b          <= 0;
 
-        // If the previously granted device finished, rotate pointer
-        if (adc_done)        current_id <= ID_HEX;
-        else if (hex_done)   current_id <= ID_VGA;
-        else if (vga_done)   current_id <= ID_TIMER;
-        else if (time_track_done) current_id <= ID_ADC;
+            // If the previously granted device finished, rotate pointer
+            if (adc_done) current_id <= ID_HEX;
+            else if (hex_done) current_id <= ID_VGA;
+            else if (vga_done) current_id <= ID_TIMER;
+            else if (time_track_done) current_id <= ID_ADC;
 
-        // ROUND ROBIN SELECTION
-        case (current_id)
+            // ROUND ROBIN SELECTION
+            case (current_id)
 
-            ID_ADC: begin
-                if (adc_req) begin
-                    ram_addr_b    <= adc_addr;
-                    ram_data_in_b <= adc_data;
-                    ram_we_b      <= adc_we;
+                ID_ADC: begin
+                    if (adc_req) begin
+                        ram_addr_b        <= adc_addr;
+                        ram_data_in_b     <= adc_data;
+                        ram_we_b          <= adc_we;
 
-                    adc_display_grant <= 1;
-                end else
-                    current_id <= ID_HEX;    // skip
-            end
+                        adc_display_grant <= 1;
+                    end else current_id <= ID_HEX;  // skip
+                end
 
-            ID_HEX: begin
-                if (hex_display_req) begin
-                    ram_addr_b    <= hex_display_addr;
-                    ram_data_in_b <= 0;
-                    ram_we_b      <= hex_display_we;
+                ID_HEX: begin
+                    if (hex_display_req) begin
+                        ram_addr_b        <= hex_display_addr;
+                        ram_data_in_b     <= 0;
+                        ram_we_b          <= hex_display_we;
 
-                    hex_display_grant <= 1;
-                end else
-                    current_id <= ID_VGA;
-            end
+                        hex_display_grant <= 1;
+                    end else current_id <= ID_VGA;
+                end
 
-            ID_VGA: begin
-                if (vga_req) begin
-                    ram_addr_b    <= vga_addr;
-                    ram_we_b      <= vga_we;
-                    vga_grant     <= 1;
-                end else
-                    current_id <= ID_TIMER;
-            end
+                ID_VGA: begin
+                    if (vga_req) begin
+                        ram_addr_b <= vga_addr;
+                        ram_we_b   <= vga_we;
+                        vga_grant  <= 1;
+                    end else current_id <= ID_TIMER;
+                end
 
-            ID_TIMER: begin
-                if (time_track_req) begin
-                    ram_addr_b    <= time_track_addr;
-                    ram_data_in_b <= time_data_out;
-                    ram_we_b      <= time_track_we;
+                ID_TIMER: begin
+                    if (time_track_req) begin
+                        ram_addr_b       <= time_track_addr;
+                        ram_data_in_b    <= time_data_out;
+                        ram_we_b         <= time_track_we;
 
-                    time_track_grant <= 1;
-                end else
-                    current_id <= ID_ADC;
-            end
+                        time_track_grant <= 1;
+                    end else current_id <= ID_ADC;
+                end
 
-        endcase
-    end
+            endcase
+        end
     end
 
     // ADC INSTANCE
@@ -187,7 +189,7 @@ module peripherals_top (
     );
 
     hex_display hex_display_inst (
-        .clk(clock),
+        .clk  (clock),
         .reset(reset),
 
         .hex_display_req(hex_display_req),
@@ -228,7 +230,7 @@ module peripherals_top (
     );
 
     // TIMER INSTANCE
-    time_tracker time_inst(
+    time_tracker time_inst (
         .clk(clock),
         .reset(reset),
         .time_track_req(time_track_req),

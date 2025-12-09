@@ -1,6 +1,6 @@
 module peripherals_top (
-    input  wire        clock,
-    input  wire        reset,
+    input wire clock,
+    input wire reset,
 
     // ADC
     // input  wire [15:0] adc_addr,
@@ -11,7 +11,7 @@ module peripherals_top (
     output wire ADC_SDI,
     input  wire ADC_SDO,
 
-      // 7-seg output pins
+    // 7-seg output pins
     output wire [6:0] HEX0,
     output wire [6:0] HEX1,
     output wire [6:0] HEX2,
@@ -19,8 +19,14 @@ module peripherals_top (
     output wire [6:0] HEX4,
     output wire [6:0] HEX5,
 
-    output wire HSYNC, VSYNC, VGA_CLK, VGA_BLANK_N, VGA_SYNC_N,
-    output wire [7:0] RED, GREEN, BLUE,
+    output wire HSYNC,
+    VSYNC,
+    VGA_CLK,
+    VGA_BLANK_N,
+    VGA_SYNC_N,
+    output wire [7:0] RED,
+    GREEN,
+    BLUE,
 
 
 
@@ -41,7 +47,7 @@ module peripherals_top (
     // Shared RAM port B signals
     output reg  [15:0] ram_addr_b,
     output reg  [15:0] ram_data_in_b,
-    input wire  [15:0] ram_data_out_b,
+    input  wire [15:0] ram_data_out_b,
     output reg         ram_we_b
 );
 
@@ -65,9 +71,9 @@ module peripherals_top (
     localparam ID_VGA = 2;
     localparam ID_TIMER = 3;
 
-    reg [1:0] last_granted;  // holds the last granted
+    reg  [ 1:0] last_granted;  // holds the last granted
 
-    reg [1:0] recency [2:0];
+    reg  [ 1:0] recency                                  [2:0];
 
     // Hex display
     wire        hex_display_req;
@@ -77,24 +83,24 @@ module peripherals_top (
     wire        hex_done;
 
     // time track
-    wire    time_track_req;
+    wire        time_track_req;
     wire [15:0] time_track_addr;
-    wire    time_track_we;
-    wire    time_track_done;
-    reg    time_track_grant;
-    wire   [15:0] time_data_out;
+    wire        time_track_we;
+    wire        time_track_done;
+    reg         time_track_grant;
+    wire [15:0] time_data_out;
 
-    reg hex_display_grant;
-    reg adc_display_grant;
+    reg         hex_display_grant;
+    reg         adc_display_grant;
 
 
     // VGA has higher priority
     always @(posedge clock or posedge reset) begin
         if (reset) begin
-            last_granted <= ID_VGA; // default
-            ram_addr_b     <= 0;
-            ram_data_in_b  <= 0;
-            ram_we_b       <= 0;
+            last_granted      <= ID_VGA;  // default
+            ram_addr_b        <= 0;
+            ram_data_in_b     <= 0;
+            ram_we_b          <= 0;
             hex_display_grant <= 0;
             adc_display_grant <= 0;
 
@@ -105,68 +111,67 @@ module peripherals_top (
         end else begin
             if((adc_display_grant && adc_done) || (hex_display_grant && hex_done) ||
             (vga_grant && vga_done) || (time_track_grant && time_track_done )|| (!adc_display_grant && !hex_display_grant && !vga_grant && !time_track_grant)) begin
-            $display("yolo");
-            if (vga_req && (last_granted != ID_VGA)) begin
-                // Grant VGA access
-                ram_addr_b    <= vga_addr;
-                ram_data_in_b <= vga_data;
-                ram_we_b      <= vga_we;
-                adc_display_grant <= 0;
-                hex_display_grant <= 0;
-                vga_grant <= 1;
-                time_track_grant <= 0;
-                last_granted <= ID_VGA;
-            end else
-            if (adc_req && (last_granted != ID_ADC)) begin
-                //Grant ADC access if VGA is not requesting
-                ram_addr_b    <= adc_addr;
-                ram_data_in_b <= adc_data;
-                ram_we_b      <= adc_we;
+                $display("yolo");
+                if (vga_req && (last_granted != ID_VGA)) begin
+                    // Grant VGA access
+                    ram_addr_b        <= vga_addr;
+                    ram_data_in_b     <= vga_data;
+                    ram_we_b          <= vga_we;
+                    adc_display_grant <= 0;
+                    hex_display_grant <= 0;
+                    vga_grant         <= 1;
+                    time_track_grant  <= 0;
+                    last_granted      <= ID_VGA;
+                end else if (adc_req && (last_granted != ID_ADC)) begin
+                    //Grant ADC access if VGA is not requesting
+                    ram_addr_b        <= adc_addr;
+                    ram_data_in_b     <= adc_data;
+                    ram_we_b          <= adc_we;
 
-                adc_display_grant <= 1;
-                hex_display_grant <= 0;
-                vga_grant <= 0;
-                time_track_grant <= 0;
-                last_granted <= ID_ADC;
+                    adc_display_grant <= 1;
+                    hex_display_grant <= 0;
+                    vga_grant         <= 0;
+                    time_track_grant  <= 0;
+                    last_granted      <= ID_ADC;
 
-                // // update recency
-                // recency[2] <= recency[1];
-                // recency[1] <= recency[0];
-                // recency[0] <= ID_ADC;
-            end else if (hex_display_req && (last_granted != ID_HEX)) begin
-                // Grant HEX display access if no other requests
-                ram_addr_b    <= hex_display_addr;
-                ram_data_in_b <= 0; // Not writing data from HEX display
-                ram_we_b      <= hex_display_we;
+                    // // update recency
+                    // recency[2] <= recency[1];
+                    // recency[1] <= recency[0];
+                    // recency[0] <= ID_ADC;
+                end else if (hex_display_req && (last_granted != ID_HEX)) begin
+                    // Grant HEX display access if no other requests
+                    ram_addr_b        <= hex_display_addr;
+                    ram_data_in_b     <= 0;  // Not writing data from HEX display
+                    ram_we_b          <= hex_display_we;
 
-                adc_display_grant <= 0;
-                hex_display_grant <= 1;
-                vga_grant <= 0;
-                time_track_grant <= 0;
+                    adc_display_grant <= 0;
+                    hex_display_grant <= 1;
+                    vga_grant         <= 0;
+                    time_track_grant  <= 0;
 
-                last_granted <= ID_HEX;
+                    last_granted      <= ID_HEX;
 
-            end else if (time_track_req && (last_granted != ID_TIMER))begin
-                ram_addr_b    <= time_track_addr;
-                ram_data_in_b <= time_data_out;
-                ram_we_b      <= time_track_we;
+                end else if (time_track_req && (last_granted != ID_TIMER)) begin
+                    ram_addr_b        <= time_track_addr;
+                    ram_data_in_b     <= time_data_out;
+                    ram_we_b          <= time_track_we;
 
-                adc_display_grant <= 0;
-                hex_display_grant <= 0;
-                time_track_grant <= 1;
-                vga_grant <= 0;
+                    adc_display_grant <= 0;
+                    hex_display_grant <= 0;
+                    time_track_grant  <= 1;
+                    vga_grant         <= 0;
 
-                last_granted <= ID_TIMER;
-            end else begin
-                // No rquests
-                ram_we_b      <= 0;
+                    last_granted      <= ID_TIMER;
+                end else begin
+                    // No rquests
+                    ram_we_b          <= 0;
 
-                hex_display_grant <= 0;
-                adc_display_grant <= 0;
-                time_track_grant <= 0;
-                vga_grant <= 0;
+                    hex_display_grant <= 0;
+                    adc_display_grant <= 0;
+                    time_track_grant  <= 0;
+                    vga_grant         <= 0;
+                end
             end
-        end
         end
     end
 
@@ -189,7 +194,7 @@ module peripherals_top (
     );
 
     hex_display hex_display_inst (
-        .clk(clock),
+        .clk  (clock),
         .reset(reset),
 
         .hex_display_req(hex_display_req),
@@ -230,7 +235,7 @@ module peripherals_top (
     );
 
     // TIMER INSTANCE
-    time_tracker time_inst(
+    time_tracker time_inst (
         .clk(clock),
         .reset(reset),
         .time_track_req(time_track_req),

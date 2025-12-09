@@ -70,8 +70,8 @@ module memory_modelsim ();
         addr_a = 512;
         addr_b = 513;
 
-        we_a = 0;
-        we_b = 0;
+        we_a   = 0;
+        we_b   = 0;
 
         #2;
 

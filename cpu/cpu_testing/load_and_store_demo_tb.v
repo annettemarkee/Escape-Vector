@@ -2,13 +2,13 @@
 * Testbench for just running reg_to_reg_demo, we're just gonna peer inside the uut from sim
 */
 
-`timescale 1ps/1ps
+`timescale 1ps / 1ps
 
-module load_and_store_demo_tb();
+module load_and_store_demo_tb ();
 
     // Inputs: Advance button, reset button
-    reg CLOCK_50;
-    reg BTN_RESET;
+    reg  CLOCK_50;
+    reg  BTN_RESET;
 
     // Buttons are HIGH and pressed to go LOW, so invert them
     //wire advance_inverted;
@@ -31,9 +31,9 @@ module load_and_store_demo_tb();
     wire ADC_SCK;
     wire ADC_SDI;
 
-    reg ADC_SDO;
+    reg  ADC_SDO;
 
-    load_and_store_demo demo(
+    load_and_store_demo demo (
         .CLOCK_50(CLOCK_50),
         .BTN_RESET(BTN_RESET),
         .HEX0(HEX0),
@@ -76,18 +76,20 @@ module load_and_store_demo_tb();
 
     initial begin
         BTN_RESET = 0;
-        CLOCK_50 = 0;
+        CLOCK_50  = 0;
         #1;
         CLOCK_50 = 1;
         #1;
 
         BTN_RESET = 1;
-        CLOCK_50 = 0;
+        CLOCK_50  = 0;
         #1;
 
-        for (i = 0; i < 1000000; i = i +1) begin
-            CLOCK_50 = 1; #1;
-            CLOCK_50 = 0; #1;
+        for (i = 0; i < 1000000; i = i + 1) begin
+            CLOCK_50 = 1;
+            #1;
+            CLOCK_50 = 0;
+            #1;
             // $display("button advance: %d", CLOCK_50);
         end
     end

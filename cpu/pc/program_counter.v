@@ -4,8 +4,8 @@ module program_counter (
     input clock,
     input reset,
     input increment_enable,
-    input pc_mux_sel, // select between increment and offset
-    input [15:0] next_pc_offset, // for jumps/branches
+    input pc_mux_sel,  // select between increment and offset
+    input [15:0] next_pc_offset,  // for jumps/branches
     output [15:0] current_pc
 );
     // instantiate a regular register
@@ -15,7 +15,7 @@ module program_counter (
     wire [15:0] pc_mux_out;
 
     generic_register #(
-        .DATA_WIDTH (16)
+        .DATA_WIDTH(16)
     ) pc_register (
         .clock(clock),
         .reset(reset),
@@ -31,7 +31,7 @@ module program_counter (
         .out(pc_mux_out)
     );
 
-    assign current_pc_plus_one = current_pc + 16'h0001;
+    assign current_pc_plus_one  = current_pc + 16'h0001;
     assign current_pc_to_offset = next_pc_offset;
 
 endmodule

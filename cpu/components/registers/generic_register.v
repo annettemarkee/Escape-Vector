@@ -3,13 +3,13 @@
 
 module generic_register #(
     parameter DATA_WIDTH
-    ) (
+) (
     input clock,
     input reset,
     input enable,
     input [DATA_WIDTH-1:0] data_in,
     output [DATA_WIDTH-1:0] data_out
-    );
+);
 
     reg [DATA_WIDTH-1:0] data;
 

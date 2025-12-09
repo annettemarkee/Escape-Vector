@@ -1,8 +1,8 @@
 module mux2_1 (
-    input wire in0,
-    input wire in1,
-    input wire sel,
-    output reg out
+    input  wire in0,
+    input  wire in1,
+    input  wire sel,
+    output reg  out
 );
     always @(*) begin
         case (sel)
