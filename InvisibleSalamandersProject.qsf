@@ -205,6 +205,9 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_SYNC_N
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VSYNC
 set_global_assignment -name ENABLE_SIGNALTAP ON
 set_global_assignment -name USE_SIGNALTAP_FILE output_files/vga_debug.stp
+set_global_assignment -name VERILOG_FILE peripherals/adc/adc_top.v
+set_global_assignment -name VERILOG_FILE cpu/top_level.v
+set_global_assignment -name VERILOG_FILE peripherals/adc/adc_peripheral.v
 set_global_assignment -name VERILOG_FILE peripherals/timer_direct.v
 set_global_assignment -name VERILOG_FILE peripherals/time_tracker.v
 set_global_assignment -name SIP_FILE util/pixel_clock_adapter/clock_vga.sip

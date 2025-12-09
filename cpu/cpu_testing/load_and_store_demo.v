@@ -107,7 +107,7 @@ module load_and_store_demo (
         .current_pc(pc_debug_data)
     );
 
-    adc_fsm_top adc_inst (
+    adc_peripheral adc_inst (
         .CLOCK_50(CLOCK_50),
         .reset(reset_inverted),
 

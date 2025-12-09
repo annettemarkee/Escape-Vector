@@ -1,5 +1,10 @@
+// Internal CPU hander. 
+//
+// Based off of
+// https://github.com/machinekit/mksocfpga/blob/e27a23bb09d4af73c5217a99a2a840577b8b7693/HW/QuartusProjects/Common/adc_ltc2308.v
+
 module adc_controller(
-    clk, // max 40mhz
+    clk,
 
     // start measure
     measure_start, // posedge triggle

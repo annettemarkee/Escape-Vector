@@ -1,4 +1,6 @@
-module adc_fsm_top (
+// Wrapper module to output specific channels for the ADC
+
+module adc_peripheral (
     input  wire        CLOCK_50,      // system clock
     input  wire        reset,       // reset
     // ADC hardware
@@ -46,7 +48,7 @@ always @(posedge CLOCK_50 or posedge reset) begin
     end
 end
 
-    adc_top_test adc_inst (
+    adc_top adc_inst (
         .CLOCK_50(CLOCK_50),
 
         .ADC_CONVST(ADC_CONVST),

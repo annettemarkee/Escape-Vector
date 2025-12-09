@@ -1,4 +1,6 @@
-module adc_top_test (
+// Handles switching between the sour channels for the ADC
+
+module adc_top (
     input wire CLOCK_50,     // 50MHz system clocck
 
     // ADC interface pins (connect to LTC2308 breakout)
@@ -7,15 +9,6 @@ module adc_top_test (
     output wire ADC_SDI,
     input  wire ADC_SDO,
     output reg [15:0] adc_data_out
-
-
-    // debug
-    //output wire [6:0] HEX0,
-    // output wire [6:0] HEX1,
-    // output wire [6:0] HEX2,
-    // output wire [6:0] HEX3,
-    // output wire [6:0] HEX4
-    // output wire [6:0] HEX5
 );
 
 wire measurment_done;
@@ -29,23 +22,6 @@ reg [2:0] ch_to_measure;
 
 
 wire [11:0] measured_data;
-// reg [15:0] counter;  // width depends on how long you want the period
-
-// parameter PERIOD = 500;  // pulse every 200 clock cycles
-
-// always @(posedge clk_out) begin
-//     if (counter == PERIOD-1) begin
-//         counter <= 0;
-//         measure_start <= 1'b1;  // pulse high for 1 clock
-//     end else begin
-//         counter <= counter + 1;
-//         measure_start <= 1'b0;  // keep low
-//     end
-// end
-
-
-
-
 
 reg RESET_N;
 
@@ -89,6 +65,7 @@ always @(posedge clk_out or negedge RESET_N) begin
         x2_val <= 0;
         y2_val <= 0;
     end else begin
+        // handle calibration
         measure_start <= 1'b0;
 
         x1_val_num <= (x1_val[11:0] - 640) * 16;
@@ -170,7 +147,7 @@ always @(posedge CLOCK_50 or negedge RESET_N) begin
         clk_out <= ~clk_out;
 end
 
-adc_controller adc_test (
+adc_controller adc_inst (
     .clk(clk_out),
     .measure_start(measure_start),
     .measure_ch(measure_ch),
@@ -183,38 +160,5 @@ adc_controller adc_test (
     .ADC_SDI(ADC_SDI),
     .ADC_SDO(ADC_SDO)
 );
-
-
-
-
-// Quick debug: display high bits of X on LEDs
-// bch_to_sev_seg seg_decoder_xvalue_0 (
-//     .bch(adc_data_out[15:12]),
-//     .seven_seg(HEX0)
-// );
-
-// bch_to_sev_seg seg_decoder_xvalue_1 (
-//     .bch(adc_data_out[15:12]),
-//     .seven_seg(HEX1)
-// );
-// bch_to_sev_seg seg_decoder_xvalue_2 (
-//     .bch(adc_data_out[11:8]),
-//     .seven_seg(HEX2)
-// );
-
-// bch_to_sev_seg seg_decoder_xvalue_3 (
-//         .bch(adc_data_out[7:4]),
-//         .seven_seg(HEX3)
-//     );
-
-// bch_to_sev_seg seg_decoder_xvalue_4 (
-//         .bch(adc_data_out[3:0]),
-//         .seven_seg(HEX4)
-//     );
-
-// bch_to_sev_seg seg_decoder_xvalue_5 (
-//         .bch(adc_data_out[11:8]),
-//         .seven_seg(HEX5)
-//     );
 
  endmodule

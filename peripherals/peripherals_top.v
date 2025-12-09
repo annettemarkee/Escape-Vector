@@ -169,7 +169,7 @@ module peripherals_top (
     end
 
     // ADC INSTANCE
-    adc_fsm_top adc_inst (
+    adc_peripheral adc_inst (
         .CLOCK_50(clock),
 
         .ADC_CONVST(ADC_CONVST),
