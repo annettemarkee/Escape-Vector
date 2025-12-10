@@ -11,22 +11,23 @@ module vga_colors (
     reg [23:0] RGB;
 
     // Colors
-    localparam FULLBLACK = 4'b0000;
-    localparam P1_BASE = 4'b0001;
-    localparam P1_SHADE = 4'b0010;
-    localparam P2_BASE = 4'b0011;
-    localparam P2_SHADE = 4'b0100;
-    localparam SHIP_BASE = 4'b0101;
-    localparam SHIP_SHADE = 4'b0110;
-    localparam EXPLOSION_BRIGHT = 4'b0111;
-    localparam EXPLOSION_MID = 4'b1000;
-    localparam EXPLOSION_DIM = 4'b1001;
-    localparam P1_DAMAGED = 4'b1010;
-    localparam P2_DAMAGED = 4'b1011;
-    localparam SPACE = 4'b1100;
-    localparam STAR_SHADE = 4'b1101;
-    localparam FULLWHITE = 4'b1110;
-    localparam METEOR_DARK = 4'b1111;
+    localparam FULLBLACK        = 4'b0000;
+    localparam P1_BASE          = 4'b0001;
+    localparam P1_SHADE         = 4'b0010;
+    localparam P1_DAMAGED       = 4'b0011;
+    localparam P2_BASE          = 4'b0100;
+    localparam P2_SHADE         = 4'b0101;
+    localparam P2_DAMAGED       = 4'b0110;
+    localparam GRAY_BASE        = 4'b0111;
+    localparam GRAY_SHADE       = 4'b1000;
+    localparam GRAY_DARK        = 4'b1001;
+    localparam EXPLODE_BRIGHT   = 4'b1010;
+    localparam EXPLODE_MID      = 4'b1011;
+    localparam EXPLODE_DIM      = 4'b1100;
+    localparam SPACE            = 4'b1101;
+    localparam STAR_SHADE       = 4'b1110;
+    localparam FULLWHITE        = 4'b1111;
+
 
     reg [7:0] counter;
 
@@ -47,19 +48,19 @@ module vga_colors (
                 FULLBLACK:        colorAdapter = 24'h000000;
                 P1_BASE:          colorAdapter = 24'h16BCD7;
                 P1_SHADE:         colorAdapter = 24'h289E9E;
+                P1_DAMAGED:       colorAdapter = 24'h0E3838;
                 P2_BASE:          colorAdapter = 24'hED5FB4;
                 P2_SHADE:         colorAdapter = 24'hC54B74;
-                SHIP_BASE:        colorAdapter = 24'hCCCCCC;
-                SHIP_SHADE:       colorAdapter = 24'hA5A5A5;
-                EXPLOSION_BRIGHT: colorAdapter = 24'hFCDE67;
-                EXPLOSION_MID:    colorAdapter = 24'hF7AD3D;
-                EXPLOSION_DIM:    colorAdapter = 24'hF9573E;
-                P1_DAMAGED:       colorAdapter = 24'h0E3838;
                 P2_DAMAGED:       colorAdapter = 24'h5E2438;
+                GRAY_BASE:        colorAdapter = 24'hCCCCCC;
+                GRAY_SHADE:       colorAdapter = 24'hA5A5A5;
+                GRAY_DARK:        colorAdapter = 24'h7F7F7F;
+                EXPLODE_BRIGHT: colorAdapter = 24'hFCDE67;
+                EXPLODE_MID:    colorAdapter = 24'hF7AD3D;
+                EXPLODE_DIM:    colorAdapter = 24'hF9573E;
                 SPACE:            colorAdapter = 24'h0E0E1E;
                 STAR_SHADE:       colorAdapter = 24'h363042;
                 FULLWHITE:        colorAdapter = 24'hFFFFFF;
-                METEOR_DARK:      colorAdapter = 24'h7F7F7F;
                 default:          colorAdapter = 24'h000000;
             endcase
         end
