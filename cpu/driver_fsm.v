@@ -237,7 +237,6 @@ module driver_fsm (
                 //     jump_offset <= {4'b0000, instruction[11:0]};
                 //     offset_mux_sel <= 1'b0;
 
-                $display("digity dog");
                 // not equal
                 if (instruction[15:8] === OP_JUMP_BZE[11:4]) begin
                     // check zero flag at bit 2

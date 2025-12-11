@@ -111,7 +111,6 @@ module peripherals_top (
         end else begin
             if((adc_display_grant && adc_done) || (hex_display_grant && hex_done) ||
             (vga_grant && vga_done) || (time_track_grant && time_track_done )|| (!adc_display_grant && !hex_display_grant && !vga_grant && !time_track_grant)) begin
-                $display("yolo");
                 if (vga_req && (last_granted != ID_VGA)) begin
                     // Grant VGA access
                     ram_addr_b        <= vga_addr;
