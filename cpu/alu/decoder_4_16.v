@@ -1,4 +1,7 @@
-// Simple decoder module, 16b wide
+/*
+Simple Decoder for regbank enable selection.
+*/
+
 
 module decoder_4_16 (
     input [3:0] input_encoded,

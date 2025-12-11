@@ -1,4 +1,7 @@
-// Module which holds the program counter, and contains all the arithmetic and muxes for pc math
+/*
+ Module which holds the program counter, and contains all the arithmetic and muxes for pc math
+ */
+
 
 module program_counter (
     input clock,

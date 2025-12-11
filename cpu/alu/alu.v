@@ -1,3 +1,10 @@
+/*
+Module that represents the Arithmetic Logic Unit (ALU).
+Takes two inputs from the regbank, and performs an operation
+on them depending on the Opcode.
+*/
+
+
 module alu (
     A_in,
     B_in,

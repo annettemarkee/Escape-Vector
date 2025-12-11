@@ -1,5 +1,6 @@
-// Our cpu_top container module, just holds things, shouldent do math
-// 2025_10_28
+/*
+Top module that hold CPU dependent Modules.
+*/
 
 module cpu_top (
     input clock,

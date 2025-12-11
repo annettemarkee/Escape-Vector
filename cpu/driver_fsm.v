@@ -1,5 +1,7 @@
-// CPU driver fsm
-// 2025_10_23 -- Only for simplified control path, needs to add many control signals and states
+/*
+Diver FSM for CPU that sends signals to the Datapath depending on the instruction.
+*/
+
 
 module driver_fsm (
     input clock,

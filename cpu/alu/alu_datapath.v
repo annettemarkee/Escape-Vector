@@ -1,7 +1,9 @@
-// ALU_DATAPATH Top level module for the main cpu
-// - Instantiates Memory
-// - Instantiates the pc counter
-// - Instantiates all alu and alu pipeline components
+/* ALU_DATAPATH Top level module for the main cpu
+- Instantiates Memory
+- Instantiates the pc counter
+- Instantiates all alu and alu pipeline components
+*/
+
 
 module alu_datapath (
     input clk,

@@ -1,3 +1,8 @@
+/*
+Simple regbank that has 16 registers.
+*/
+
+
 module regbank (
     ALUBus,
     r0,

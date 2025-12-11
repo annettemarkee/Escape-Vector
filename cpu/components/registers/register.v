@@ -1,3 +1,8 @@
+/*
+Simple Register that hold a value stored into it.
+*/
+
+
 module register (
     D_in,
     wEnable,
