@@ -1,4 +1,4 @@
-# Invisible Salamanders
+# Escape Vector
 
 This project houses a custom CPU written in Verilog with various demos that integrates the following:
 
